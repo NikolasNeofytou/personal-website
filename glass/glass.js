@@ -102,6 +102,7 @@
             self.E = lerp(P[SH.entry[0]], P[SH.entry[1]], SH.entry[2]); // where the light enters
             var ang = LIGHT === "low" ? 0.07 : LIGHT === "above" ? 0.95 : phone ? 0.42 : 0.3; // its slope, falling from the upper left
             self.src = LIGHT === "disc" ? [phone ? 34 : W * 0.07, top + (phone ? 6 : 20)]
+                : LIGHT === "eclipse" || LIGHT === "align" ? [phone ? 54 : W * 0.12, top + (phone ? 44 : 60)]
                 : LIGHT === "lamp" ? [phone ? 26 : W * 0.12, self.E[1] + bh0 * 0.25]
                 : [-60, self.E[1] - (self.E[0] + 60) * Math.tan(ang)];
             var ea = [x0 + SH.exit[0][0] * bw0, ay + SH.exit[0][1] * bh0], eb = [x0 + SH.exit[1][0] * bw0, ay + SH.exit[1][1] * bh0];
@@ -123,7 +124,42 @@
             g.fillStyle = sun; g.fillRect(0, 0, W, H);
             // the sun's beam, breathing a little
             var bw = S * 0.17, br = 0.9 + 0.06 * Math.sin(t * 0.9), warm = LIGHT === "low" || LIGHT === "lamp" ? "255,236,196" : "255,253,246";
-            if (LIGHT === "lamp") { // a flame: a point of light whose cone opens onto the prism
+            var sm = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+            var al = LIGHT === "eclipse" ? sm(1.4, 3.2, t) : LIGHT === "align" ? sm(0.6, 3.4, t) : 1; // how aligned the sky is
+            var C = self.src, dd = [self.E[0] - C[0], self.E[1] - C[1]], dl = Math.hypot(dd[0], dd[1]), dn = [dd[0] / dl, dd[1] / dl], pn = [-dn[1], dn[0]];
+            var RS = phone ? 24 : 32;
+            if (LIGHT === "eclipse") { // the moon slides over the sun; at totality the last bead of sun, the diamond ring, fires the beam
+                g.fillStyle = "rgba(29,34,40," + (0.12 * al).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
+                var dk = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 8); dk.addColorStop(0, "rgba(29,34,40," + (0.42 * al).toFixed(3) + ")"); dk.addColorStop(1, "rgba(29,34,40,0)");
+                g.fillStyle = dk; g.beginPath(); g.arc(C[0], C[1], RS * 8, 0, 6.2832); g.fill();
+                var co = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 3.4); co.addColorStop(0, "rgba(255,255,250," + (0.3 + 0.6 * al).toFixed(3) + ")"); co.addColorStop(1, "rgba(255,255,250,0)");
+                g.fillStyle = co; g.beginPath(); g.arc(C[0], C[1], RS * 3.4, 0, 6.2832); g.fill();
+                g.strokeStyle = "rgba(255,255,250," + (0.4 * al).toFixed(3) + ")"; g.lineWidth = 1.2;
+                for (var c = 0; c < 18; c++) { var an = c * 0.349 + 0.2 * Math.sin(c * 7.1), ln = RS * (1.5 + 1.6 * Math.abs(Math.sin(c * 3.7)) + 0.08 * Math.sin(t * 0.7 + c)); g.beginPath(); g.moveTo(C[0] + Math.cos(an) * RS, C[1] + Math.sin(an) * RS); g.lineTo(C[0] + Math.cos(an) * ln, C[1] + Math.sin(an) * ln); g.stroke(); }
+                g.fillStyle = "#FFFDF6"; g.beginPath(); g.arc(C[0], C[1], RS, 0, 6.2832); g.fill();
+                var e = sm(0, 3, t), off = 1 - e, M = [C[0] - dn[0] * RS * 0.07 + pn[0] * RS * 2.4 * off, C[1] - dn[1] * RS * 0.07 + pn[1] * RS * 2.4 * off];
+                g.fillStyle = "#1D2228"; g.beginPath(); g.arc(M[0], M[1], RS * 1.0, 0, 6.2832); g.fill();
+                var bead = [C[0] + dn[0] * RS * 0.96, C[1] + dn[1] * RS * 0.96];
+                band(g, bead, self.E, bw * 0.9, bw * 2, "rgba(255,251,238," + (0.22 * al * br).toFixed(3) + ")");
+                band(g, bead, self.E, 3, bw * 0.85, "rgba(255,253,246," + (0.95 * al * br).toFixed(3) + ")");
+                var bg2 = g.createRadialGradient(bead[0], bead[1], 0, bead[0], bead[1], RS * 1.4); bg2.addColorStop(0, "rgba(255,255,252," + al.toFixed(3) + ")"); bg2.addColorStop(0.2, "rgba(255,252,240," + (0.8 * al).toFixed(3) + ")"); bg2.addColorStop(1, "rgba(255,250,235,0)");
+                g.fillStyle = bg2; g.beginPath(); g.arc(bead[0], bead[1], RS * 1.4, 0, 6.2832); g.fill();
+            } else if (LIGHT === "align") { // seven worlds drift into one line between the sun and the prism, one for each app
+                band(g, C, self.E, bw * 1.2, bw * 1.8, "rgba(255,251,238," + (0.2 * al * br).toFixed(3) + ")");
+                band(g, C, self.E, bw * 0.55, bw * 0.85, "rgba(255,253,246," + (0.9 * al * br).toFixed(3) + ")");
+                var sg2 = g.createRadialGradient(C[0], C[1], 0, C[0], C[1], RS * 3.5); sg2.addColorStop(0, "rgba(255,252,240,1)"); sg2.addColorStop(0.28, "rgba(255,248,226,.95)"); sg2.addColorStop(0.32, "rgba(255,240,205,.4)"); sg2.addColorStop(1, "rgba(255,240,205,0)");
+                g.fillStyle = sg2; g.beginPath(); g.arc(C[0], C[1], RS * 3.5, 0, 6.2832); g.fill();
+                self.planets = function () {
+                    var PR = [6.5, 8, 5.5, 7.5, 6, 9.5, 7], SC = [1.8, -2.4, 2.9, -1.6, 2.2, -2.8, 1.4];
+                    for (var j = 0; j < 7; j++) {
+                        var u = 0.16 + j * 0.105, at = lerp(C, self.E, u), sc = SC[j] * RS * (1 - al) * 1.4;
+                        var x = at[0] + pn[0] * sc, y = at[1] + pn[1] * sc, r = PR[j] * (phone ? 1 : 1.3) * (1 + 0.5 * glow[j]);
+                        if (glow[j] > 0.02) { var hg = g.createRadialGradient(x, y, 0, x, y, r * 4); hg.addColorStop(0, rgba(AC[j], 0.45 * glow[j])); hg.addColorStop(1, rgba(AC[j], 0)); g.fillStyle = hg; g.beginPath(); g.arc(x, y, r * 4, 0, 6.2832); g.fill(); }
+                        g.fillStyle = rgba(AC[j], 1); g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+                        g.fillStyle = "rgba(255,253,246,.7)"; g.beginPath(); g.arc(x - dn[0] * r * 0.35, y - dn[1] * r * 0.35, r * 0.45, 0, 6.2832); g.fill(); // lit from the sun
+                    }
+                };
+            } else if (LIGHT === "lamp") { // a flame: a point of light whose cone opens onto the prism
                 band(g, self.src, self.E, 4, bw * 3, "rgba(255,226,170," + (0.2 * br).toFixed(3) + ")");
                 band(g, self.src, self.E, 2, bw * 1.1, "rgba(" + warm + "," + (0.9 * br).toFixed(3) + ")");
                 var fl = 1 + 0.08 * Math.sin(t * 7) + 0.05 * Math.sin(t * 11.3), fg = g.createRadialGradient(self.src[0], self.src[1], 0, self.src[0], self.src[1], 60 * fl);
@@ -138,6 +174,7 @@
                     g.fillStyle = sg; g.beginPath(); g.arc(self.src[0], self.src[1], R0 * 4, 0, 6.2832); g.fill();
                 }
             }
+            g.globalAlpha = 0.12 + 0.88 * al;
             // inside the glass: the white light opening into its seven colours
             for (var i = 0; i < 7; i++) {
                 var gi = g.createLinearGradient(self.E[0], self.E[1], self.X[i][0], self.X[i][1]);
@@ -171,6 +208,8 @@
                     g.beginPath(); g.arc(at[0] - dy / L * wn, at[1] + dx / L * wn, phone ? 1.3 : 1.6, 0, 6.2832); g.fill();
                 }
             }
+            g.globalAlpha = 1;
+            if (LIGHT === "align" && self.planets) self.planets();
             // the prism's body, faint, under the real glass (and the whole prism where there is no WebGL)
             g.beginPath(); self.P.forEach(function (p, j) { if (j) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
             g.fillStyle = hasGlass ? "rgba(255,255,255,.18)" : "rgba(236,242,247,.55)"; g.fill();
