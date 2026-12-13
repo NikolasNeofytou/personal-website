@@ -12,6 +12,10 @@
     var cards = [].slice.call(film.querySelectorAll(".f-beat:not(.f-intro) .f-card")), dock = $("pdock");
     var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var TEAL = "31,138,143", LT = "111,198,201", CREAM = "247,243,234";
+    // which background: ?bg=, or the switcher (remembered); the map was the first try
+    var BGS = ["sky", "stop", "window", "lights", "sea", "clock", "map"], NAMES = { sky: "Sky", stop: "The stop", window: "Window", lights: "City lights", sea: "Seafront", clock: "Clock", map: "Map" };
+    var BG = (location.search.match(/[?&]bg=(\w+)/) || [])[1] || (function () { try { return localStorage.getItem("cinnaBg"); } catch (e) { return null; } })() || "stop";
+    if (BGS.indexOf(BG) < 0) BG = "stop";
     var D = null, paths = null, W = 0, H = 0, dpr = 1, T = -1, want = 0, raf = 0;
 
     // ----- the evening's clock, in seconds after midnight, keyed to the beats (index + progress through it)
@@ -101,7 +105,13 @@
     function draw(t) {
         var g = cv.getContext("2d"), sec = clockAt(t);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        sky(g, t < 1 ? 0 : sm(hm(18, 13), hm(19, 0), sec));
+        var kN = t < 1 ? 0 : sm(hm(18, 13), hm(19, 0), sec);
+        if (BG !== "map" && window.EveningBG && EveningBG[BG]) {
+            EveningBG[BG](g, W, H, { t: t, sec: sec, k: kN, toBoard: BOARD - sec, quiet: sec > QUIET0 && sec < QUIET1, atStop: sec >= ATSTOP && sec < BOARD + 20,
+                ride: sec < BOARD ? 0 : sm(BOARD, OFF - 60, sec), LEAVE: LEAVE, BOARD: BOARD, ATSTOP: ATSTOP });
+            return;
+        }
+        sky(g, kN);
         if (!D) return;
         // camera: the whole city in the intro, close on home and stop for the evening, then the ride
         var c = t < 1 ? mix(CITY, NEAR, sm(0.15, 1, t)) : t < 4.6 ? NEAR : mix(NEAR, RIDE, sm(4.6, 5.4, t));
@@ -220,6 +230,15 @@
     }
     function onScroll() { want = progress(); if (!raf) raf = requestAnimationFrame(frame); }
 
+    (function () { // the switcher, for trying the backgrounds while scrolling
+        var bar = document.createElement("div"); bar.className = "f-bgs"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Background");
+        BGS.forEach(function (b) {
+            var x = document.createElement("button"); x.type = "button"; x.textContent = NAMES[b]; x.setAttribute("aria-pressed", b === BG ? "true" : "false");
+            x.addEventListener("click", function () { BG = b; try { localStorage.setItem("cinnaBg", b); } catch (e) {} [].forEach.call(bar.children, function (y) { y.setAttribute("aria-pressed", y === x ? "true" : "false"); }); T = -1; onScroll(); });
+            bar.appendChild(x);
+        });
+        film.querySelector(".f-stage").appendChild(bar);
+    })();
     size();
     addEventListener("scroll", onScroll, { passive: true });
     var rw = innerWidth, rh = innerHeight;
