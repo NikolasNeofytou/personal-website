@@ -10,7 +10,7 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="glass.css?v=20261213g">
+    <link rel="stylesheet" href="glass.css?v=20261213h">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="proj" data-app="0" data-colour="31,138,143">
@@ -60,16 +60,25 @@
         <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/leave.webp" width="600" height="1333" alt="Cinna's home: Leave 18:32, 21 minutes, the walk to the stop, the 425 live, and the buses if you miss it." loading="lazy"></div></figure>
     </section>
 
-    <section class="promise flip">
-        <div class="pr-words">
-            <span class="pr-n">2</span>
-            <h3>Live, or honest.</h3>
-            <p>A filled dot is a bus reporting now; a hollow one is the timetable. When the feed can’t vouch for a bus, Cinna says so instead of counting down to nothing. The goal is written down: no confidently wrong times, ever.</p>
+    <section class="chapter" aria-labelledby="ns-h">
+        <div class="ch-in">
+            <p class="eyebrow">2 · The north star</p>
+            <h2 id="ns-h">Never confidently wrong.</h2>
+            <div class="ch-cols">
+                <div class="prose">
+                    <p>The live feed says where a bus is, not which trip it is running, so a naive app attaches the nearest bus to your stop, even one heading the other way, and counts down to a bus that will never come.</p>
+                    <p>Cinna reads each bus’s bearing (a spike showed it tells 90% of trips apart), trusts only buses heading towards you, and falls back to the timetable, or to “unknown”, before it guesses. A filled dot is a bus reporting now; a hollow one is the timetable.</p>
+                </div>
+                <img class="pr-strip" src="../assets/apps/cinna/honest.webp" width="804" height="640" alt="Cinna's arrival strip at Larnaca Airport: the 425 in 6 minutes, live; the 432 and 429 marked as the timetable." loading="lazy">
+            </div>
+            <div class="demo" data-demo="eta">
+                <p class="demo-head"><b>Try it</b> · the same road, read two ways. Watch the confident-wrong counters.</p>
+                <div class="demo-body"><p class="demo-fallback">A simulation comparing a naive nearest-bus estimate with Cinna's bearing-aware, tiered one. (It needs JavaScript.)</p></div>
+            </div>
         </div>
-        <figure class="pr-fig"><img class="pr-strip" src="../assets/apps/cinna/honest.webp" width="804" height="640" alt="Cinna's arrival strip at Larnaca Airport: the 425 in 6 minutes, live; the 432 and 429 marked as the timetable." loading="lazy"></figure>
     </section>
 
-    <section class="promise">
+    <section class="promise flip">
         <div class="pr-words">
             <span class="pr-n">3</span>
             <h3>A ticket that works without signal.</h3>
@@ -78,13 +87,28 @@
         <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/pass.webp" width="600" height="1333" alt="Cinna's ticket: valid until 19:22, a code that scans without signal, a 90-minute ticket for all zones." loading="lazy"></div></figure>
     </section>
 
-    <section class="promise flip">
+    <section class="promise">
         <div class="pr-words">
             <span class="pr-n">4</span>
             <h3>The island, by bus.</h3>
             <p>Just landed? The guide starts at the airport with the next three buses. Every beach and sight knows which bus gets you there from where you stand, because Cinna is the one app that owns both.</p>
         </div>
         <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/guide.webp" width="600" height="1333" alt="Cinna's guide to Larnaca: just landed at the airport, the next buses, and the nearest beach." loading="lazy"></div></figure>
+    </section>
+
+    <section class="psec two">
+        <div>
+            <p class="eyebrow">Before and after · 12 December</p>
+            <h2>The audit, then the fix.</h2>
+            <p class="ba-note">The same screen, before and after one pass against the bar: dark mode was ignored and the tabs were icons only; now there is a real dark theme and every tab says what it is. Drag to compare.</p>
+        </div>
+        <div class="ba" id="ba" style="--p:50%">
+            <img src="../assets/apps/cinna/after-dark.webp" width="600" height="1333" alt="After: Cinna's home in a real dark theme, with labelled tabs." loading="lazy">
+            <img class="ba-before" src="../assets/apps/cinna/before-dark.webp" width="600" height="1333" alt="Before: the same home screen with dark mode ignored and icon-only tabs." loading="lazy">
+            <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" class="ba-range">
+            <span class="ba-handle" aria-hidden="true"></span>
+        </div>
     </section>
 
     <section class="psec two">
@@ -100,6 +124,14 @@
     </section>
 
     <section class="psec">
+        <div class="left">
+            <p class="eyebrow">What I left off, on purpose</p>
+            <ul>
+                <li><b>Tickets stay off.</b> Buying, the wallet pass and the offline code are built end to end, and switched off until Cinna is licensed to issue tickets.</li>
+                <li><b>A decision reversed, in writing.</b> The map moved to Google’s SDK and lost offline tiles; it went down as a new record that supersedes the old one, not an edit to history.</li>
+                <li><b>Fewer live times on screen.</b> Showing fewer is the point: a time Cinna can’t vouch for is marked as the timetable.</li>
+            </ul>
+        </div>
         <div class="stand">
             <div><span>Backend</span><b>In production</b></div>
             <div><span>iOS</span><b>On TestFlight</b></div>
@@ -135,6 +167,7 @@
 
 <script src="lib/optics.js?v=20261213g" defer></script>
 <script src="lib/webglass.js?v=20261213g" defer></script>
-<script src="project.js?v=20261213g" defer></script>
+<script src="project.js?v=20261213h" defer></script>
+<script src="../js/explainers.js?v=20261112b" defer></script>
 </body>
 </html>
