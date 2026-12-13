@@ -35,145 +35,99 @@
     // ---------------------------------------------------------------- the label under the hero
     var label = $("label");
     function setLabel(i) {
+        if (window.__scopeApp) window.__scopeApp(i);
         var a = APPS[i]; label.textContent = "";
         var b = document.createElement("b"); b.textContent = a[0]; if (i === 5) b.lang = "el";
         label.appendChild(b); label.appendChild(document.createTextNode(" · " + a[1] + " · " + a[2]));
     }
 
-    // ---------------------------------------------------------------- what sits behind the glass
-    // Two grounds, both from Apelles, both in P4's cream, ink and Athenian blue; the switch under the hero picks one
-    // (#symbols or #trace) until he settles on it.
-    //   symbols  the Populares card's laurel, torch and Phrygian cap: the card's own paths (ADR 0027), one even scale,
-    //            in blue line, turning very slowly.
-    //   trace    a circuit board: copper traces on a 45° grid with pads and vias, a part like Augur's relay module,
-    //            and pulses of signal running down toward the dock.
+    // ---------------------------------------------------------------- the oscilloscope behind the glass
+    // A scope's graticule in P4's ink on cream, and on it the signal of the app the lens is on: each app drawn as
+    // the signal it is made of. The trace sweeps, leaves an afterglow, and changes shape when the lens moves.
     var heroMap = $("heroMap"), contactMap = $("contactMap");
-    var INK = "29,34,40", BLUE = "13,94,175", COPPER = "168,98,48", GROUND = "#F4F0E6";
-    var SYM = null, panes = [], lensGlass = null;
-    var mode = function () { return location.hash === "#trace" ? "trace" : "symbols"; };
+    var INK = "29,34,40", BLUE = "13,94,175", GROUND = "#F4F0E6";
+    var panes = [], lensGlass = null;
+    var tri = function (x) { return 2 * Math.abs(2 * (x - Math.floor(x + 0.5))) - 1; };
+    var frac = function (x) { return x - Math.floor(x); };
+    // each signal: f(x, t) in −1…1 across ten divisions (x 0…1), its readout and its timebase
+    var SIG = [
+        { ch: "Cinna · the live feed, a pulse every 15 s", tb: "5 s/div", f: function (x, t) { var p = frac(x * 50 / 15 - t * 0.35); return p < 0.05 ? 0.85 * Math.sin(Math.PI * p / 0.05) : -0.55 + 0.012 * Math.sin(x * 90 - t * 3); } },
+        { ch: "Ludi · a pitch's hours, booked and free", tb: "1 h/div", f: function (x, t) { var h = Math.floor(x * 10 + t * 0.25); var booked = [1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0][((h % 12) + 12) % 12]; return booked ? 0.6 : -0.6; } },
+        { ch: "Augur · the relay switching, on the GNSS second", tb: "200 ms/div", f: function (x, t) { var s = x * 6 + t * 0.5, tick = frac(s) < 0.012 ? 0.95 : 0; var relay = frac(s / 2.5 + 0.2) < 0.45 ? 0.35 : -0.55; return Math.max(relay, tick); } },
+        { ch: "Aristophanes · a line spoken in rehearsal", tb: "100 ms/div", f: function (x, t) { var u = x * 10 + t * 0.6, w = frac(u / 3.3); var env = Math.exp(-4 * w) * (0.5 + 0.5 * Math.sin(u * 1.7)); return env * Math.sin(u * 38 + Math.sin(u * 5) * 2); } },
+        { ch: "Wiseprint · a price stepping with the quantity", tb: "100 copies/div", f: function (x, t) { var q = x; var steps = [0.85, 0.5, 0.2, -0.05, -0.25, -0.4, -0.5]; return steps[Math.min(6, Math.floor(q * 7))] ; } },
+        { ch: "Ρίζα · one root and its harmonics", tb: "2 ms/div", f: function (x, t) { var u = (x * 4 + t * 0.4) * 2 * Math.PI; return 0.5 * Math.sin(u) + 0.22 * Math.sin(2 * u + 0.4) + 0.14 * Math.sin(3 * u + 1.1) + 0.09 * Math.sin(5 * u + 2.0); } },
+        { ch: "Gorgias · one tap a paragraph, a Sunday's Liturgy", tb: "1 min/div", f: function (x, t) { var u = x * 10 * 1.4 + t * 0.5, k = Math.floor(u), p = u - k, gap = 0.18 + 0.7 * frac(Math.sin(k * 12.9898) * 43758.5); return p < 0.04 && gap > 0.3 ? 0.9 * (1 - p / 0.04) : -0.5 + 0.02 * Math.sin(u * 40); } }
+    ];
+    var current = 0, shown = 0, morph = 1; // the app on the scope, and how far its trace has taken over from the last one
 
-    function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-
-    // ---- symbols
-    function drawSymbols(g, W, H, t) {
-        g.fillStyle = GROUND; g.fillRect(0, 0, W, H);
-        if (!SYM) return;
-        var u = Math.min(W, H * 0.9), a = t * 0.012;
-        var put = function (name, x, y, size, rot, alpha) {
-            g.save(); g.translate(x, y); g.rotate(rot); var k = size / 400; g.scale(k, k); g.translate(-512, -512);
-            g.fillStyle = "rgba(" + BLUE + "," + alpha + ")"; g.fill(new Path2D(SYM[name].join("")), "evenodd"); g.restore();
-        };
-        if (W > 700) {
-            put("laurel", W * 0.5, H * 0.42, u * 0.95, a, 0.82);
-            put("torch", W * 0.14, H * 0.62, u * 0.62, -a * 0.8 - 0.12, 0.6);
-            put("cap", W * 0.86, H * 0.6, u * 0.62, a * 0.6 + 0.1, 0.6);
-        } else {
-            put("laurel", W * 0.5, H * 0.34, W * 0.92, a, 0.82);
-            put("torch", W * 0.14, H * 0.7, W * 0.5, -a * 0.8 - 0.12, 0.55);
-            put("cap", W * 0.84, H * 0.72, W * 0.44, a * 0.6 + 0.1, 0.55);
-        }
-    }
-
-    // ---- trace: routed once per size, pulses drawn per frame
-    function routeBoard(W, H) {
-        var r = rng(26102026), G = 22, nets = [], cols = Math.floor(W / G), rows = Math.ceil(H / G) + 2;
-        var chip = W > 700 ? { w: 220, h: 130 } : { w: W * 0.26, h: W * 0.2 };
-        chip.x = W > 700 ? W * 0.68 : W * 0.6; chip.y = H * 0.22;
-        var n = Math.round(W / 26);
-        for (var i = 0; i < n; i++) {
-            var x = (1 + Math.floor(r() * (cols - 1))) * G, y = -G, pts = [[x, y]], dir = 0;
-            while (y < H + G) {
-                var run = (2 + Math.floor(r() * 6)) * G;
-                if (dir === 0) { y += run; var turn = r(); dir = turn < 0.3 ? -1 : turn < 0.6 ? 1 : 0; }
-                else { var d = Math.min(run, 4 * G), nx = x + dir * d; if (nx < G || nx > W - G) { dir = 0; continue; } x = nx; y += d; dir = 0; }
-                pts.push([x, y]);
-            }
-            nets.push({ pts: pts, w: r() < 0.22 ? 5 : 2.6, blue: r() < 0.18, pads: pts.slice(1, -1).filter(function () { return r() < 0.3; }) });
-        }
-        nets.forEach(function (nt) { var L = 0; nt.len = [0]; for (var k = 1; k < nt.pts.length; k++) { L += Math.hypot(nt.pts[k][0] - nt.pts[k - 1][0], nt.pts[k][1] - nt.pts[k - 1][1]); nt.len.push(L); } nt.L = L; });
-        var live = nets.filter(function (nt) { return nt.blue; }).slice(0, 4);
-        if (!live.length) live = [nets[0]];
-        return { nets: nets, chip: chip, live: live };
-    }
-    function drawBoard(g, W, H, B) {
-        g.fillStyle = GROUND; g.fillRect(0, 0, W, H);
-        g.lineCap = "round"; g.lineJoin = "round";
-        B.nets.forEach(function (nt) {
-            g.beginPath(); g.moveTo(nt.pts[0][0], nt.pts[0][1]); for (var k = 1; k < nt.pts.length; k++) g.lineTo(nt.pts[k][0], nt.pts[k][1]);
-            g.strokeStyle = nt.blue ? "rgba(" + BLUE + ",.55)" : "rgba(" + COPPER + ",.5)"; g.lineWidth = nt.w; g.stroke();
-            nt.pads.forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], nt.w + 4, 0, 6.2832); g.fillStyle = GROUND; g.fill(); g.lineWidth = 2.6; g.strokeStyle = nt.blue ? "rgba(" + BLUE + ",.8)" : "rgba(" + COPPER + ",.75)"; g.stroke(); });
-        });
-        var c = B.chip, pins = Math.floor(c.w / 18);
-        g.fillStyle = "rgb(" + INK + ")"; roundRect(g, c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, 6); g.fill();
-        for (var i = 0; i < pins; i++) { var px = c.x - c.w / 2 + 12 + i * ((c.w - 24) / (pins - 1)) - 4; g.fillStyle = "rgba(" + COPPER + ",.9)"; g.fillRect(px, c.y - c.h / 2 - 12, 8, 12); g.fillRect(px, c.y + c.h / 2, 8, 12); }
-        g.beginPath(); g.arc(c.x - c.w / 2 + 16, c.y - c.h / 2 + 16, 4, 0, 6.2832); g.fillStyle = "rgba(244,240,230,.5)"; g.fill();
-    }
-    function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-    function pulses(g, B, t) {
-        B.live.forEach(function (nt, i) {
-            var d = ((t * 0.16 + i * 0.29) % 1) * nt.L, k = 1; while (k < nt.len.length - 1 && nt.len[k] < d) k++;
-            var a = nt.pts[k - 1], b = nt.pts[k], seg = nt.len[k] - nt.len[k - 1] || 1, u = (d - nt.len[k - 1]) / seg, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
-            var gr = g.createRadialGradient(x, y, 0, x, y, 34); gr.addColorStop(0, "rgba(" + BLUE + ",.95)"); gr.addColorStop(0.25, "rgba(" + BLUE + ",.5)"); gr.addColorStop(1, "rgba(" + BLUE + ",0)");
-            g.fillStyle = gr; g.beginPath(); g.arc(x, y, 34, 0, 6.2832); g.fill();
-        });
-    }
-
-    // ---- one ground on one canvas
-    function Ground(cv) {
+    function Scope(cv) {
         var self = { cv: cv };
         self.size = function () {
             var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
             cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-            self.W = W; self.H = H; self.dpr = dpr; self.board = null; self.still = null;
+            self.W = W; self.H = H; self.dpr = dpr;
+            // the graticule: ten by eight, inside the hero's free space (under the bar, above the dock)
+            var phone = W <= 600, top = phone ? 76 : 92, bottom = H - (phone ? 120 : 132);
+            var gh = bottom - top, gw = Math.min(W - (phone ? 28 : 120), gh * 10 / 8 * (phone ? 1.6 : 1.25));
+            self.R = { x: (W - gw) / 2, y: top, w: gw, h: gh };
         };
-        self.draw = function (t) {
-            var g = cv.getContext("2d"), m = mode();
-            g.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
-            if (m === "symbols") return drawSymbols(g, self.W, self.H, t);
-            if (!self.still) {
-                self.board = routeBoard(self.W, self.H);
-                self.still = document.createElement("canvas"); self.still.width = cv.width; self.still.height = cv.height;
-                var s = self.still.getContext("2d"); s.setTransform(self.dpr, 0, 0, self.dpr, 0, 0); drawBoard(s, self.W, self.H, self.board);
-            }
-            g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(self.still, 0, 0); g.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
-            pulses(g, self.board, t);
+        self.draw = function (t, app, prev, k) {
+            var g = cv.getContext("2d"), R = self.R, d = self.dpr;
+            g.setTransform(d, 0, 0, d, 0, 0);
+            g.fillStyle = GROUND; g.fillRect(0, 0, self.W, self.H);
+            g.lineWidth = 1;
+            for (var i = 0; i <= 10; i++) { g.strokeStyle = "rgba(" + INK + "," + (i === 5 ? 0.3 : 0.13) + ")"; g.beginPath(); g.moveTo(R.x + i * R.w / 10, R.y); g.lineTo(R.x + i * R.w / 10, R.y + R.h); g.stroke(); }
+            for (i = 0; i <= 8; i++) { g.strokeStyle = "rgba(" + INK + "," + (i === 4 ? 0.3 : 0.13) + ")"; g.beginPath(); g.moveTo(R.x, R.y + i * R.h / 8); g.lineTo(R.x + R.w, R.y + i * R.h / 8); g.stroke(); }
+            g.strokeStyle = "rgba(" + INK + ",.3)";
+            for (i = 0; i <= 50; i++) { var tx = R.x + i * R.w / 50; g.beginPath(); g.moveTo(tx, R.y + R.h / 2 - 3); g.lineTo(tx, R.y + R.h / 2 + 3); g.stroke(); }
+            var A = SIG[app], P = SIG[prev];
+            var trace = function (tt, alpha, w) {
+                g.beginPath();
+                for (var px = 0; px <= R.w; px += 1.5) {
+                    var x = px / R.w, v = A.f(x, tt) * k + P.f(x, tt) * (1 - k), y = R.y + R.h / 2 - v * R.h * 0.4;
+                    if (px) g.lineTo(R.x + px, y); else g.moveTo(R.x + px, y);
+                }
+                g.strokeStyle = "rgba(" + BLUE + "," + alpha + ")"; g.lineWidth = w; g.lineJoin = "round"; g.stroke();
+            };
+            trace(t - 0.24, 0.08, 6); trace(t - 0.12, 0.16, 4.5); trace(t, 1, 2.6);
+            g.fillStyle = "rgba(" + INK + ",.72)"; g.font = "500 " + (self.W <= 600 ? 11 : 12.5) + "px Commissioner, system-ui, sans-serif";
+            g.textBaseline = "top"; g.fillText("CH1  " + A.ch, R.x, R.y + R.h + 8);
+            g.textAlign = "right"; g.fillText(A.tb, R.x + R.w, R.y + R.h + 8); g.textAlign = "left";
         };
         self.size();
         return self;
     }
 
-    var heroG = null, contact = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
+    var scope = null, contact = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
     function now() { return (performance.now() - t0) / 1000; }
+    function paint(t) {
+        if (current !== shown) { if (morph >= 1) morph = 0; }
+        scope.draw(t, current, shown, morph);
+        if (morph < 1) { morph = Math.min(1, morph + 0.12); if (morph >= 1) shown = current; }
+        panes.forEach(function (p) { p.render(); });
+    }
     function tick(ts) {
         if (!running) return;
         requestAnimationFrame(tick);
-        if (ts - last < (mode() === "symbols" ? 66 : 33)) return; // the symbols turn slowly; 15 frames a second is enough
-        last = ts;
-        heroG.draw(now()); panes.forEach(function (p) { p.render(); });
+        if (ts - last < 33) return; // 30 frames a second
+        last = ts; paint(now());
     }
+    window.__scopeApp = function (i) { current = i; if (!live) { shown = current; morph = 1; paint(4); } };
     function start() {
-        heroG = Ground(heroMap); heroG.draw(live ? 0 : 6); heroMap.classList.add("on");
+        scope = Scope(heroMap); scope.draw(live ? 0 : 4, 0, 0, 1); heroMap.classList.add("on");
         document.querySelectorAll(".bar .pill").forEach(function (p) { panes.push(glass(p, { backdrop: heroMap, live: live, bevel: 9, thickness: 14 })); });
         panes.push(glass($("dock"), { backdrop: heroMap, live: live, bevel: 20, thickness: 30 }));
         if (hasMotion) { lensGlass = glass($("lens"), { backdrop: heroMap, live: live, bevel: 24, thickness: 40 }); panes.push(lensGlass); }
         panes = panes.filter(Boolean);
         if (live) new IntersectionObserver(function (es) { var on = es[0].isIntersecting; if (on && !running) { running = true; requestAnimationFrame(tick); } else if (!on) running = false; }).observe($("top"));
-        var cg = null;
-        var drawContact = function () { contact = contact || Ground(contactMap); contact.draw(9); if (cg) cg.render(); else cg = glass(document.querySelector(".contact-card"), { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 }); };
+        var cg = null, drawContact = function () { contact = contact || Scope(contactMap); contact.draw(4, 0, 0, 1); if (cg) cg.render(); else cg = glass(document.querySelector(".contact-card"), { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 }); };
         var seen = false;
         new IntersectionObserver(function (es) { if (!seen && es[0].isIntersecting) { seen = true; drawContact(); } }, { rootMargin: "300px" }).observe(contactMap);
         var rw = innerWidth;
-        addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; heroG.size(); heroG.draw(now()); panes.forEach(function (p) { p.render(); }); if (contact) { contact.size(); drawContact(); } });
-        var sync = function () {
-            document.querySelectorAll("[data-bg]").forEach(function (a) { a.setAttribute("aria-current", a.dataset.bg === mode() ? "true" : "false"); });
-            heroG.draw(now()); panes.forEach(function (p) { p.render(); }); if (contact) drawContact();
-        };
-        addEventListener("hashchange", sync); sync();
+        addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; scope.size(); paint(now()); if (contact) { contact.size(); drawContact(); } });
     }
-    if (hasGlass) {
-        fetch("symbols.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-            .then(function (s) { SYM = s; start(); });
-    }
+    if (hasGlass) start();
 
     // the bookshelf's plate keeps its painting: there the painting is the subject
     var plateImg = $("plateImg");

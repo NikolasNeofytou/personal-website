@@ -12,14 +12,14 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="glass.css?v=20261213d">
+    <link rel="stylesheet" href="glass.css?v=20261213e">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#apps">Skip to the apps</a>
 
 <header class="hero" id="top">
-    <!-- What sits behind the glass is drawn by glass.js on this canvas; without JavaScript the hero is plain cream. -->
+    <!-- An oscilloscope behind the glass, drawn by glass.js: the signal of the app the lens is on. Without JavaScript the hero is plain cream. -->
     <canvas class="hero-map" id="heroMap" aria-hidden="true"></canvas>
 
     <nav class="bar" aria-label="Site">
@@ -48,8 +48,6 @@
 
 <main>
     <p class="label" id="label" aria-live="polite"><b>Cinna</b> · Live bus map · Live</p>
-    <!-- preview only, until one is picked -->
-    <p class="bg-pick">Behind the glass: <a href="#symbols" data-bg="symbols">the card's symbols</a> · <a href="#trace" data-bg="trace">the signal trace</a></p>
 
     <section class="intro" aria-labelledby="h1">
         <p class="eyebrow">Nikolas Neofytou · Populares · Nicosia</p>
@@ -200,7 +198,7 @@
 
 <footer class="foot">
     <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
-    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Under it, the Populares card's own symbols, or a circuit board. <a href="../">The current site</a></p>
+    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Under it, an oscilloscope showing each app as the signal it is made of. <a href="../">The current site</a></p>
 </footer>
 
 <div class="follow" id="follow" aria-hidden="true">
@@ -210,9 +208,9 @@
     </div>
 </div>
 
-<script src="lib/optics.js?v=20261213d" defer></script>
-<script src="lib/webglass.js?v=20261213d" defer></script>
-<script src="lib/webmotion.js?v=20261213d" defer></script>
-<script src="glass.js?v=20261213d" defer></script>
+<script src="lib/optics.js?v=20261213e" defer></script>
+<script src="lib/webglass.js?v=20261213e" defer></script>
+<script src="lib/webmotion.js?v=20261213e" defer></script>
+<script src="glass.js?v=20261213e" defer></script>
 </body>
 </html>
