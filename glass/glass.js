@@ -35,99 +35,175 @@
     // ---------------------------------------------------------------- the label under the hero
     var label = $("label");
     function setLabel(i) {
-        if (window.__scopeApp) window.__scopeApp(i);
+        if (window.__lightApp) window.__lightApp(i);
         var a = APPS[i]; label.textContent = "";
         var b = document.createElement("b"); b.textContent = a[0]; if (i === 5) b.lang = "el";
         label.appendChild(b); label.appendChild(document.createTextNode(" · " + a[1] + " · " + a[2]));
     }
 
-    // ---------------------------------------------------------------- the oscilloscope behind the glass
-    // A scope's graticule in P4's ink on cream, and on it the signal of the app the lens is on: each app drawn as
-    // the signal it is made of. The trace sweeps, leaves an afterglow, and changes shape when the lens moves.
-    var heroMap = $("heroMap"), contactMap = $("contactMap");
-    var INK = "29,34,40", BLUE = "13,94,175", GROUND = "#F4F0E6";
-    var panes = [], lensGlass = null;
-    var tri = function (x) { return 2 * Math.abs(2 * (x - Math.floor(x + 0.5))) - 1; };
-    var frac = function (x) { return x - Math.floor(x); };
-    // each signal: f(x, t) in −1…1 across ten divisions (x 0…1), its readout and its timebase
-    var SIG = [
-        { ch: "Cinna · the live feed, a pulse every 15 s", tb: "5 s/div", f: function (x, t) { var p = frac(x * 50 / 15 - t * 0.35); return p < 0.05 ? 0.85 * Math.sin(Math.PI * p / 0.05) : -0.55 + 0.012 * Math.sin(x * 90 - t * 3); } },
-        { ch: "Ludi · a pitch's hours, booked and free", tb: "1 h/div", f: function (x, t) { var h = Math.floor(x * 10 + t * 0.25); var booked = [1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0][((h % 12) + 12) % 12]; return booked ? 0.6 : -0.6; } },
-        { ch: "Augur · the relay switching, on the GNSS second", tb: "200 ms/div", f: function (x, t) { var s = x * 6 + t * 0.5, tick = frac(s) < 0.012 ? 0.95 : 0; var relay = frac(s / 2.5 + 0.2) < 0.45 ? 0.35 : -0.55; return Math.max(relay, tick); } },
-        { ch: "Aristophanes · a line spoken in rehearsal", tb: "100 ms/div", f: function (x, t) { var u = x * 10 + t * 0.6, w = frac(u / 3.3); var env = Math.exp(-4 * w) * (0.5 + 0.5 * Math.sin(u * 1.7)); return env * Math.sin(u * 38 + Math.sin(u * 5) * 2); } },
-        { ch: "Wiseprint · a price stepping with the quantity", tb: "100 copies/div", f: function (x, t) { var q = x; var steps = [0.85, 0.5, 0.2, -0.05, -0.25, -0.4, -0.5]; return steps[Math.min(6, Math.floor(q * 7))] ; } },
-        { ch: "Ρίζα · one root and its harmonics", tb: "2 ms/div", f: function (x, t) { var u = (x * 4 + t * 0.4) * 2 * Math.PI; return 0.5 * Math.sin(u) + 0.22 * Math.sin(2 * u + 0.4) + 0.14 * Math.sin(3 * u + 1.1) + 0.09 * Math.sin(5 * u + 2.0); } },
-        { ch: "Gorgias · one tap a paragraph, a Sunday's Liturgy", tb: "1 min/div", f: function (x, t) { var u = x * 10 * 1.4 + t * 0.5, k = Math.floor(u), p = u - k, gap = 0.18 + 0.7 * frac(Math.sin(k * 12.9898) * 43758.5); return p < 0.04 && gap > 0.3 ? 0.9 * (1 - p / 0.04) : -0.5 + 0.02 * Math.sin(u * 40); } }
-    ];
-    var current = 0, shown = 0, morph = 1; // the app on the scope, and how far its trace has taken over from the last one
+    // ---------------------------------------------------------------- one light, seven projects
+    // A beam of sun from the upper left enters a flint-glass prism and leaves as seven beams, one in each app's
+    // own colour, each landing on that app's icon in the dock. The beam on the app under the lens burns brightest.
+    // The prism is real glass (webglass.js over this canvas, so its edges refract and split what is behind them);
+    // the beams are drawn here. One craft, split into seven things that work.
+    var heroMap = $("heroMap"), contactMap = $("contactMap"), prismEl = $("prism");
+    var AC = [[31, 138, 143], [30, 110, 154], [194, 90, 60], [142, 42, 46], [194, 54, 122], [199, 96, 58], [184, 147, 58]];
+    var panes = [], lensGlass = null, prismGlass = null;
+    var rgba = function (c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")"; };
+    var lerp = function (a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    var current = 0, glow = AC.map(function (_, i) { return i === 0 ? 1 : 0; }); // how lit each beam is, eased
 
-    function Scope(cv) {
-        var self = { cv: cv };
+    // a soft-edged band from p to q, w0 wide at p and w1 at q, filled with `fill` (a colour or gradient)
+    function band(g, p, q, w0, w1, fill) {
+        var dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+        g.beginPath();
+        g.moveTo(p[0] + nx * w0 / 2, p[1] + ny * w0 / 2); g.lineTo(q[0] + nx * w1 / 2, q[1] + ny * w1 / 2);
+        g.lineTo(q[0] - nx * w1 / 2, q[1] - ny * w1 / 2); g.lineTo(p[0] - nx * w0 / 2, p[1] - ny * w0 / 2);
+        g.closePath(); g.fillStyle = fill; g.fill();
+    }
+    function prismPath(S, r) { // an upright triangle of side S in its own box, corners rounded by r
+        var h = S * 0.866, P = [[S / 2, 0], [S, h], [0, h]], d = "";
+        for (var i = 0; i < 3; i++) {
+            var a = P[(i + 2) % 3], b = P[i], c = P[(i + 1) % 3];
+            var u = lerp(b, a, r / S), v = lerp(b, c, r / S);
+            d += (i ? "L" : "M") + u[0].toFixed(1) + " " + u[1].toFixed(1) + "Q" + b[0].toFixed(1) + " " + b[1].toFixed(1) + " " + v[0].toFixed(1) + " " + v[1].toFixed(1);
+        }
+        return d + "Z";
+    }
+
+    function Light(cv) {
+        var self = {};
         self.size = function () {
             var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
             cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
             self.W = W; self.H = H; self.dpr = dpr;
-            // the graticule: ten by eight, inside the hero's free space (under the bar, above the dock)
-            var phone = W <= 600, top = phone ? 76 : 92, bottom = H - (phone ? 120 : 132);
-            var gh = bottom - top, gw = Math.min(W - (phone ? 28 : 120), gh * 10 / 8 * (phone ? 1.6 : 1.25));
-            self.R = { x: (W - gw) / 2, y: top, w: gw, h: gh };
+            var box = cv.getBoundingClientRect(), phone = W <= 600;
+            self.ic = Array.prototype.map.call(document.querySelectorAll("#icons img"), function (im) {
+                var r = im.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2, r.width];
+            });
+            var top = phone ? 78 : 96, dockTop = self.ic.length ? self.ic[0][1] - 38 : H - 98;
+            var S = phone ? Math.min(150, W * 0.38) : Math.min(230, (dockTop - top) * 0.5);
+            var cx = phone ? W * 0.58 : W * 0.5, ay = top + (phone ? 22 : 16), by = ay + S * 0.866;
+            self.S = S; self.A = [cx, ay]; self.Bl = [cx - S / 2, by]; self.Br = [cx + S / 2, by];
+            self.E = lerp(self.A, self.Bl, 0.56); // where the sun enters the left face
+            var ang = phone ? 0.42 : 0.3; // its slope, falling from the upper left
+            self.src = [-60, self.E[1] - (self.E[0] + 60) * Math.tan(ang)];
+            self.X = AC.map(function (_, i) { return lerp(self.Bl, self.Br, 0.26 + i * 0.08); });
+            if (prismEl) {
+                prismEl.style.left = (cx - S / 2) + "px"; prismEl.style.top = ay + "px";
+                prismEl.style.width = S + "px"; prismEl.style.height = Math.ceil(S * 0.866) + "px";
+                self.path = prismPath(S, S * 0.07); prismEl.style.clipPath = 'path("' + self.path + '")';
+            }
         };
-        self.draw = function (t, app, prev, k) {
-            var g = cv.getContext("2d"), R = self.R, d = self.dpr;
+        self.draw = function (t) {
+            var g = cv.getContext("2d"), d = self.dpr, W = self.W, H = self.H, S = self.S, phone = W <= 600;
             g.setTransform(d, 0, 0, d, 0, 0);
-            g.fillStyle = GROUND; g.fillRect(0, 0, self.W, self.H);
-            g.lineWidth = 1;
-            for (var i = 0; i <= 10; i++) { g.strokeStyle = "rgba(" + INK + "," + (i === 5 ? 0.3 : 0.13) + ")"; g.beginPath(); g.moveTo(R.x + i * R.w / 10, R.y); g.lineTo(R.x + i * R.w / 10, R.y + R.h); g.stroke(); }
-            for (i = 0; i <= 8; i++) { g.strokeStyle = "rgba(" + INK + "," + (i === 4 ? 0.3 : 0.13) + ")"; g.beginPath(); g.moveTo(R.x, R.y + i * R.h / 8); g.lineTo(R.x + R.w, R.y + i * R.h / 8); g.stroke(); }
-            g.strokeStyle = "rgba(" + INK + ",.3)";
-            for (i = 0; i <= 50; i++) { var tx = R.x + i * R.w / 50; g.beginPath(); g.moveTo(tx, R.y + R.h / 2 - 3); g.lineTo(tx, R.y + R.h / 2 + 3); g.stroke(); }
-            var A = SIG[app], P = SIG[prev];
-            var trace = function (tt, alpha, w) {
-                g.beginPath();
-                for (var px = 0; px <= R.w; px += 1.5) {
-                    var x = px / R.w, v = A.f(x, tt) * k + P.f(x, tt) * (1 - k), y = R.y + R.h / 2 - v * R.h * 0.4;
-                    if (px) g.lineTo(R.x + px, y); else g.moveTo(R.x + px, y);
+            // the room: P4's cream, a shade deeper towards the dock so the light can read on it
+            var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#F2EDE2"); bg.addColorStop(1, "#E6DFCF");
+            g.fillStyle = bg; g.fillRect(0, 0, W, H);
+            var sun = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(W, H) * 0.7);
+            sun.addColorStop(0, "rgba(255,250,232,.85)"); sun.addColorStop(1, "rgba(255,250,232,0)");
+            g.fillStyle = sun; g.fillRect(0, 0, W, H);
+            // the sun's beam, breathing a little
+            var bw = S * 0.17, br = 0.9 + 0.06 * Math.sin(t * 0.9);
+            band(g, self.src, self.E, bw * 2.4, bw * 1.8, "rgba(255,251,238," + (0.22 * br).toFixed(3) + ")");
+            band(g, self.src, self.E, bw, bw * 0.85, "rgba(255,253,246," + (0.92 * br).toFixed(3) + ")");
+            // inside the glass: the white light opening into its seven colours
+            for (var i = 0; i < 7; i++) {
+                var gi = g.createLinearGradient(self.E[0], self.E[1], self.X[i][0], self.X[i][1]);
+                gi.addColorStop(0, "rgba(255,253,246,.55)"); gi.addColorStop(1, rgba(AC[i], 0.35 + 0.35 * glow[i]));
+                band(g, self.E, self.X[i], bw * 0.5, S * 0.07, gi);
+            }
+            // out of the base, down to the dock: one beam for each app, onto its icon
+            var ic = self.ic;
+            for (i = 0; i < 7 && ic[i]; i++) {
+                var k = glow[i], c = AC[i], p = self.X[i], q = [ic[i][0], ic[i][1]];
+                var shimmer = 0.92 + 0.08 * Math.sin(t * 1.7 + i * 1.3);
+                var w1 = ic[i][2] * (0.5 + 0.6 * k);
+                var go = g.createLinearGradient(p[0], p[1], q[0], q[1]);
+                go.addColorStop(0, rgba(c, (0.34 + 0.6 * k) * shimmer)); go.addColorStop(1, rgba(c, (0.1 + 0.62 * k) * shimmer));
+                band(g, p, q, S * 0.075, w1 * 2.2, rgba(c, 0.025 + 0.13 * k)); // its halo
+                band(g, p, q, S * 0.06, w1, go);
+                if (k > 0.02) { // a thin white core in the lit one
+                    band(g, p, q, S * 0.02, w1 * 0.28, "rgba(255,253,246," + (0.7 * k * shimmer).toFixed(3) + ")");
                 }
-                g.strokeStyle = "rgba(" + BLUE + "," + alpha + ")"; g.lineWidth = w; g.lineJoin = "round"; g.stroke();
-            };
-            trace(t - 0.24, 0.08, 6); trace(t - 0.12, 0.16, 4.5); trace(t, 1, 2.6);
-            g.fillStyle = "rgba(" + INK + ",.72)"; g.font = "500 " + (self.W <= 600 ? 11 : 12.5) + "px Commissioner, system-ui, sans-serif";
-            g.textBaseline = "top"; g.fillText("CH1  " + A.ch, R.x, R.y + R.h + 8);
-            g.textAlign = "right"; g.fillText(A.tb, R.x + R.w, R.y + R.h + 8); g.textAlign = "left";
+                // where it lands: a pool of its colour on the dock, behind the icon
+                var R = ic[i][2] * (0.9 + 1.1 * k), pool = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+                pool.addColorStop(0, rgba(c, 0.25 + 0.5 * k)); pool.addColorStop(1, rgba(c, 0));
+                g.fillStyle = pool; g.beginPath(); g.arc(q[0], q[1], R, 0, 6.2832); g.fill();
+                // motes turning in the light, mostly in the lit beam
+                var n = k > 0.5 ? 6 : 2;
+                for (var m = 0; m < n; m++) {
+                    var u = ((m * 0.377 + i * 0.13 + t * (0.03 + 0.01 * (m % 3))) % 1), s = Math.sin(t * 0.8 + m * 2.1 + i);
+                    var at = lerp(p, q, u), wn = (S * 0.06 + (w1 - S * 0.06) * u) * 0.35 * s;
+                    var dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy);
+                    g.fillStyle = "rgba(255,255,250," + ((0.25 + 0.55 * k) * Math.sin(Math.PI * u)).toFixed(3) + ")";
+                    g.beginPath(); g.arc(at[0] - dy / L * wn, at[1] + dx / L * wn, phone ? 1.3 : 1.6, 0, 6.2832); g.fill();
+                }
+            }
+            // the prism's body, faint, under the real glass (and the whole prism where there is no WebGL)
+            g.beginPath(); g.moveTo(self.A[0], self.A[1]); g.lineTo(self.Br[0], self.Br[1]); g.lineTo(self.Bl[0], self.Bl[1]); g.closePath();
+            g.fillStyle = hasGlass ? "rgba(255,255,255,.18)" : "rgba(236,242,247,.55)"; g.fill();
+            if (!hasGlass) { g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3; g.stroke(); g.strokeStyle = "rgba(13,94,175,.3)"; g.lineWidth = 1; g.stroke(); }
         };
         self.size();
         return self;
     }
 
-    var scope = null, contact = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
+    // the contact section: the card is the prism; the sun comes in from the left and leaves as seven beams
+    function drawContact(cv, card) {
+        var W = cv.offsetWidth, H = cv.offsetHeight, d = Math.min(2, window.devicePixelRatio || 1);
+        cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+        var g = cv.getContext("2d"), b = cv.getBoundingClientRect(), r = card.getBoundingClientRect();
+        g.setTransform(d, 0, 0, d, 0, 0);
+        g.fillStyle = "#F2EDE2"; g.fillRect(0, 0, W, H);
+        var cx = r.left - b.left + r.width * 0.45, cy = r.top - b.top + r.height * 0.5;
+        band(g, [-40, cy - (cx + 40) * 0.6], [cx, cy], 18, 30, "rgba(255,253,246,.95)");
+        for (var i = 0; i < 7; i++) {
+            var tx = W * (0.3 + i * 0.13), q = [tx, H + 20];
+            var gr = g.createLinearGradient(cx, cy, q[0], q[1]); gr.addColorStop(0, rgba(AC[i], 0.55)); gr.addColorStop(1, rgba(AC[i], 0.3));
+            band(g, [cx, cy], q, 10, 60, gr);
+        }
+    }
+
+    var light = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
     function now() { return (performance.now() - t0) / 1000; }
-    function paint(t) {
-        if (current !== shown) { if (morph >= 1) morph = 0; }
-        scope.draw(t, current, shown, morph);
-        if (morph < 1) { morph = Math.min(1, morph + 0.12); if (morph >= 1) shown = current; }
+    function paint(t, ease) {
+        for (var i = 0; i < 7; i++) { var want = i === current ? 1 : 0; glow[i] = ease ? glow[i] + (want - glow[i]) * 0.14 : want; }
+        light.draw(t);
         panes.forEach(function (p) { p.render(); });
     }
     function tick(ts) {
         if (!running) return;
         requestAnimationFrame(tick);
         if (ts - last < 33) return; // 30 frames a second
-        last = ts; paint(now());
+        last = ts; paint(now(), true);
     }
-    window.__scopeApp = function (i) { current = i; if (!live) { shown = current; morph = 1; paint(4); } };
+    window.__lightApp = function (i) { current = i; if (!live && light) paint(4, false); };
     function start() {
-        scope = Scope(heroMap); scope.draw(live ? 0 : 4, 0, 0, 1); heroMap.classList.add("on");
+        light = Light(heroMap); paint(live ? 0 : 4, false); heroMap.classList.add("on");
         document.querySelectorAll(".bar .pill").forEach(function (p) { panes.push(glass(p, { backdrop: heroMap, live: live, bevel: 9, thickness: 14 })); });
+        if (prismEl) {
+            prismEl.classList.add("on");
+            prismGlass = glass(prismEl, { backdrop: heroMap, live: live, material: "flint", path: light.path, bevel: light.S * 0.2, thickness: light.S * 0.45, saturate: 1.1 });
+            panes.push(prismGlass);
+        }
         panes.push(glass($("dock"), { backdrop: heroMap, live: live, bevel: 20, thickness: 30 }));
         if (hasMotion) { lensGlass = glass($("lens"), { backdrop: heroMap, live: live, bevel: 24, thickness: 40 }); panes.push(lensGlass); }
         panes = panes.filter(Boolean);
         if (live) new IntersectionObserver(function (es) { var on = es[0].isIntersecting; if (on && !running) { running = true; requestAnimationFrame(tick); } else if (!on) running = false; }).observe($("top"));
-        var cg = null, drawContact = function () { contact = contact || Scope(contactMap); contact.draw(4, 0, 0, 1); if (cg) cg.render(); else cg = glass(document.querySelector(".contact-card"), { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 }); };
+        var card = document.querySelector(".contact-card"), cg = null, contact = function () { drawContact(contactMap, card); if (cg) cg.render(); else cg = glass(card, { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 }); };
         var seen = false;
-        new IntersectionObserver(function (es) { if (!seen && es[0].isIntersecting) { seen = true; drawContact(); } }, { rootMargin: "300px" }).observe(contactMap);
+        new IntersectionObserver(function (es) { if (!seen && es[0].isIntersecting) { seen = true; contact(); } }, { rootMargin: "300px" }).observe(contactMap);
         var rw = innerWidth;
-        addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; scope.size(); paint(now()); if (contact) { contact.size(); drawContact(); } });
+        addEventListener("resize", function () {
+            if (innerWidth === rw) return; rw = innerWidth; light.size();
+            if (prismGlass) { prismGlass.update({ path: light.path, bevel: light.S * 0.2, thickness: light.S * 0.45 }); prismEl.style.clipPath = 'path("' + light.path + '")'; }
+            paint(now(), false); if (seen) contact();
+        });
     }
     if (hasGlass) start();
+    else if (heroMap.getContext) { light = Light(heroMap); paint(4, false); heroMap.classList.add("on"); }
 
     // the bookshelf's plate keeps its painting: there the painting is the subject
     var plateImg = $("plateImg");

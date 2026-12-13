@@ -12,15 +12,16 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="glass.css?v=20261213e">
+    <link rel="stylesheet" href="glass.css?v=20261213f">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#apps">Skip to the apps</a>
 
 <header class="hero" id="top">
-    <!-- An oscilloscope behind the glass, drawn by glass.js: the signal of the app the lens is on. Without JavaScript the hero is plain cream. -->
+    <!-- One light, seven projects, drawn by glass.js: a beam of sun through a glass prism, split into seven beams that land on the seven apps. Without JavaScript the hero is plain cream. -->
     <canvas class="hero-map" id="heroMap" aria-hidden="true"></canvas>
+    <div class="prism" id="prism" aria-hidden="true"></div>
 
     <nav class="bar" aria-label="Site">
         <a class="pill name glass" href="./">Nikolas Neofytou</a>
@@ -29,8 +30,6 @@
             <a class="pill glass" href="../assets/cv.pdf" download="Nikolas_Neofytou_CV.pdf">Résumé</a>
         </span>
     </nav>
-
-    </div>
 
     <div class="dock glass" id="dock">
         <span class="lens" id="lens" aria-hidden="true"></span>
@@ -198,7 +197,7 @@
 
 <footer class="foot">
     <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
-    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Under it, an oscilloscope showing each app as the signal it is made of. <a href="../">The current site</a></p>
+    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Behind it, one light through a prism, split into the seven apps. <a href="../">The current site</a></p>
 </footer>
 
 <div class="follow" id="follow" aria-hidden="true">
@@ -208,9 +207,9 @@
     </div>
 </div>
 
-<script src="lib/optics.js?v=20261213e" defer></script>
-<script src="lib/webglass.js?v=20261213e" defer></script>
-<script src="lib/webmotion.js?v=20261213e" defer></script>
-<script src="glass.js?v=20261213e" defer></script>
+<script src="lib/optics.js?v=20261213f" defer></script>
+<script src="lib/webglass.js?v=20261213f" defer></script>
+<script src="lib/webmotion.js?v=20261213f" defer></script>
+<script src="glass.js?v=20261213f" defer></script>
 </body>
 </html>
