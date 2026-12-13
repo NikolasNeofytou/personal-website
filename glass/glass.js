@@ -71,7 +71,7 @@
         crystal: { w: 0.62, h: 1.25, pts: [[0.5, 0], [1, 0.22], [1, 0.78], [0.5, 1], [0, 0.78], [0, 0.22]], entry: [5, 4, 0.35], exit: [[0.14, 0.85], [0.86, 0.85]], r: 0.06 },
         pebble: { w: 1, h: 0.866, pts: TRI, entry: [0, 2, 0.56], exit: [[0.3, 0.97], [0.7, 0.97]], r: 0.3 }
     };
-    var SH = SHAPES[Q.get("shape")] || SHAPES.tri, LIGHT = Q.get("light") || "beam";
+    var SH = SHAPES[Q.get("shape")] || SHAPES.tri, LIGHT = Q.get("light") || "eclipse";
     function polyPath(P, r) { // a polygon (px) with its corners rounded by r px
         var d = "", n = P.length;
         for (var i = 0; i < n; i++) {
@@ -125,25 +125,38 @@
             // the sun's beam, breathing a little
             var bw = S * 0.17, br = 0.9 + 0.06 * Math.sin(t * 0.9), warm = LIGHT === "low" || LIGHT === "lamp" ? "255,236,196" : "255,253,246";
             var sm = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-            var al = LIGHT === "eclipse" ? sm(1.4, 3.2, t) : LIGHT === "align" ? sm(0.6, 3.4, t) : 1; // how aligned the sky is
+            var al = LIGHT === "eclipse" ? 1 : LIGHT === "align" ? sm(0.6, 3.4, t) : 1; // how aligned the sky is
             var C = self.src, dd = [self.E[0] - C[0], self.E[1] - C[1]], dl = Math.hypot(dd[0], dd[1]), dn = [dd[0] / dl, dd[1] / dl], pn = [-dn[1], dn[0]];
             var RS = phone ? 24 : 32;
-            if (LIGHT === "eclipse") { // the moon slides over the sun; at totality the last bead of sun, the diamond ring, fires the beam
-                g.fillStyle = "rgba(29,34,40," + (0.12 * al).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
-                var dk = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 8); dk.addColorStop(0, "rgba(29,34,40," + (0.42 * al).toFixed(3) + ")"); dk.addColorStop(1, "rgba(29,34,40,0)");
-                g.fillStyle = dk; g.beginPath(); g.arc(C[0], C[1], RS * 8, 0, 6.2832); g.fill();
-                var co = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 3.4); co.addColorStop(0, "rgba(255,255,250," + (0.3 + 0.6 * al).toFixed(3) + ")"); co.addColorStop(1, "rgba(255,255,250,0)");
-                g.fillStyle = co; g.beginPath(); g.arc(C[0], C[1], RS * 3.4, 0, 6.2832); g.fill();
-                g.strokeStyle = "rgba(255,255,250," + (0.4 * al).toFixed(3) + ")"; g.lineWidth = 1.2;
-                for (var c = 0; c < 18; c++) { var an = c * 0.349 + 0.2 * Math.sin(c * 7.1), ln = RS * (1.5 + 1.6 * Math.abs(Math.sin(c * 3.7)) + 0.08 * Math.sin(t * 0.7 + c)); g.beginPath(); g.moveTo(C[0] + Math.cos(an) * RS, C[1] + Math.sin(an) * RS); g.lineTo(C[0] + Math.cos(an) * ln, C[1] + Math.sin(an) * ln); g.stroke(); }
+            if (LIGHT === "eclipse") { // the page opens in totality; the moon moves off, the diamond ring flashes, and the light comes in
+                var dim = 1 - sm(1.9, 4.6, t), mv = sm(1.1, 4.2, t), sunUp = sm(2.0, 4.6, t);
+                if (dim > 0.001) {
+                    g.fillStyle = "rgba(29,34,40," + (0.16 * dim).toFixed(3) + ")"; g.fillRect(0, 0, W, H);
+                    var dk = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 8); dk.addColorStop(0, "rgba(29,34,40," + (0.45 * dim).toFixed(3) + ")"); dk.addColorStop(1, "rgba(29,34,40,0)");
+                    g.fillStyle = dk; g.beginPath(); g.arc(C[0], C[1], RS * 8, 0, 6.2832); g.fill();
+                    var co = g.createRadialGradient(C[0], C[1], RS, C[0], C[1], RS * 3.4); co.addColorStop(0, "rgba(255,255,250," + (0.9 * dim).toFixed(3) + ")"); co.addColorStop(1, "rgba(255,255,250,0)");
+                    g.fillStyle = co; g.beginPath(); g.arc(C[0], C[1], RS * 3.4, 0, 6.2832); g.fill();
+                    g.strokeStyle = "rgba(255,255,250," + (0.42 * dim).toFixed(3) + ")"; g.lineWidth = 1.2;
+                    for (var c = 0; c < 18; c++) { var an = c * 0.349 + 0.2 * Math.sin(c * 7.1), ln = RS * (1.5 + 1.6 * Math.abs(Math.sin(c * 3.7)) + 0.08 * Math.sin(t * 0.7 + c)); g.beginPath(); g.moveTo(C[0] + Math.cos(an) * RS, C[1] + Math.sin(an) * RS); g.lineTo(C[0] + Math.cos(an) * ln, C[1] + Math.sin(an) * ln); g.stroke(); }
+                }
+                // the sun's own glow, once it is out
+                var sg3 = g.createRadialGradient(C[0], C[1], 0, C[0], C[1], RS * 4); sg3.addColorStop(0, "rgba(255,252,240," + sunUp.toFixed(3) + ")"); sg3.addColorStop(0.25, "rgba(255,246,222," + (0.9 * sunUp).toFixed(3) + ")"); sg3.addColorStop(0.32, "rgba(255,240,205," + (0.4 * sunUp).toFixed(3) + ")"); sg3.addColorStop(1, "rgba(255,240,205,0)");
+                g.fillStyle = sg3; g.beginPath(); g.arc(C[0], C[1], RS * 4, 0, 6.2832); g.fill();
                 g.fillStyle = "#FFFDF6"; g.beginPath(); g.arc(C[0], C[1], RS, 0, 6.2832); g.fill();
-                var e = sm(0, 3, t), off = 1 - e, M = [C[0] - dn[0] * RS * 0.07 + pn[0] * RS * 2.4 * off, C[1] - dn[1] * RS * 0.07 + pn[1] * RS * 2.4 * off];
-                g.fillStyle = "#1D2228"; g.beginPath(); g.arc(M[0], M[1], RS * 1.0, 0, 6.2832); g.fill();
-                var bead = [C[0] + dn[0] * RS * 0.96, C[1] + dn[1] * RS * 0.96];
-                band(g, bead, self.E, bw * 0.9, bw * 2, "rgba(255,251,238," + (0.22 * al * br).toFixed(3) + ")");
-                band(g, bead, self.E, 3, bw * 0.85, "rgba(255,253,246," + (0.95 * al * br).toFixed(3) + ")");
-                var bg2 = g.createRadialGradient(bead[0], bead[1], 0, bead[0], bead[1], RS * 1.4); bg2.addColorStop(0, "rgba(255,255,252," + al.toFixed(3) + ")"); bg2.addColorStop(0.2, "rgba(255,252,240," + (0.8 * al).toFixed(3) + ")"); bg2.addColorStop(1, "rgba(255,250,235,0)");
-                g.fillStyle = bg2; g.beginPath(); g.arc(bead[0], bead[1], RS * 1.4, 0, 6.2832); g.fill();
+                // the moon, leaving away from the prism, so the first light breaks on the prism's side
+                var away = [-dn[0] * 0.55 - pn[0] * 0.83, -dn[1] * 0.55 - pn[1] * 0.83], ma = 1 - sm(2.3, 3.4, t);
+                if (ma > 0.001) {
+                    var M = [C[0] - dn[0] * RS * 0.07 + away[0] * RS * 2.6 * mv, C[1] - dn[1] * RS * 0.07 + away[1] * RS * 2.6 * mv];
+                    g.fillStyle = "rgba(29,34,40," + ma.toFixed(3) + ")"; g.beginPath(); g.arc(M[0], M[1], RS, 0, 6.2832); g.fill();
+                }
+                // the beam: from the diamond ring's bead, widening as the sun comes out
+                var al2 = sm(1.25, 2.4, t), bead = lerp([C[0] + dn[0] * RS * 0.96, C[1] + dn[1] * RS * 0.96], C, sunUp * 0.6);
+                band(g, bead, self.E, bw * (0.9 + 0.6 * sunUp), bw * 2, "rgba(255,251,238," + (0.22 * al2 * br).toFixed(3) + ")");
+                band(g, bead, self.E, 3 + bw * 0.55 * sunUp, bw * 0.85, "rgba(255,253,246," + (0.95 * al2 * br).toFixed(3) + ")");
+                var ring = al2 * (1 - 0.75 * sunUp), bg2 = g.createRadialGradient(bead[0], bead[1], 0, bead[0], bead[1], RS * 1.6);
+                bg2.addColorStop(0, "rgba(255,255,252," + ring.toFixed(3) + ")"); bg2.addColorStop(0.2, "rgba(255,252,240," + (0.8 * ring).toFixed(3) + ")"); bg2.addColorStop(1, "rgba(255,250,235,0)");
+                g.fillStyle = bg2; g.beginPath(); g.arc(bead[0], bead[1], RS * 1.6, 0, 6.2832); g.fill();
+                al = al2;
             } else if (LIGHT === "align") { // seven worlds drift into one line between the sun and the prism, one for each app
                 band(g, C, self.E, bw * 1.2, bw * 1.8, "rgba(255,251,238," + (0.2 * al * br).toFixed(3) + ")");
                 band(g, C, self.E, bw * 0.55, bw * 0.85, "rgba(255,253,246," + (0.9 * al * br).toFixed(3) + ")");
@@ -248,9 +261,9 @@
         if (ts - last < 33) return; // 30 frames a second
         last = ts; paint(now(), true);
     }
-    window.__lightApp = function (i) { current = i; if (!live && light) paint(4, false); };
+    window.__lightApp = function (i) { current = i; if (!live && light) paint(9, false); };
     function start() {
-        light = Light(heroMap); paint(live ? 0 : 4, false); heroMap.classList.add("on");
+        light = Light(heroMap); paint(live ? 0 : 9, false); heroMap.classList.add("on");
         document.querySelectorAll(".bar .pill").forEach(function (p) { panes.push(glass(p, { backdrop: heroMap, live: live, bevel: 9, thickness: 14 })); });
         if (prismEl) {
             prismEl.classList.add("on");
@@ -272,7 +285,7 @@
         });
     }
     if (hasGlass) start();
-    else if (heroMap.getContext) { light = Light(heroMap); paint(4, false); heroMap.classList.add("on"); }
+    else if (heroMap.getContext) { light = Light(heroMap); paint(9, false); heroMap.classList.add("on"); }
 
     // the bookshelf's plate keeps its painting: there the painting is the subject
     var plateImg = $("plateImg");
@@ -291,7 +304,7 @@
             setTimeout(function () {
                 var seq = [6, 3, 0], k = 0;
                 (function next() { if (k >= seq.length) return; var i = seq[k++]; setLabel(i); hero.go(i).finished.then(function () { setTimeout(next, 140); }); })();
-            }, 900);
+            }, LIGHT === "eclipse" ? 2700 : 900); // after the light has come in
         }
     }
     // a carded app scrolls to its card; the rest open their case study as links
