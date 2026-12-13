@@ -1,15 +1,15 @@
-// The treasury: seven works as cut-glass objects on velvet, one light moving over them.
+// The forum: seven works on inscribed pedestals in a sunlit colonnade, made for the public good.
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
 
 const WORKS = [
-  { id: 'cinna', name: 'Cinna', line: 'Riders see where the bus actually is.', href: '../glass/cinna.html', tint: 0x2fa3a0 },
-  { id: 'ludi', name: 'Ludi', line: 'Players book a pitch; owners get a calendar.', href: '../work/ludi.html', tint: 0x2f6fb0 },
-  { id: 'aristophanes', name: 'Aristophanes', line: 'A theatre company runs its production in it.', href: '../work/aristophanes.html', tint: 0x9a2a2e },
-  { id: 'wiseprint', name: 'Wiseprint', line: 'A print shop prices every job at its counter.', href: '../work/wiseprint.html', tint: 0x8d8f99 },
-  { id: 'plutarch', name: 'Plutarch', line: 'Anyone looking up a Greek word, free.', href: '../work/plutarch.html', tint: 0x2b5478 },
-  { id: 'augur', name: 'Augur', line: 'An engineer’s relay that knows where it is.', href: '../work/augur.html', tint: 0xe0664a },
-  { id: 'gorgias', name: 'Gorgias', line: 'For my father, to follow the Sunday Liturgy.', href: '../work/gorgias.html', tint: 0x3e8a5e },
+  { id: 'cinna', for: 'For riders', name: 'Cinna', line: 'Riders see where the bus actually is.', href: '../glass/cinna.html', tint: 0x2fa3a0 },
+  { id: 'ludi', for: 'For players', name: 'Ludi', line: 'Players book a pitch; owners get a calendar.', href: '../work/ludi.html', tint: 0x2f6fb0 },
+  { id: 'aristophanes', for: 'For a theatre', name: 'Aristophanes', line: 'A theatre company runs its production in it.', href: '../work/aristophanes.html', tint: 0x9a2a2e },
+  { id: 'wiseprint', for: 'For a print shop', name: 'Wiseprint', line: 'A print shop prices every job at its counter.', href: '../work/wiseprint.html', tint: 0x8d8f99 },
+  { id: 'plutarch', for: 'For every reader', name: 'Plutarch', line: 'Anyone looking up a Greek word, free.', href: '../work/plutarch.html', tint: 0x2b5478 },
+  { id: 'augur', for: 'For an engineer', name: 'Augur', line: 'An engineer’s relay that knows where it is.', href: '../work/augur.html', tint: 0xe0664a },
+  { id: 'gorgias', for: 'For my father', name: 'Gorgias', line: 'For my father, to follow the Sunday Liturgy.', href: '../work/gorgias.html', tint: 0x3e8a5e },
 ];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,84 +97,109 @@ try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 catch (e) { document.querySelector('.fallback').hidden = false; throw e; }
 const small = innerWidth < 720;
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(small ? 40 : 30, 1, 0.1, 100);
 
-// velvet: a deep garnet that falls to black at the edges
-function velvet() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024; const x = c.getContext('2d');
-  const g = x.createRadialGradient(512, 430, 40, 512, 520, 720);
-  g.addColorStop(0, '#5a1219'); g.addColorStop(0.45, '#2a080c'); g.addColorStop(1, '#070102');
-  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-  const img = x.getImageData(0, 0, 1024, 1024), d = img.data; // the pile of the cloth
-  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 7; d[i] += n; d[i + 1] += n * 0.4; d[i + 2] += n * 0.4; }
-  x.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+// ---------- the forum: travertine in the sun, a colonnade, an inscription for the public good ----------
+const CREAM = '#F7F3EA', INK = '#1D2228', BLUE = 0x0d5eaf;
+await Promise.race([document.fonts.load('400 120px "EB Garamond"'), new Promise((r) => setTimeout(r, 1500))]);
+function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-scene.background = velvet();
+function grain(x, w, h, amt) { const img = x.getImageData(0, 0, w, h), d = img.data; for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9; } x.putImageData(img, 0, 0); }
+// the sky over the forum: Populares cream, a little warmer at the horizon
+const skyTex = canvasTex(64, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FBF8F1'); g.addColorStop(0.7, CREAM); g.addColorStop(1, '#EADFC8'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+scene.background = skyTex;
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 24), new THREE.MeshBasicMaterial({ map: skyTex })); // opaque, so the glass refracts it
+wall.position.set(0, 9, -16); scene.add(wall);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-scene.environmentIntensity = 1.5;
-// the velvet wall behind, with a pool of warm light on it: what the glass refracts (opaque, so the glass sees it)
-function wallTex() {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d');
-  x.fillStyle = '#14040a'; x.fillRect(0, 0, 2048, 1024);
-  let g = x.createRadialGradient(1024, 760, 0, 1024, 760, 640);
-  g.addColorStop(0, '#f3c39a'); g.addColorStop(0.08, '#c0503f'); g.addColorStop(0.3, '#6a121c'); g.addColorStop(0.7, '#260610'); g.addColorStop(1, 'rgba(20,4,10,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 2048, 1024);
-  g = x.createLinearGradient(0, 820, 0, 1024); g.addColorStop(0, 'rgba(36,5,11,0)'); g.addColorStop(1, '#24050b');
-  x.fillStyle = g; x.fillRect(0, 820, 2048, 204);
-  const img = x.getImageData(0, 0, 2048, 1024), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 6; d[i] += n; d[i + 1] += n * 0.5; d[i + 2] += n * 0.5; }
-  x.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+scene.environmentIntensity = 1.1;
+// travertine: pale stone with holes and joints
+function travertine(w, h, joints) {
+  return canvasTex(w, h, (x) => {
+    x.fillStyle = '#EFE9DC'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${150 + Math.random() * 40},${130 + Math.random() * 30},${100 + Math.random() * 20},${Math.random() * 0.14})`; const rx = Math.random() * 7 + 1; x.fillRect(Math.random() * w, Math.random() * h, rx, rx * 0.35); }
+    grain(x, w, h, 10);
+    if (joints) { x.strokeStyle = 'rgba(120,100,70,.35)'; x.lineWidth = 2; const rows = 4; for (let r = 0; r <= rows; r++) { const y = r * h / rows; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); for (let k = 0; k < 3; k++) { const xx = ((k + (r % 2) * 0.5) * w / 3) % w; x.beginPath(); x.moveTo(xx, y); x.lineTo(xx, y + h / rows); x.stroke(); } } }
+  });
 }
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), new THREE.MeshBasicMaterial({ map: wallTex() }));
-wall.position.set(0, 4.2, -9); scene.add(wall);
-function floorTex() {
-  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d');
-  const g = x.createRadialGradient(512, 512, 0, 512, 512, 512);
-  g.addColorStop(0, '#4a0d14'); g.addColorStop(0.35, '#2a060c'); g.addColorStop(1, '#0a0204');
-  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+const paving = travertine(1024, 1024, true); paving.wrapS = paving.wrapT = THREE.RepeatWrapping; paving.repeat.set(9, 9);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 96), new THREE.MeshStandardMaterial({ map: paving, roughness: 0.9, envMapIntensity: 0.3 }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, -3); scene.add(floor);
+const stoneTex = travertine(512, 512, false);
+const stone = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, envMapIntensity: 0.4 });
 
-const key = new THREE.SpotLight(0xfff1dc, 60, 30, 0.42, 0.6, 1.4); // the one light
-key.position.set(-4, 6, 5); scene.add(key); scene.add(key.target);
-scene.add(new THREE.AmbientLight(0x4a1418, 0.6));
-
-// the floor: velvet catching a little light
-const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 96), new THREE.MeshBasicMaterial({ map: floorTex() }));
-floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.06, -2); scene.add(floor);
+const sun = new THREE.DirectionalLight(0xfffaf2, 2.3); sun.position.set(-6, 9, 6); scene.add(sun); // the one light: the sun
+scene.add(new THREE.HemisphereLight(0xf7f3ea, 0xd6cdbb, 0.9));
 
 function contactShadow() {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+  return canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(60,45,25,.45)'); g.addColorStop(1, 'rgba(60,45,25,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);
 }
 const shadowTex = contactShadow();
-const gold = new THREE.MeshPhysicalMaterial({ color: 0xc9a45c, metalness: 1, roughness: 0.28, clearcoat: 0.4 });
 
-const ring = new THREE.Group(); scene.add(ring);
 const N = WORKS.length, R = small ? 2.6 : 3.4, STEP = Math.PI * 2 / N;
+// the colonnade: an exedra behind the works, its frieze cut with PRO BONO PUBLICO
+const forum = new THREE.Group(); forum.position.z = -R; scene.add(forum);
+const RC = R + 2.6, ARC0 = Math.PI * 0.62, ARC1 = Math.PI * 1.38, COLS = 13, H = 2.5;
+const shaft = new THREE.CylinderGeometry(0.15, 0.18, H, 24, 1);
+const cap = new THREE.BoxGeometry(0.46, 0.14, 0.46), base = new THREE.BoxGeometry(0.46, 0.16, 0.46);
+for (let k = 0; k < COLS; k++) {
+  const t = ARC0 + (ARC1 - ARC0) * k / (COLS - 1), x = Math.sin(t) * RC, z = Math.cos(t) * RC;
+  const col = new THREE.Group(); col.position.set(x, 0, z);
+  const s1 = new THREE.Mesh(shaft, stone); s1.position.y = H / 2 + 0.16; col.add(s1);
+  const c1 = new THREE.Mesh(cap, stone); c1.position.y = H + 0.23; col.add(c1);
+  const b1 = new THREE.Mesh(base, stone); b1.position.y = 0.08; col.add(b1);
+  forum.add(col);
+}
+const frieze = canvasTex(4096, 256, (x, w, h) => {
+  x.fillStyle = '#EDE3CF'; x.fillRect(0, 0, w, h); grain(x, w, h, 8);
+  x.fillStyle = 'rgba(120,100,70,.5)'; x.fillRect(0, 26, w, 3); x.fillRect(0, h - 30, w, 3);
+  x.font = '400 120px "EB Garamond", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const txt = 'PRO · BONO · PUBLICO'; const sp = 34; // Roman capitals, letterspaced, cut into the stone
+  const chars = [...txt]; let tw = 0; for (const ch of chars) tw += x.measureText(ch).width + sp; tw -= sp;
+  let cx = w / 2 - tw / 2;
+  for (const ch of chars) { const cw = x.measureText(ch).width; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText(ch, cx + cw / 2 + 2, h / 2 + 8); x.fillStyle = '#5b4a33'; x.fillText(ch, cx + cw / 2, h / 2 + 6); cx += cw + sp; }
+});
+frieze.wrapS = THREE.RepeatWrapping; frieze.repeat.x = -1; // seen from inside the curve
+const ent = new THREE.Mesh(new THREE.CylinderGeometry(RC + 0.3, RC + 0.3, 0.62, 128, 1, true, ARC0 - 0.08, ARC1 - ARC0 + 0.16), new THREE.MeshStandardMaterial({ map: frieze, roughness: 0.85, side: THREE.BackSide, envMapIntensity: 0.4 }));
+ent.position.y = H + 0.6; forum.add(ent);
+const cornice = new THREE.Mesh(new THREE.CylinderGeometry(RC + 0.45, RC + 0.45, 0.12, 128, 1, true, ARC0 - 0.1, ARC1 - ARC0 + 0.2), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, side: THREE.DoubleSide }));
+cornice.position.y = H + 0.97; forum.add(cornice);
+
+// each work on a pedestal, inscribed with who it is for
+function pedestalFace(text) {
+  return canvasTex(512, 256, (x, w, h) => {
+    x.drawImage(stoneTex.image, 0, 0, w, h);
+    x.strokeStyle = 'rgba(120,100,70,.45)'; x.lineWidth = 3; x.strokeRect(22, 22, w - 44, h - 44);
+    x.font = '400 54px "EB Garamond", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const t = text.toUpperCase().split('').join(' ');
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillText(t, w / 2 + 1.5, h / 2 + 2.5); x.fillStyle = '#3f3222'; x.fillText(t, w / 2, h / 2 + 1);
+  });
+}
+const ring = new THREE.Group(); scene.add(ring);
 ring.position.z = -R;
+const PH = 0.62;
 const items = WORKS.map((w, i) => {
   const holder = new THREE.Group();
   const a = i * STEP; holder.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
-  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.12, 64), gold); plinth.position.y = 0.0; holder.add(plinth);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = -0.05; holder.add(sh);
+  const face = new THREE.MeshStandardMaterial({ map: pedestalFace(w.for), roughness: 0.85, envMapIntensity: 0.4 });
+  const ped = new THREE.Mesh(new THREE.BoxGeometry(1.3, PH, 0.9), [stone, stone, stone, stone, face, stone]); ped.position.y = PH / 2; holder.add(ped);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 1.0), stone); top.position.y = PH + 0.04; holder.add(top);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.0; holder.add(sh);
   const tint = new THREE.Color(w.tint);
   const glass = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xffffff).lerp(tint, 0.18), transmission: 1, thickness: 0.9, roughness: 0.02, ior: 1.6,
-    dispersion: 4, attenuationColor: tint, attenuationDistance: 1.1, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2,
+    color: new THREE.Color(0xffffff).lerp(tint, 0.25), transmission: 1, thickness: 0.9, roughness: 0.02, ior: 1.6,
+    dispersion: 4, attenuationColor: tint, attenuationDistance: 0.7, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6,
   });
-  const obj = new THREE.Mesh(MAKERS[w.id](), glass); obj.position.y = 0.08; obj.userData.i = i;
-  const spin = new THREE.Group(); spin.add(obj); holder.add(spin);
+  const obj = new THREE.Mesh(MAKERS[w.id](), glass); obj.position.y = PH + 0.12; obj.userData.i = i;
+  const spin = new THREE.Group(); spin.position.y = 0; spin.add(obj); holder.add(spin);
   ring.add(holder);
   return { holder, spin, obj };
 });
@@ -232,18 +257,18 @@ function frame() {
   ring.rotation.y = angle;
   items.forEach((it, i) => {
     const front = i === cur;
-    const s = it.holder.scale.x + ((front ? 0.92 : 0.6) - it.holder.scale.x) * (1 - Math.exp(-dt * 5));
+    const s = it.holder.scale.x + ((front ? 0.84 : 0.58) - it.holder.scale.x) * (1 - Math.exp(-dt * 5));
     it.holder.scale.setScalar(s);
     it.holder.rotation.y = -angle; // each faces the room, not the ring
     if (!reduced) it.spin.rotation.y = Math.sin(t * 0.35 + i) * (front ? 0.55 : 0.25);
   });
   look.x += (look.tx - look.x) * 0.05; look.y += (look.ty - look.y) * 0.05;
   const portrait = innerHeight > innerWidth;
-  camera.position.set(look.x * 0.35, (portrait ? 1.0 : 0.9) + look.y * 0.2, portrait ? 8.6 : 7.4);
-  camera.lookAt(0, portrait ? 0.15 : 0.35, -0.6);
+  camera.position.set(look.x * 0.35, (portrait ? 1.7 : 1.75) + look.y * 0.2, portrait ? 10.2 : 9.6);
+  camera.lookAt(0, portrait ? 0.9 : 0.35, -1);
   // the light walks slowly across, so the facets flash one after another
-  const la = reduced ? 0.6 : t * 0.22;
-  key.position.set(Math.cos(la) * 5, 6, 3 + Math.sin(la) * 3);
+  const la = reduced ? 0.6 : t * 0.05; // the sun moves a little across the forum
+  sun.position.set(-6 + Math.sin(la) * 3, 9, 6);
   if (!reduced) scene.environmentRotation.y = t * 0.08;
   renderer.render(scene, camera);
   if (reduced ? performance.now() < idleUntil : !document.hidden) requestAnimationFrame(frame); else running = false;
