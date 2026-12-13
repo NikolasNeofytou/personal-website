@@ -56,5 +56,10 @@
     }
     if (live) new IntersectionObserver(function (es) { var on = es[0].isIntersecting; if (on && !running) { running = true; requestAnimationFrame(tick); } else if (!on) running = false; }).observe($("top"));
     var rw = innerWidth; addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; size(); draw((performance.now() - t0) / 1000); });
-    var v = $("pvid"); if (v && (reduced || !live)) { v.removeAttribute("autoplay"); v.pause(); }
+    if (live && "IntersectionObserver" in window) { // the real recordings play while in view
+        var vio = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { var v = e.target; if (e.isIntersecting) { v.preload = "auto"; var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+        }, { threshold: 0.5 });
+        document.querySelectorAll("video[data-loop]").forEach(function (v) { vio.observe(v); });
+    }
 })();

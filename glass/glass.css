@@ -261,3 +261,27 @@ p { margin: 0; }
 .wipe { position: fixed; inset: 0; z-index: 60; pointer-events: none; clip-path: circle(0 at var(--x) var(--y)); transition: clip-path .5s cubic-bezier(.6, 0, .3, 1); }
 .wipe.go { clip-path: circle(150vmax at var(--x) var(--y)); }
 @media (prefers-reduced-motion: reduce) { .arrive, .wipe { transition: none; } }
+
+/* the vision and its promises */
+.vision { padding-top: 88px; }
+.vision .big { font-size: clamp(34px, 3.2vw + 18px, 64px); line-height: 1.08; max-width: 18em; letter-spacing: -.01em; }
+.vision .big em { color: var(--ac); }
+.promise { max-width: var(--col); margin: 0 auto; padding: 72px var(--pad) 0; display: grid; gap: 28px; align-items: center; }
+.pr-words { display: grid; gap: 12px; align-content: center; }
+.pr-n { font: 600 12px/1 var(--ui); letter-spacing: .1em; color: var(--dm); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--hr); }
+.pr-words h3 { font-size: clamp(34px, 2.6vw + 20px, 60px); line-height: 1.02; letter-spacing: -.01em; }
+.pr-words p { margin: 0; font-size: 17.5px; line-height: 1.6; max-width: 30em; color: var(--tx); }
+.pr-strip { width: 100%; max-width: 480px; height: auto; border-radius: 16px; margin-top: 8px; box-shadow: 0 0 0 1px var(--hr), 0 10px 26px rgba(30, 24, 14, .1); }
+.pr-fig { margin: 0; justify-self: center; display: grid; gap: 10px; justify-items: center; }
+.pr-fig .screen { width: min(64vw, 280px); border-radius: 30px; box-shadow: 0 0 0 4px #1D2228, 0 24px 60px rgba(30, 24, 14, .22); }
+.pr-fig figcaption { font-size: 13px; color: var(--dm); }
+@media (min-width: 900px) {
+    .promise { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 80px; padding-top: 110px; }
+    .promise.flip .pr-words { order: 2; }
+    .pr-fig .screen { width: min(24vw, 300px); }
+}
+.stand { display: grid; gap: 1px; background: var(--hr); border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hr); }
+.stand div { background: #FBF8F1; padding: 18px 20px; display: grid; gap: 6px; }
+.stand span { font: 600 10.5px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--dm); }
+.stand b { font: 400 24px/1.15 var(--serif); }
+@media (min-width: 760px) { .stand { grid-template-columns: 1fr 1fr 2fr; } }
