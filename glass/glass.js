@@ -40,37 +40,12 @@
         label.appendChild(b); label.appendChild(document.createTextNode(" · " + a[1] + " · " + a[2]));
     }
 
-    // ---------------------------------------------------------------- the laurel: the card's outline, each leaf its own glass
-    // The card's path is one silhouette and its holes. Evenodd, it draws the card's lines (frosted, in the SVG).
-    // The holes are the leaves, the open middle and three slivers of air; the leaves become glass.
-    var AIR = [1, 2, 19, 24]; // the sliver in the ribbon, the wreath's open middle, two gaps between the stems
-    var VB = { x: 312, y: 362, w: 400, h: 298 };
-    function leafPath(w) {
-        var d = $("laurelPath").getAttribute("d"), subs = d.split(/(?=M)/), s = w / VB.w, out = [];
-        subs.forEach(function (sp, i) {
-            if (i === 0 || AIR.indexOf(i) >= 0) return;
-            var k = 0;
-            out.push(sp.replace(/-?\d*\.?\d+/g, function (n) { var v = (k++ % 2 === 0) ? (+n - VB.x) * s : (+n - VB.y) * s; return v.toFixed(2); }));
-        });
-        return out.join("");
-    }
-
     // ---------------------------------------------------------------- the hero's glass
-    var heroImg = $("heroImg"), lensGlass = null, leavesGlass = null;
+    var heroImg = $("heroImg"), lensGlass = null;
     ready(heroImg, function () {
         document.querySelectorAll(".bar .pill").forEach(function (p) { glass(p, { backdrop: heroImg, bevel: 9, thickness: 14 }); });
         glass($("dock"), { backdrop: heroImg, bevel: 20, thickness: 30 });
         if (hasMotion) lensGlass = glass($("lens"), { backdrop: heroImg, bevel: 24, thickness: 40 });
-        var leaves = $("leaves");
-        var cut = function () {
-            var w = leaves.offsetWidth; if (!w) return;
-            var path = leafPath(w);
-            if (leavesGlass) leavesGlass.update({ path: path });
-            else leavesGlass = glass(leaves, { backdrop: heroImg, bevel: Math.max(3, w / 60), thickness: Math.max(6, w / 30), path: path });
-        };
-        cut();
-        var lastW = leaves.offsetWidth;
-        new ResizeObserver(function () { if (leaves.offsetWidth !== lastW) { lastW = leaves.offsetWidth; cut(); } }).observe(leaves);
     });
 
     // the plates further down: glass over their own paintings, once they load

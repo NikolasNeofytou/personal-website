@@ -1,6 +1,6 @@
 /* /glass/: the landing in glass and motion (Apelles study 2026-12-01-site-glass-motion).
    Palette P4, Populares in Athenian blue: cream and ink carry the page, the blue only points and acts.
-   Words W5, "Who uses it". Direction A, the lens over the road, with the Populares laurel cut in glass as its mark.
+   Words W5, "Who uses it". Direction A, the lens over the road (his pick, 13 Dec 2026).
    Type: EB Garamond for the voice, Commissioner for the interface. */
 
 @font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url(../assets/fonts/ebgaramond-400.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215; }
@@ -52,7 +52,7 @@ p { margin: 0; }
 /* once the engine has taken a pane, it draws the glass itself */
 .glass[data-glass-route="A"], .glass[data-glass-route="A2d"] { box-shadow: 0 10px 26px rgba(20, 14, 6, .22); }
 
-/* ---------- the hero: the painted road, the laurel, the dock ---------- */
+/* ---------- the hero: the painted road and the dock ---------- */
 .hero { position: relative; height: min(78svh, 640px); min-height: 480px; overflow: hidden; background: #8a6a3e; }
 .hero picture, .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-img { object-fit: cover; object-position: 50% 50%; }
@@ -62,11 +62,6 @@ p { margin: 0; }
 .pill.name { font: 600 18px/1 var(--serif); }
 .pill:focus-visible { outline-color: #F7F3EA; }
 
-.laurel { position: absolute; left: 50%; top: 21%; width: min(64vw, 300px); aspect-ratio: 400 / 298; transform: translateX(-50%); pointer-events: none; }
-.laurel-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(250, 247, 240, .72); filter: drop-shadow(0 1px 1px rgba(40, 26, 8, .35)); }
-.leaves { position: absolute; inset: 0; }
-.no-glass .leaves { display: none; }
-.no-glass .laurel-lines { fill: rgba(250, 247, 240, .9); }
 
 .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(calc(100% - 24px), 560px); height: 76px; border-radius: 38px; z-index: 2; }
 .icons { list-style: none; margin: 0; padding: 0 12px; height: 100%; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
