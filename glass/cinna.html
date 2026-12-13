@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" class="night">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cinna · Nikolas Neofytou</title>
+    <meta name="description" content="Cinna: a live map of every bus in Cyprus, arrival estimates you can trust, and a trip planner that would rather say it doesn't know than guess.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#06080C">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="glass.css?v=20261213g">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="proj" data-app="0" data-colour="31,138,143">
+<a class="skip" href="#main">Skip to the project</a>
+
+<header class="phero" id="top">
+    <!-- The project's own beam, falling from the prism above onto its real screen. Drawn by project.js. -->
+    <canvas class="hero-map" id="beam" aria-hidden="true"></canvas>
+    <nav class="bar" aria-label="Site">
+        <a class="pill name glass" href="./?mood=night&amp;focus=0">← All seven</a>
+        <span class="bar-r">
+            <a class="pill glass" href="#contact">Contact</a>
+        </span>
+    </nav>
+    <div class="ph-in">
+        <div class="ph-words">
+            <p class="eyebrow"><i style="background:rgb(31,138,143)"></i>1 of 7 · Live bus map · Live</p>
+            <h1>Cinna</h1>
+            <p class="fline">Riders see where the bus actually is.</p>
+            <p class="ph-sub">A live map of every bus in Cyprus, arrival estimates you can trust, and a trip planner that would rather say “I don’t know” than guess.</p>
+            <ul class="pfacts glass" id="pfacts">
+                <li><span>Operators</span><b>7</b></li>
+                <li><span>Live feed</span><b>15 s</b></li>
+                <li><span>Decisions</span><b>15 ADRs</b></li>
+                <li><span>Tests</span><b>1,400+</b></li>
+            </ul>
+        </div>
+        <figure class="ph-phone">
+            <div class="screen"><video id="pvid" muted loop playsinline autoplay preload="metadata" width="600" height="1305" poster="../assets/apps/cinna/map.webp" aria-label="Cinna's live map of Larnaca, a real recording at eight times speed"><source src="../assets/work/cinna/loop.webm" type="video/webm"><source src="../assets/work/cinna/loop.mp4" type="video/mp4"></video></div>
+            <figcaption>Every bus on the island, live. <em>Real recording · ×8</em></figcaption>
+        </figure>
+    </div>
+</header>
+
+<main id="main">
+    <section class="psec two">
+        <div>
+            <p class="eyebrow">The problem</p>
+            <h2>At the stop, nobody knows.</h2>
+        </div>
+        <div class="prose">
+            <p>Cyprus publishes open timetables and a live position feed for its buses, but riders still stand at stops not knowing whether the bus is two minutes away or already gone. General map apps paper over the gaps with confident estimates that are sometimes simply wrong.</p>
+            <p>The brief I set myself was trust: anyone at a stop should be able to open the app and believe what it shows. When the data can’t support an answer, the app says so instead of guessing.</p>
+        </div>
+    </section>
+
+    <section class="psec">
+        <p class="eyebrow">What riders get</p>
+        <div class="shots" tabindex="0" role="region" aria-label="Cinna's screens">
+            <figure><div class="screen"><img src="../assets/apps/cinna/today.webp" width="600" height="1305" alt="Cinna's guide to Larnaca today: the day's pick, a beach, with the bus that gets you there." loading="lazy"></div><figcaption><b>A day out, planned.</b> One town, with the bus to each place.</figcaption></figure>
+            <figure><div class="screen"><img src="../assets/apps/cinna/explore.webp" width="600" height="1305" alt="Cinna's map of beaches and sights around Larnaca." loading="lazy"></div><figcaption><b>Beaches and sights.</b> Each pin knows which bus gets you there.</figcaption></figure>
+            <figure><div class="screen"><img src="../assets/apps/cinna/plan.webp" width="600" height="1305" alt="Cinna's trip planner, starting from your stop." loading="lazy"></div><figcaption><b>Where to?</b> From your stop to anywhere, now or later.</figcaption></figure>
+            <figure><div class="screen"><img src="../assets/apps/cinna/map.webp" width="600" height="1305" alt="Cinna's live map with buses on their routes." loading="lazy"></div><figcaption><b>Live, or honest.</b> A bus the feed can’t vouch for is marked as scheduled.</figcaption></figure>
+        </div>
+    </section>
+
+    <section class="psec two">
+        <div>
+            <p class="eyebrow">How it’s built</p>
+            <h2>Two roads into one map.</h2>
+        </div>
+        <div class="prose">
+            <p>A Flutter app for iOS and Android over Django and PostGIS. The national live feed is polled every 15 seconds by its own small process; the timetables come in nightly through Celery; the API answers spatial questions straight from Postgres.</p>
+            <ul class="chips"><li>Flutter</li><li>Riverpod</li><li>Django REST</li><li>PostGIS</li><li>Celery</li><li>Redis</li><li>Stripe</li></ul>
+        </div>
+    </section>
+
+    <section class="psec">
+        <p class="eyebrow">Four of fifteen decisions</p>
+        <div class="adrs">
+            <article><span>ADR-002</span><h3>A dedicated fetcher, not a Celery task</h3><p>Celery’s scheduler isn’t precise below a minute, and a hung request would tie up a worker. Ingestion runs as its own small process. The cost: one more container.</p></article>
+            <article><span>ADR-003</span><h3>Django and PostGIS over a lighter framework</h3><p>Almost every question the app asks is spatial. Heavier than FastAPI, in exchange for spatial queries that are one line and indexed.</p></article>
+            <article><span>ADR-006 / 010</span><h3>Never confidently wrong</h3><p>The feed doesn’t say which trip a bus is running. A four-tier fallback reads its bearing, and falls back to the timetable or “unknown” before it guesses. Fewer live estimates on screen is the point.</p></article>
+            <article><span>ADR-014</span><h3>Reversing an earlier decision</h3><p>The map moved to Google’s SDK, written down as a new record that supersedes the old one rather than editing history. That is what makes the log trustworthy.</p></article>
+        </div>
+        <a class="more" href="../work/cinna.html">The full case study, with the architecture and a live demo <span aria-hidden="true">→</span></a>
+    </section>
+
+    <a class="pnext" href="./?mood=night&amp;focus=1"><span class="eyebrow">Next · 2 of 7</span><b>Ludi</b><em>Players book a pitch; owners get a calendar.</em></a>
+
+    <section class="pcontact" id="contact">
+        <h2>Have something that runs on paper?</h2>
+        <a class="btn p" href="mailto:nikolas@nikolasneofytou.com?subject=Project%20enquiry">Start a project</a>
+    </section>
+</main>
+
+<footer class="foot">
+    <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
+</footer>
+
+<div class="pdock glass" id="pdock">
+    <ul class="icons sm" id="picons" aria-label="The seven apps">
+        <li><a href="cinna.html" aria-current="page"><img src="../assets/apps/cinna/icon.webp" width="288" height="288" alt="Cinna"></a></li>
+        <li><a href="./?mood=night&amp;focus=1"><img src="../assets/apps/ludi/icon.webp" width="288" height="288" alt="Ludi"></a></li>
+        <li><a href="./?mood=night&amp;focus=2"><img src="../assets/apps/augur/icon.webp" width="288" height="288" alt="Augur"></a></li>
+        <li><a href="./?mood=night&amp;focus=3"><img src="../assets/apps/aristophanes/icon.webp" width="288" height="288" alt="Aristophanes"></a></li>
+        <li><a href="./?mood=night&amp;focus=4"><img src="../assets/apps/wiseprint/icon.webp" width="288" height="288" alt="Wiseprint"></a></li>
+        <li><a href="./?mood=night&amp;focus=5"><img src="../assets/apps/plutarch/icon.webp" width="288" height="288" alt="Ρίζα" lang="el"></a></li>
+        <li><a href="./?mood=night&amp;focus=6"><img src="../assets/apps/gorgias/icon.webp" width="288" height="288" alt="Gorgias"></a></li>
+    </ul>
+</div>
+<div class="arrive" id="arrive" aria-hidden="true"></div>
+
+<script src="lib/optics.js?v=20261213g" defer></script>
+<script src="lib/webglass.js?v=20261213g" defer></script>
+<script src="project.js?v=20261213g" defer></script>
+</body>
+</html>

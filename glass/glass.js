@@ -73,7 +73,9 @@
         pebble: { w: 1, h: 0.866, pts: TRI, entry: [0, 2, 0.56], exit: [[0.3, 0.97], [0.7, 0.97]], r: 0.3 }
     };
     var SH = SHAPES[Q.get("shape")] || SHAPES.tri, LIGHT = Q.get("light") || "eclipse";
-    var NIGHT = Q.get("mood") === "night"; // the dark first screen: the eclipse in a night sky, the headline in the hero
+    var NIGHT = Q.get("mood") === "night";
+    var PAGES = { 0: "cinna.html" }; // the projects that have their own page in the night trial
+    var FOCUS0 = Q.has("focus") ? Math.max(0, Math.min(6, +Q.get("focus") || 0)) : -1; // back from a project: its focus kept, no eclipse // the dark first screen: the eclipse in a night sky, the headline in the hero
     if (NIGHT) {
         document.documentElement.classList.add("night");
         SH = { w: 1, h: 0.866, pts: TRI, entry: [0, 1, 0.56], exit: [[0.26, 1], [0.74, 1]], r: 0.06 }; // the light comes in from the right
@@ -333,7 +335,7 @@
         }
     }
 
-    var light = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
+    var light = null, t0 = performance.now() - (FOCUS0 >= 0 ? 9000 : 0), last = 0, running = false, live = !reduced && !saveData;
     function now() { return (performance.now() - t0) / 1000; }
     function paint(t, ease) {
         for (var i = 0; i < 7; i++) { var want = i === current ? 1 : 0; glow[i] = ease ? glow[i] + (want - glow[i]) * 0.14 : want; }
@@ -386,7 +388,7 @@
         icons.forEach(function (a) { a.addEventListener("pointerenter", aim); a.addEventListener("focus", aim); });
         addEventListener("resize", function () { hero.go(hero.index); });
         // once, on arrival: the lens runs the length of the dock and comes home, so the reader sees it is alive
-        if (!reduced) {
+        if (!reduced && FOCUS0 < 0) {
             setTimeout(function () {
                 var seq = [6, 3, 0], k = 0;
                 (function next() { if (k >= seq.length) return; var i = seq[k++]; setLabel(i); hero.go(i).finished.then(function () { setTimeout(next, 140); }); })();
@@ -411,19 +413,33 @@
             fbox.querySelector("span").textContent = (i + 1) + " of 7 · " + a[1] + " · " + a[2];
             var nm = fbox.querySelector(".fname"); nm.textContent = a[0]; if (i === 5) nm.lang = "el"; else nm.removeAttribute("lang");
             fbox.querySelector(".fline").textContent = LINES[i];
-            var go = fbox.querySelector("a"); go.href = icons[i].getAttribute("href"); go.textContent = (icons[i].getAttribute("href").charAt(0) === "#" ? "Open " : "Read about ") + a[0] + " →";
+            var go = fbox.querySelector("a"); go.href = PAGES[i] || icons[i].getAttribute("href"); go.textContent = (PAGES[i] || icons[i].getAttribute("href").charAt(0) === "#" ? "Open " : "Read about ") + a[0] + " →";
             heroEl.classList.add("focused"); focusT = 1;
             if (hero && hero.index !== i) hero.go(i);
             setLabel(i);
             if (!live && light) paint(9, false);
         };
+        var openApp = function (i, href) { // follow the beam in: its colour widens from the icon, then the page
+            var r = icons[i].getBoundingClientRect(), w = document.createElement("div"), c = AC[i];
+            w.className = "wipe"; w.style.setProperty("--x", (r.left + r.width / 2) + "px"); w.style.setProperty("--y", (r.top + r.height / 2) + "px");
+            w.style.background = "radial-gradient(circle at 70% 40%, rgb(" + c.map(function (v) { return Math.round(v + (255 - v) * 0.3); }).join(",") + "), rgb(" + c.join(",") + ") 60%, #06080C)";
+            document.body.appendChild(w);
+            if (reduced) { location.href = href; return; }
+            requestAnimationFrame(function () { requestAnimationFrame(function () { w.classList.add("go"); }); });
+            setTimeout(function () { location.href = href; }, 480);
+            addEventListener("pageshow", function () { w.remove(); }, { once: true });
+        };
+        fbox.querySelector("a").addEventListener("click", function (e) { var i = focused; if (PAGES[i]) { e.preventDefault(); openApp(i, PAGES[i]); } });
         var later = function () { clearTimeout(leaveT); leaveT = setTimeout(function () { focusApp(-1); }, 900); };
         icons.forEach(function (a) {
             var i = +a.dataset.app;
             a.addEventListener("pointerdown", function (e) { lastPtr = e.pointerType; });
             a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") focusApp(i); });
             a.addEventListener("focus", function () { if (a.matches(":focus-visible")) focusApp(i); }); // the keyboard; a tap is handled on click
-            a.addEventListener("click", function (e) { if (lastPtr !== "mouse" && focused !== i) { e.preventDefault(); e.stopImmediatePropagation(); focusApp(i); } }, true);
+            a.addEventListener("click", function (e) {
+                if (lastPtr !== "mouse" && focused !== i) { e.preventDefault(); e.stopImmediatePropagation(); focusApp(i); return; }
+                if (PAGES[i]) { e.preventDefault(); e.stopImmediatePropagation(); openApp(i, PAGES[i]); }
+            }, true);
         });
         var dockEl = $("dock");
         dockEl.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") later(); });
@@ -433,6 +449,7 @@
         heroEl.addEventListener("focusout", function (e) { if (!heroEl.contains(e.relatedTarget)) later(); });
         addEventListener("keydown", function (e) { if (e.key === "Escape" && focused >= 0) focusApp(-1); });
         heroEl.addEventListener("click", function (e) { if (focused >= 0 && !e.target.closest("a")) focusApp(-1); });
+        if (FOCUS0 >= 0) focusApp(FOCUS0);
     }
     // a carded app scrolls to its card; the rest open their case study as links
     icons.forEach(function (a) {
