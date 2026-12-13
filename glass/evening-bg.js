@@ -223,9 +223,8 @@
             plane(p, fillB, k, a * (1 - parityA), s.quiet); plane(p, fillA, k, a * parityA, false);
         }
         INK = parityA > 0.5;
-        if (f > 0.02) words(label, small, Math.min(1, f * 1.5), 0);
-        INK = false;
-        else { var e2 = sm(0, 0.6, (s.t - 5.6) / 0.4); words(null, null, e2, 14 * (1 - e2), 1); }
+        if (f > 0.02) { words(label, small, Math.min(1, f * 1.5), 0); INK = false; }
+        else { INK = false; var e2 = sm(0, 0.6, (s.t - 5.6) / 0.4); words(null, null, e2, 14 * (1 - e2), 1); }
     }
     var BOARD_IN = 0.04, INK = false;
 
