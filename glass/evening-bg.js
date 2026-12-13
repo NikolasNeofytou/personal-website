@@ -171,7 +171,7 @@
         g.fillStyle = "#0B0B0B"; g.fillRect(0, 0, W, H);
         // the launch fills the screen; once it settles the vault steps back so the words have room (on a phone, it
         // stands between the clock and the story; on a desk, to the right of it)
-        var wide = W >= 900, u = s.reduced ? 1 : sm(2000, 2700, s.launchMs);
+        var wide = W >= 900 && !s.stay, u = s.stay ? 0 : s.reduced ? 1 : sm(2000, 2700, s.launchMs);
         var sc0 = wide ? H * 0.98 / 814 : W / 402, sc1 = wide ? H * 0.9 / 814 : W * 0.52 / 402;
         var sc = sc0 + (sc1 - sc0) * u, cx = wide ? W * (0.5 + 0.16 * u) : W / 2, base = wide ? H + 10 * sc : H + (H * 0.64 - H) * u;
         var ox = cx - 201 * sc, oy = base - 824 * sc;
