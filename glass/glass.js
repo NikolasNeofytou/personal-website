@@ -40,94 +40,139 @@
         label.appendChild(b); label.appendChild(document.createTextNode(" · " + a[1] + " · " + a[2]));
     }
 
-    // ---------------------------------------------------------------- Cinna's recorded hour, behind the glass
-    // The streets, routes and buses of Mon 26 Oct 2026 (positions every 3 s from the national feed), as /v2/ uses them.
-    // The world is drawn once per size; each frame copies it and draws the buses where they were at that second.
-    var heroImg = $("heroImg"), heroMap = $("heroMap"), contactMap = $("contactMap");
-    var INK = "29,34,40", BLUE = "13,94,175", GROUND = "#F4F0E6";
-    var D = null, worldC = null, panes = [], lensGlass = null;
-    function cam(W, H, phone) {
-        // centred on the 400's stretch toward Apolloneio Hospital, wide enough to show the city's web of routes
-        var s = phone ? Math.max(W / 6200, H / 9800) : Math.max(W / 11500, H / 8200);
-        return { s: s, tx: W * (phone ? 0.52 : 0.56) + 3600 * s, ty: H * (phone ? 0.44 : 0.48) - 1500 * s };
-    }
-    function drawWorld(W, H, dpr, C) {
-        var c = document.createElement("canvas"); c.width = W * dpr; c.height = H * dpr;
-        var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ---------------------------------------------------------------- what sits behind the glass
+    // Two grounds, both from Apelles, both in P4's cream, ink and Athenian blue; the switch under the hero picks one
+    // (#symbols or #trace) until he settles on it.
+    //   symbols  the Populares card's laurel, torch and Phrygian cap: the card's own paths (ADR 0027), one even scale,
+    //            in blue line, turning very slowly.
+    //   trace    a circuit board: copper traces on a 45° grid with pads and vias, a part like Augur's relay module,
+    //            and pulses of signal running down toward the dock.
+    var heroMap = $("heroMap"), contactMap = $("contactMap");
+    var INK = "29,34,40", BLUE = "13,94,175", COPPER = "168,98,48", GROUND = "#F4F0E6";
+    var SYM = null, panes = [], lensGlass = null;
+    var mode = function () { return location.hash === "#trace" ? "trace" : "symbols"; };
+
+    function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+    // ---- symbols
+    function drawSymbols(g, W, H, t) {
         g.fillStyle = GROUND; g.fillRect(0, 0, W, H);
-        g.lineCap = g.lineJoin = "round";
-        var P = function (x, y) { return [C.tx + C.s * x, C.ty + C.s * y]; };
-        var poly = function (lines, close) { g.beginPath(); lines.forEach(function (l) { var p = P(l[0], l[1]); g.moveTo(p[0], p[1]); for (var i = 2; i < l.length; i += 2) { p = P(l[i], l[i + 1]); g.lineTo(p[0], p[1]); } if (close) g.closePath(); }); };
-        var L = D.layers;
-        poly(L.parks, true); g.fillStyle = "#E7E2D2"; g.fill();
-        poly(L.river); g.strokeStyle = "rgba(120,150,175,.55)"; g.lineWidth = 1.6; g.stroke();
-        [["secondary", 0.13, 0.8], ["primary", 0.22, 1.1], ["trunk", 0.38, 1.9]].forEach(function (r) { poly(L[r[0]]); g.strokeStyle = "rgba(" + INK + "," + r[1] + ")"; g.lineWidth = r[2]; g.stroke(); });
-        poly(L.walls, true); g.fillStyle = "rgba(" + INK + ",.04)"; g.fill(); g.strokeStyle = "rgba(" + INK + ",.55)"; g.lineWidth = 1.3; g.stroke();
-        poly(D.routes); g.strokeStyle = "rgba(" + BLUE + ",.28)"; g.lineWidth = 1.3; g.stroke();
-        poly([D.heroRoute]); g.strokeStyle = "rgba(" + BLUE + ",.85)"; g.lineWidth = 3; g.stroke();
-        return c;
+        if (!SYM) return;
+        var u = Math.min(W, H * 0.9), a = t * 0.012;
+        var put = function (name, x, y, size, rot, alpha) {
+            g.save(); g.translate(x, y); g.rotate(rot); var k = size / 400; g.scale(k, k); g.translate(-512, -512);
+            g.fillStyle = "rgba(" + BLUE + "," + alpha + ")"; g.fill(new Path2D(SYM[name].join("")), "evenodd"); g.restore();
+        };
+        if (W > 700) {
+            put("laurel", W * 0.5, H * 0.42, u * 0.95, a, 0.82);
+            put("torch", W * 0.14, H * 0.62, u * 0.62, -a * 0.8 - 0.12, 0.6);
+            put("cap", W * 0.86, H * 0.6, u * 0.62, a * 0.6 + 0.1, 0.6);
+        } else {
+            put("laurel", W * 0.5, H * 0.34, W * 0.92, a, 0.82);
+            put("torch", W * 0.14, H * 0.7, W * 0.5, -a * 0.8 - 0.12, 0.55);
+            put("cap", W * 0.84, H * 0.72, W * 0.44, a * 0.6 + 0.1, 0.55);
+        }
     }
-    function at(track, T) {
-        var k = (T - D.t0) / D.step, n = track.length / 2, i0 = Math.max(0, Math.min(n - 1, Math.floor(k))), i1 = Math.min(i0 + 1, n - 1), u = Math.max(0, Math.min(1, k - i0));
-        var x0 = track[2 * i0], x1 = track[2 * i1]; if (x0 == null || x1 == null) return null;
-        return [x0 + (x1 - x0) * u, track[2 * i0 + 1] + (track[2 * i1 + 1] - track[2 * i0 + 1]) * u];
+
+    // ---- trace: routed once per size, pulses drawn per frame
+    function routeBoard(W, H) {
+        var r = rng(26102026), G = 22, nets = [], cols = Math.floor(W / G), rows = Math.ceil(H / G) + 2;
+        var chip = W > 700 ? { w: 220, h: 130 } : { w: W * 0.26, h: W * 0.2 };
+        chip.x = W > 700 ? W * 0.68 : W * 0.6; chip.y = H * 0.22;
+        var n = Math.round(W / 26);
+        for (var i = 0; i < n; i++) {
+            var x = (1 + Math.floor(r() * (cols - 1))) * G, y = -G, pts = [[x, y]], dir = 0;
+            while (y < H + G) {
+                var run = (2 + Math.floor(r() * 6)) * G;
+                if (dir === 0) { y += run; var turn = r(); dir = turn < 0.3 ? -1 : turn < 0.6 ? 1 : 0; }
+                else { var d = Math.min(run, 4 * G), nx = x + dir * d; if (nx < G || nx > W - G) { dir = 0; continue; } x = nx; y += d; dir = 0; }
+                pts.push([x, y]);
+            }
+            nets.push({ pts: pts, w: r() < 0.22 ? 5 : 2.6, blue: r() < 0.18, pads: pts.slice(1, -1).filter(function () { return r() < 0.3; }) });
+        }
+        nets.forEach(function (nt) { var L = 0; nt.len = [0]; for (var k = 1; k < nt.pts.length; k++) { L += Math.hypot(nt.pts[k][0] - nt.pts[k - 1][0], nt.pts[k][1] - nt.pts[k - 1][1]); nt.len.push(L); } nt.L = L; });
+        var live = nets.filter(function (nt) { return nt.blue; }).slice(0, 4);
+        if (!live.length) live = [nets[0]];
+        return { nets: nets, chip: chip, live: live };
     }
-    var SPAN = 105, SPEED = 3; // seconds of the recording, and how much faster than life it runs
-    function frame(cv, W, H, dpr, C, world, T) {
-        var g = cv.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(world, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var P = function (q) { return [C.tx + C.s * q[0], C.ty + C.s * q[1]]; };
-        g.fillStyle = "rgb(" + BLUE + ")";
-        D.buses.forEach(function (tr) { var q = at(tr, T); if (!q) return; var p = P(q); g.beginPath(); g.arc(p[0], p[1], 3.4, 0, 6.2832); g.fill(); });
-        var st = P(D.stop.at); g.beginPath(); g.arc(st[0], st[1], 6.5, 0, 6.2832); g.fillStyle = GROUND; g.fill(); g.lineWidth = 2.4; g.strokeStyle = "rgb(" + INK + ")"; g.stroke();
-        var h = at(D.hero.track, T); if (h) { var p = P(h); g.beginPath(); g.arc(p[0], p[1], 15, 0, 6.2832); g.fillStyle = "rgba(" + BLUE + ",.16)"; g.fill(); g.beginPath(); g.arc(p[0], p[1], 7.5, 0, 6.2832); g.fillStyle = "rgb(" + BLUE + ")"; g.fill(); g.lineWidth = 2.6; g.strokeStyle = GROUND; g.stroke(); }
+    function drawBoard(g, W, H, B) {
+        g.fillStyle = GROUND; g.fillRect(0, 0, W, H);
+        g.lineCap = "round"; g.lineJoin = "round";
+        B.nets.forEach(function (nt) {
+            g.beginPath(); g.moveTo(nt.pts[0][0], nt.pts[0][1]); for (var k = 1; k < nt.pts.length; k++) g.lineTo(nt.pts[k][0], nt.pts[k][1]);
+            g.strokeStyle = nt.blue ? "rgba(" + BLUE + ",.55)" : "rgba(" + COPPER + ",.5)"; g.lineWidth = nt.w; g.stroke();
+            nt.pads.forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], nt.w + 4, 0, 6.2832); g.fillStyle = GROUND; g.fill(); g.lineWidth = 2.6; g.strokeStyle = nt.blue ? "rgba(" + BLUE + ",.8)" : "rgba(" + COPPER + ",.75)"; g.stroke(); });
+        });
+        var c = B.chip, pins = Math.floor(c.w / 18);
+        g.fillStyle = "rgb(" + INK + ")"; roundRect(g, c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, 6); g.fill();
+        for (var i = 0; i < pins; i++) { var px = c.x - c.w / 2 + 12 + i * ((c.w - 24) / (pins - 1)) - 4; g.fillStyle = "rgba(" + COPPER + ",.9)"; g.fillRect(px, c.y - c.h / 2 - 12, 8, 12); g.fillRect(px, c.y + c.h / 2, 8, 12); }
+        g.beginPath(); g.arc(c.x - c.w / 2 + 16, c.y - c.h / 2 + 16, 4, 0, 6.2832); g.fillStyle = "rgba(244,240,230,.5)"; g.fill();
     }
-    var clock = function (T) { var t = Math.round(T); return [Math.floor(t / 3600), Math.floor(t % 3600 / 60), t % 60].map(function (v) { return String(v).padStart(2, "0"); }).join(":"); };
-    function setupMap(cv, live) {
-        var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1), phone = innerWidth <= 600;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-        var C = cam(W, H, phone), world = drawWorld(W, H, dpr, C);
-        return { cv: cv, W: W, H: H, dpr: dpr, C: C, world: world };
+    function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+    function pulses(g, B, t) {
+        B.live.forEach(function (nt, i) {
+            var d = ((t * 0.16 + i * 0.29) % 1) * nt.L, k = 1; while (k < nt.len.length - 1 && nt.len[k] < d) k++;
+            var a = nt.pts[k - 1], b = nt.pts[k], seg = nt.len[k] - nt.len[k - 1] || 1, u = (d - nt.len[k - 1]) / seg, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+            var gr = g.createRadialGradient(x, y, 0, x, y, 34); gr.addColorStop(0, "rgba(" + BLUE + ",.95)"); gr.addColorStop(0.25, "rgba(" + BLUE + ",.5)"); gr.addColorStop(1, "rgba(" + BLUE + ",0)");
+            g.fillStyle = gr; g.beginPath(); g.arc(x, y, 34, 0, 6.2832); g.fill();
+        });
     }
-    var M = null, MC = null, t0 = 0, last = 0, heroVisible = true, running = false;
-    function tick(now) {
+
+    // ---- one ground on one canvas
+    function Ground(cv) {
+        var self = { cv: cv };
+        self.size = function () {
+            var W = cv.offsetWidth, H = cv.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            self.W = W; self.H = H; self.dpr = dpr; self.board = null; self.still = null;
+        };
+        self.draw = function (t) {
+            var g = cv.getContext("2d"), m = mode();
+            g.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
+            if (m === "symbols") return drawSymbols(g, self.W, self.H, t);
+            if (!self.still) {
+                self.board = routeBoard(self.W, self.H);
+                self.still = document.createElement("canvas"); self.still.width = cv.width; self.still.height = cv.height;
+                var s = self.still.getContext("2d"); s.setTransform(self.dpr, 0, 0, self.dpr, 0, 0); drawBoard(s, self.W, self.H, self.board);
+            }
+            g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(self.still, 0, 0); g.setTransform(self.dpr, 0, 0, self.dpr, 0, 0);
+            pulses(g, self.board, t);
+        };
+        self.size();
+        return self;
+    }
+
+    var heroG = null, contact = null, t0 = performance.now(), last = 0, running = false, live = !reduced && !saveData;
+    function now() { return (performance.now() - t0) / 1000; }
+    function tick(ts) {
         if (!running) return;
         requestAnimationFrame(tick);
-        if (now - last < 33) return; // 30 frames a second is plenty for buses
-        last = now;
-        var T = D.t0 + (((now - t0) / 1000 * SPEED) % SPAN);
-        frame(M.cv, M.W, M.H, M.dpr, M.C, M.world, T);
-        $("mapNote").textContent = D.date + " · " + clock(T) + " · ×" + SPEED;
-        panes.forEach(function (p) { p.render(); });
+        if (ts - last < (mode() === "symbols" ? 66 : 33)) return; // the symbols turn slowly; 15 frames a second is enough
+        last = ts;
+        heroG.draw(now()); panes.forEach(function (p) { p.render(); });
     }
-    function startMap() {
-        M = setupMap(heroMap);
-        var T0 = D.t0 + 30;
-        frame(M.cv, M.W, M.H, M.dpr, M.C, M.world, T0);
-        $("mapNote").textContent = D.date + " · " + clock(T0);
-        heroMap.classList.add("on");
-        var live = !reduced && !saveData;
+    function start() {
+        heroG = Ground(heroMap); heroG.draw(live ? 0 : 6); heroMap.classList.add("on");
         document.querySelectorAll(".bar .pill").forEach(function (p) { panes.push(glass(p, { backdrop: heroMap, live: live, bevel: 9, thickness: 14 })); });
         panes.push(glass($("dock"), { backdrop: heroMap, live: live, bevel: 20, thickness: 30 }));
         if (hasMotion) { lensGlass = glass($("lens"), { backdrop: heroMap, live: live, bevel: 24, thickness: 40 }); panes.push(lensGlass); }
         panes = panes.filter(Boolean);
-        if (live) {
-            new IntersectionObserver(function (es) { heroVisible = es[0].isIntersecting; if (heroVisible && !running) { running = true; t0 = performance.now() - 30000 / SPEED; requestAnimationFrame(tick); } else if (!heroVisible) running = false; }).observe($("top"));
-        }
-        // the contact card sits over a still of the same morning, a little later
-        var once = false;
-        new IntersectionObserver(function (es) {
-            if (once || !es[0].isIntersecting) return; once = true;
-            MC = setupMap(contactMap);
-            frame(MC.cv, MC.W, MC.H, MC.dpr, MC.C, MC.world, D.t0 + 80);
-            glass(document.querySelector(".contact-card"), { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 });
-        }, { rootMargin: "300px" }).observe(contactMap);
+        if (live) new IntersectionObserver(function (es) { var on = es[0].isIntersecting; if (on && !running) { running = true; requestAnimationFrame(tick); } else if (!on) running = false; }).observe($("top"));
+        var cg = null;
+        var drawContact = function () { contact = contact || Ground(contactMap); contact.draw(9); if (cg) cg.render(); else cg = glass(document.querySelector(".contact-card"), { backdrop: contactMap, bevel: 16, thickness: 26, frost: 6 }); };
+        var seen = false;
+        new IntersectionObserver(function (es) { if (!seen && es[0].isIntersecting) { seen = true; drawContact(); } }, { rootMargin: "300px" }).observe(contactMap);
         var rw = innerWidth;
-        addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; M = setupMap(heroMap); frame(M.cv, M.W, M.H, M.dpr, M.C, M.world, D.t0 + 30); panes.forEach(function (p) { p.render(); }); });
+        addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; heroG.size(); heroG.draw(now()); panes.forEach(function (p) { p.render(); }); if (contact) { contact.size(); drawContact(); } });
+        var sync = function () {
+            document.querySelectorAll("[data-bg]").forEach(function (a) { a.setAttribute("aria-current", a.dataset.bg === mode() ? "true" : "false"); });
+            heroG.draw(now()); panes.forEach(function (p) { p.render(); }); if (contact) drawContact();
+        };
+        addEventListener("hashchange", sync); sync();
     }
     if (hasGlass) {
-        fetch("../assets/v2/cinna-hour.json").then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-            .then(function (d) { D = d; startMap(); })
-            .catch(function () { ready(heroImg, function () { glass($("dock"), { backdrop: heroImg, bevel: 20, thickness: 30 }); }); });
+        fetch("symbols.json").then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            .then(function (s) { SYM = s; start(); });
     }
 
     // the bookshelf's plate keeps its painting: there the painting is the subject
