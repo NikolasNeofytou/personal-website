@@ -61,11 +61,22 @@
         g.lineTo(q[0] - nx * w1 / 2, q[1] - ny * w1 / 2); g.lineTo(p[0] - nx * w0 / 2, p[1] - ny * w0 / 2);
         g.closePath(); g.fillStyle = fill; g.fill();
     }
-    function prismPath(S, r) { // an upright triangle of side S in its own box, corners rounded by r
-        var h = S * 0.866, P = [[S / 2, 0], [S, h], [0, h]], d = "";
-        for (var i = 0; i < 3; i++) {
-            var a = P[(i + 2) % 3], b = P[i], c = P[(i + 1) % 3];
-            var u = lerp(b, a, r / S), v = lerp(b, c, r / S);
+    // the prism's shape and the light's source (?shape= and ?light= try the others on this preview)
+    var Q = new URLSearchParams(location.search);
+    var TRI = [[0.5, 0], [1, 1], [0, 1]];
+    var SHAPES = {
+        tri: { w: 1, h: 0.866, pts: TRI, entry: [0, 2, 0.56], exit: [[0.26, 1], [0.74, 1]], r: 0.07 },
+        pediment: { w: 1.5, h: 0.42, pts: TRI, entry: [0, 2, 0.5], exit: [[0.3, 1], [0.7, 1]], r: 0.05 },
+        obelisk: { w: 0.62, h: 1.2, pts: TRI, entry: [0, 2, 0.62], exit: [[0.18, 1], [0.82, 1]], r: 0.06 },
+        crystal: { w: 0.62, h: 1.25, pts: [[0.5, 0], [1, 0.22], [1, 0.78], [0.5, 1], [0, 0.78], [0, 0.22]], entry: [5, 4, 0.35], exit: [[0.14, 0.85], [0.86, 0.85]], r: 0.06 },
+        pebble: { w: 1, h: 0.866, pts: TRI, entry: [0, 2, 0.56], exit: [[0.3, 0.97], [0.7, 0.97]], r: 0.3 }
+    };
+    var SH = SHAPES[Q.get("shape")] || SHAPES.tri, LIGHT = Q.get("light") || "beam";
+    function polyPath(P, r) { // a polygon (px) with its corners rounded by r px
+        var d = "", n = P.length;
+        for (var i = 0; i < n; i++) {
+            var a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n];
+            var u = lerp(b, a, Math.min(0.45, r / Math.hypot(a[0] - b[0], a[1] - b[1]))), v = lerp(b, c, Math.min(0.45, r / Math.hypot(c[0] - b[0], c[1] - b[1])));
             d += (i ? "L" : "M") + u[0].toFixed(1) + " " + u[1].toFixed(1) + "Q" + b[0].toFixed(1) + " " + b[1].toFixed(1) + " " + v[0].toFixed(1) + " " + v[1].toFixed(1);
         }
         return d + "Z";
@@ -83,16 +94,22 @@
             });
             var top = phone ? 78 : 96, dockTop = self.ic.length ? self.ic[0][1] - 38 : H - 98;
             var S = phone ? Math.min(150, W * 0.38) : Math.min(230, (dockTop - top) * 0.5);
-            var cx = phone ? W * 0.58 : W * 0.5, ay = top + (phone ? 22 : 16), by = ay + S * 0.866;
-            self.S = S; self.A = [cx, ay]; self.Bl = [cx - S / 2, by]; self.Br = [cx + S / 2, by];
-            self.E = lerp(self.A, self.Bl, 0.56); // where the sun enters the left face
-            var ang = phone ? 0.42 : 0.3; // its slope, falling from the upper left
-            self.src = [-60, self.E[1] - (self.E[0] + 60) * Math.tan(ang)];
-            self.X = AC.map(function (_, i) { return lerp(self.Bl, self.Br, 0.26 + i * 0.08); });
+            if (SH.h * S > (dockTop - top) * 0.62) S = (dockTop - top) * 0.62 / SH.h;
+            if (SH.w * S > W * 0.8) S = W * 0.8 / SH.w;
+            var bw0 = SH.w * S, bh0 = SH.h * S, cx = phone ? W * 0.58 : W * 0.5, ay = top + (phone ? 22 : 16), x0 = cx - bw0 / 2;
+            var P = SH.pts.map(function (p) { return [x0 + p[0] * bw0, ay + p[1] * bh0]; });
+            self.S = Math.min(bw0, bh0 * 1.15); self.P = P;
+            self.E = lerp(P[SH.entry[0]], P[SH.entry[1]], SH.entry[2]); // where the light enters
+            var ang = LIGHT === "low" ? 0.07 : LIGHT === "above" ? 0.95 : phone ? 0.42 : 0.3; // its slope, falling from the upper left
+            self.src = LIGHT === "disc" ? [phone ? 34 : W * 0.07, top + (phone ? 6 : 20)]
+                : LIGHT === "lamp" ? [phone ? 26 : W * 0.12, self.E[1] + bh0 * 0.25]
+                : [-60, self.E[1] - (self.E[0] + 60) * Math.tan(ang)];
+            var ea = [x0 + SH.exit[0][0] * bw0, ay + SH.exit[0][1] * bh0], eb = [x0 + SH.exit[1][0] * bw0, ay + SH.exit[1][1] * bh0];
+            self.X = AC.map(function (_, i) { return lerp(ea, eb, i / 6); });
             if (prismEl) {
-                prismEl.style.left = (cx - S / 2) + "px"; prismEl.style.top = ay + "px";
-                prismEl.style.width = S + "px"; prismEl.style.height = Math.ceil(S * 0.866) + "px";
-                self.path = prismPath(S, S * 0.07); prismEl.style.clipPath = 'path("' + self.path + '")';
+                prismEl.style.left = x0 + "px"; prismEl.style.top = ay + "px";
+                prismEl.style.width = Math.ceil(bw0) + "px"; prismEl.style.height = Math.ceil(bh0) + "px";
+                self.path = polyPath(SH.pts.map(function (p) { return [p[0] * bw0, p[1] * bh0]; }), S * SH.r); prismEl.style.clipPath = 'path("' + self.path + '")';
             }
         };
         self.draw = function (t) {
@@ -105,13 +122,26 @@
             sun.addColorStop(0, "rgba(255,250,232,.85)"); sun.addColorStop(1, "rgba(255,250,232,0)");
             g.fillStyle = sun; g.fillRect(0, 0, W, H);
             // the sun's beam, breathing a little
-            var bw = S * 0.17, br = 0.9 + 0.06 * Math.sin(t * 0.9);
-            band(g, self.src, self.E, bw * 2.4, bw * 1.8, "rgba(255,251,238," + (0.22 * br).toFixed(3) + ")");
-            band(g, self.src, self.E, bw, bw * 0.85, "rgba(255,253,246," + (0.92 * br).toFixed(3) + ")");
+            var bw = S * 0.17, br = 0.9 + 0.06 * Math.sin(t * 0.9), warm = LIGHT === "low" || LIGHT === "lamp" ? "255,236,196" : "255,253,246";
+            if (LIGHT === "lamp") { // a flame: a point of light whose cone opens onto the prism
+                band(g, self.src, self.E, 4, bw * 3, "rgba(255,226,170," + (0.2 * br).toFixed(3) + ")");
+                band(g, self.src, self.E, 2, bw * 1.1, "rgba(" + warm + "," + (0.9 * br).toFixed(3) + ")");
+                var fl = 1 + 0.08 * Math.sin(t * 7) + 0.05 * Math.sin(t * 11.3), fg = g.createRadialGradient(self.src[0], self.src[1], 0, self.src[0], self.src[1], 60 * fl);
+                fg.addColorStop(0, "rgba(255,248,225,1)"); fg.addColorStop(0.15, "rgba(255,206,120,.85)"); fg.addColorStop(1, "rgba(255,190,110,0)");
+                g.fillStyle = fg; g.beginPath(); g.arc(self.src[0], self.src[1], 60 * fl, 0, 6.2832); g.fill();
+            } else {
+                band(g, self.src, self.E, bw * (LIGHT === "disc" ? 1.2 : 2.4), bw * 1.8, "rgba(" + warm + "," + (0.22 * br).toFixed(3) + ")");
+                band(g, self.src, self.E, bw * (LIGHT === "disc" ? 0.6 : 1), bw * 0.85, "rgba(" + warm + "," + (0.92 * br).toFixed(3) + ")");
+                if (LIGHT === "disc") { // the sun itself, in the corner
+                    var R0 = phone ? 22 : 30, sg = g.createRadialGradient(self.src[0], self.src[1], 0, self.src[0], self.src[1], R0 * 4);
+                    sg.addColorStop(0, "rgba(255,252,240,1)"); sg.addColorStop(0.25, "rgba(255,246,222,.95)"); sg.addColorStop(0.3, "rgba(255,240,205,.45)"); sg.addColorStop(1, "rgba(255,240,205,0)");
+                    g.fillStyle = sg; g.beginPath(); g.arc(self.src[0], self.src[1], R0 * 4, 0, 6.2832); g.fill();
+                }
+            }
             // inside the glass: the white light opening into its seven colours
             for (var i = 0; i < 7; i++) {
                 var gi = g.createLinearGradient(self.E[0], self.E[1], self.X[i][0], self.X[i][1]);
-                gi.addColorStop(0, "rgba(255,253,246,.55)"); gi.addColorStop(1, rgba(AC[i], 0.35 + 0.35 * glow[i]));
+                gi.addColorStop(0, "rgba(" + warm + ",.55)"); gi.addColorStop(1, rgba(AC[i], 0.35 + 0.35 * glow[i]));
                 band(g, self.E, self.X[i], bw * 0.5, S * 0.07, gi);
             }
             // out of the base, down to the dock: one beam for each app, onto its icon
@@ -142,7 +172,7 @@
                 }
             }
             // the prism's body, faint, under the real glass (and the whole prism where there is no WebGL)
-            g.beginPath(); g.moveTo(self.A[0], self.A[1]); g.lineTo(self.Br[0], self.Br[1]); g.lineTo(self.Bl[0], self.Bl[1]); g.closePath();
+            g.beginPath(); self.P.forEach(function (p, j) { if (j) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
             g.fillStyle = hasGlass ? "rgba(255,255,255,.18)" : "rgba(236,242,247,.55)"; g.fill();
             if (!hasGlass) { g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3; g.stroke(); g.strokeStyle = "rgba(13,94,175,.3)"; g.lineWidth = 1; g.stroke(); }
         };
