@@ -151,5 +151,83 @@
         g.fillStyle = "#F7F3EA"; g.beginPath(); g.arc(cx, cy, 5, 0, TAU); g.fill();
     }
 
-    window.EveningBG = { sky: skyline, stop: stop, window: windowView, lights: lights, sea: sea, clock: clock };
+
+    // ---- 7. The vault: Cinna's own design system. The launch ("3a Inversion", mobile/lib/screens/launch_overlay.dart)
+    // plays as the page opens; then the arches mean what they mean in Ride mode: one arch per stretch still to go.
+    // They fall away as your bus comes, go hollow while its feed is quiet, invert when it arrives, and count the
+    // stops of the ride; at the sea the wordmark comes back.
+    var RAMP = ["#175F65", "#22838A", "#35A5AB", "#6BC1C6", "#A6DBDE", "#DDF1F0"], CREAM = "#F5E9CD";
+    var PLANES = [[-64, 442, 265, 0, 5], [-29, 470, 230, 5, 0], [-9, 488, 210, 1, 4], [44, 522, 157, 4, 1], [77, 548, 124, 2, 3], [97, 572, 104, 3, 2], [121, 598, 80, 0, 5], [139, 616, 62, 5, 0]];
+    var bez = function (x1, y1, x2, y2) { // CSS cubic-bezier, as the launch's curves are written
+        return function (x) {
+            if (x <= 0) return 0; if (x >= 1) return 1;
+            var t = x; for (var i = 0; i < 8; i++) { var cx = 3 * x1 * t * (1 - t) * (1 - t) + 3 * x2 * t * t * (1 - t) + t * t * t - x, d = 3 * x1 * (1 - t) * (1 - t) + 6 * (x2 - x1) * t * (1 - t) + 3 * (1 - x2) * t * t; if (Math.abs(d) < 1e-6) break; t -= cx / d; t = Math.min(1, Math.max(0, t)); }
+            return 3 * y1 * t * (1 - t) * (1 - t) + 3 * y2 * t * t * (1 - t) + t * t * t;
+        };
+    };
+    var RISE = bez(0.16, 0.84, 0.28, 1), INVERT = bez(0.4, 0, 0.2, 1), COLLAPSE = bez(0.4, 0, 0.75, 0.3), WORD = bez(0.2, 0.8, 0.25, 1), STOP = bez(0.3, 1.5, 0.4, 1);
+    var P = function (ms, a, d) { return Math.min(1, Math.max(0, (ms - a) / d)); };
+    function vault(g, W, H, s) {
+        g.fillStyle = "#0B0B0B"; g.fillRect(0, 0, W, H);
+        // the launch fills the screen; once it settles the vault steps back so the words have room (on a phone, it
+        // stands between the clock and the story; on a desk, to the right of it)
+        var wide = W >= 900, u = s.reduced ? 1 : sm(2000, 2700, s.launchMs);
+        var sc0 = wide ? H * 0.98 / 814 : W / 402, sc1 = wide ? H * 0.9 / 814 : W * 0.52 / 402;
+        var sc = sc0 + (sc1 - sc0) * u, cx = wide ? W * (0.5 + 0.16 * u) : W / 2, base = wide ? H + 10 * sc : H + (H * 0.64 - H) * u;
+        var ox = cx - 201 * sc, oy = base - 824 * sc;
+        var X = function (x) { return ox + x * sc; }, Y = function (y) { return oy + y * sc; };
+        var orx = X(201), ory = Y(824);
+        function plane(p, fill, k, a, hollow) {
+            if (a <= 0.003) return;
+            g.save(); g.translate(orx, ory); g.scale(k, k); g.translate(-orx, -ory); g.globalAlpha = a;
+            var l = X(p[0]), r = p[2] * sc, sy = Y(p[1]), by = Y(824);
+            g.beginPath(); g.moveTo(l, by); g.lineTo(l, sy); g.arc(l + r, sy, r, Math.PI, 0); g.lineTo(l + 2 * r, by); g.closePath();
+            if (hollow) { g.setLineDash([6, 7]); g.lineWidth = 2.5; g.strokeStyle = RAMP[4]; g.stroke(); } else { g.fillStyle = fill; g.fill(); }
+            g.restore();
+        }
+        function words(big, small, a, dy, stopK) { // set inside the innermost arch, where the wordmark sits at launch
+            if (a <= 0.003) return;
+            g.save(); g.globalAlpha = a; g.textAlign = "center"; g.textBaseline = "alphabetic";
+            var fs = 34 * sc, y = Y(708) + dy * sc;
+            g.font = "600 " + fs.toFixed(1) + "px Commissioner, system-ui, sans-serif"; g.fillStyle = INK ? "#0F3B40" : CREAM;
+            if (stopK != null) { // the wordmark, its full stop overshooting
+                var w = g.measureText("cinna").width, d = g.measureText(".").width;
+                g.textAlign = "left"; g.fillText("cinna", orx - (w + d) / 2, y);
+                g.save(); g.translate(orx - (w + d) / 2 + w + d / 2, y - fs * 0.1); g.scale(stopK, stopK); g.fillStyle = RAMP[5]; g.textAlign = "center"; g.fillText(".", 0, fs * 0.1); g.restore();
+            } else {
+                g.fillText(big, orx, y);
+                if (small) { g.font = "600 " + (11 * sc).toFixed(1) + "px Commissioner, system-ui, sans-serif"; g.fillStyle = INK ? "rgba(15,59,64,.8)" : "rgba(245,233,205,.75)"; g.fillText(small.toUpperCase(), orx, y + 20 * sc); }
+            }
+            g.restore();
+        }
+        var ms = s.launchMs, i, p; INK = false;
+        if (s.t < 1.02) { // the launch, then its settled frame held while you read
+            var hold = Math.min(ms, 2000);
+            var bOp = INVERT(P(hold, 1060, 300));
+            for (i = 0; i < 8; i++) { p = PLANES[i]; var e = RISE(P(hold, (7 - i) * 70, 500)); plane(p, RAMP[p[3]], 0.84 + 0.16 * e, e * (1 - bOp)); }
+            for (i = 0; i < 8; i++) { p = PLANES[i]; plane(p, RAMP[p[4]], 1, bOp); }
+            var wIn = WORD(P(hold, 1260, 520)), out = sm(0.55, 0.95, s.t), st = P(hold, 1540, 460);
+            var stopK = st < 0.7 ? 1.35 * STOP(st / 0.7) : 1.35 - 0.35 * STOP((st - 0.7) / 0.3);
+            words(null, null, wIn * (1 - out), 14 * (1 - wIn) + 10 * out, Math.max(0, stopK));
+            return;
+        }
+        var parityA = sm(-30, 30, -s.toBoard); // 0 before the bus, 1 once it's here: the vault inverts
+        var f, label, small;
+        if (s.toBoard > 0) { f = Math.min(8, 8 * s.toBoard / 1680); var m = Math.max(1, Math.ceil(s.toBoard / 60)); label = s.quiet ? "~" + m + " min" : m + " min"; small = s.quiet ? "the 425 · timetable" : "the 425 · live"; }
+        else if (s.ride < 1) { var rr = sm(BOARD_IN, 1, s.ride); f = 8 * (1 - rr) * sm(0, 0.04, s.ride) + 8 * (1 - sm(0, 0.04, s.ride)); var st2 = Math.max(1, Math.ceil(12 * (1 - s.ride))); label = s.ride < 0.02 ? "On board" : st2 + (st2 === 1 ? " stop" : " stops"); small = s.ride < 0.02 ? "the 425" : "to the sea"; }
+        else f = 0;
+        for (i = 0; i < 8; i++) {
+            p = PLANES[i]; var a = Math.min(1, Math.max(0, f - (7 - i)));
+            if (s.toBoard <= 0 && s.toBoard > -40) a = Math.max(a, RISE(P(-s.toBoard, (7 - i) * 3, 20))); // it's here: the vault rises again
+            var k = 1 - 0.42 * COLLAPSE(1 - a), fillB = RAMP[p[4]], fillA = RAMP[p[3]];
+            plane(p, fillB, k, a * (1 - parityA), s.quiet); plane(p, fillA, k, a * parityA, false);
+        }
+        INK = parityA > 0.5;
+        if (f > 0.02) words(label, small, Math.min(1, f * 1.5), 0);
+        INK = false;
+        else { var e2 = sm(0, 0.6, (s.t - 5.6) / 0.4); words(null, null, e2, 14 * (1 - e2), 1); }
+    }
+    var BOARD_IN = 0.04, INK = false;
+
+    window.EveningBG = { vault: vault,  sky: skyline, stop: stop, window: windowView, lights: lights, sea: sea, clock: clock };
 })();

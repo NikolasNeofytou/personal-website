@@ -13,9 +13,11 @@
     var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     var TEAL = "31,138,143", LT = "111,198,201", CREAM = "247,243,234";
     // which background: ?bg=, or the switcher (remembered); the map was the first try
-    var BGS = ["sky", "stop", "window", "lights", "sea", "clock", "map"], NAMES = { sky: "Sky", stop: "The stop", window: "Window", lights: "City lights", sea: "Seafront", clock: "Clock", map: "Map" };
-    var BG = (location.search.match(/[?&]bg=(\w+)/) || [])[1] || (function () { try { return localStorage.getItem("cinnaBg"); } catch (e) { return null; } })() || "stop";
-    if (BGS.indexOf(BG) < 0) BG = "stop";
+    var BGS = ["vault", "sky", "stop", "window", "lights", "sea", "clock", "map"], NAMES = { vault: "Cinna’s arches", sky: "Sky", stop: "The stop", window: "Window", lights: "City lights", sea: "Seafront", clock: "Clock", map: "Map" };
+    var BG = (location.search.match(/[?&]bg=(\w+)/) || [])[1] || (function () { try { return localStorage.getItem("cinnaBg"); } catch (e) { return null; } })() || "vault";
+    if (BGS.indexOf(BG) < 0) BG = "vault";
+    var LOAD = performance.now();
+    document.documentElement.classList.toggle("vault", BG === "vault");
     var D = null, paths = null, W = 0, H = 0, dpr = 1, T = -1, want = 0, raf = 0;
 
     // ----- the evening's clock, in seconds after midnight, keyed to the beats (index + progress through it)
@@ -108,7 +110,7 @@
         var kN = t < 1 ? 0 : sm(hm(18, 13), hm(19, 0), sec);
         if (BG !== "map" && window.EveningBG && EveningBG[BG]) {
             EveningBG[BG](g, W, H, { t: t, sec: sec, k: kN, toBoard: BOARD - sec, quiet: sec > QUIET0 && sec < QUIET1, atStop: sec >= ATSTOP && sec < BOARD + 20,
-                ride: sec < BOARD ? 0 : sm(BOARD, OFF - 60, sec), LEAVE: LEAVE, BOARD: BOARD, ATSTOP: ATSTOP });
+                ride: sec < BOARD ? 0 : sm(BOARD, OFF - 60, sec), launchMs: reduced ? 2000 : performance.now() - LOAD, reduced: reduced, LEAVE: LEAVE, BOARD: BOARD, ATSTOP: ATSTOP });
             return;
         }
         sky(g, kN);
@@ -201,7 +203,8 @@
         clockEl.classList.toggle("on", t > 0.85);
         var m = Math.floor(sec / 60), txt = Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
         var b = clockEl.firstChild; if (b.textContent !== txt) b.textContent = txt;
-        if (intro) intro.style.setProperty("--in", (1 - sm(0.45, 0.85, t)).toFixed(3));
+        var waitL = BG === "vault" && !reduced ? sm(2300, 2900, performance.now() - LOAD) : 1;
+        if (intro) intro.style.setProperty("--in", (waitL * (1 - sm(0.45, 0.85, t))).toFixed(3));
         // a beat's words show only in their band, so they never sit on the clock or under the bar
         var lo = wide() ? 0.4 : 0.56, hi = wide() ? 0.78 : 1.02;
         cards.forEach(function (el) {
@@ -226,7 +229,7 @@
         T = t;
         var sec = clockAt(t);
         draw(t); phoneAt(t, sec);
-        if (t !== want) raf = requestAnimationFrame(frame);
+        if (t !== want || (BG === "vault" && !reduced && performance.now() - LOAD < 3000)) raf = requestAnimationFrame(frame);
     }
     function onScroll() { want = progress(); if (!raf) raf = requestAnimationFrame(frame); }
 
@@ -234,7 +237,7 @@
         var bar = document.createElement("div"); bar.className = "f-bgs"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Background");
         BGS.forEach(function (b) {
             var x = document.createElement("button"); x.type = "button"; x.textContent = NAMES[b]; x.setAttribute("aria-pressed", b === BG ? "true" : "false");
-            x.addEventListener("click", function () { BG = b; try { localStorage.setItem("cinnaBg", b); } catch (e) {} [].forEach.call(bar.children, function (y) { y.setAttribute("aria-pressed", y === x ? "true" : "false"); }); T = -1; onScroll(); });
+            x.addEventListener("click", function () { BG = b; document.documentElement.classList.toggle("vault", b === "vault"); try { localStorage.setItem("cinnaBg", b); } catch (e) {} [].forEach.call(bar.children, function (y) { y.setAttribute("aria-pressed", y === x ? "true" : "false"); }); T = -1; onScroll(); });
             bar.appendChild(x);
         });
         film.querySelector(".f-stage").appendChild(bar);
