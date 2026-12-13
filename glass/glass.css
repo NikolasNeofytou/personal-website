@@ -52,22 +52,25 @@ p { margin: 0; }
 /* once the engine has taken a pane, it draws the glass itself */
 .glass[data-glass-route="A"], .glass[data-glass-route="A2d"] { box-shadow: 0 10px 26px rgba(20, 14, 6, .22); }
 
-/* ---------- the hero: the painted road and the dock ---------- */
-.hero { position: relative; height: min(78svh, 640px); min-height: 480px; overflow: hidden; background: #8a6a3e; }
+/* ---------- the hero: Cinna's recorded network and the dock ---------- */
+.hero { position: relative; height: min(78svh, 640px); min-height: 480px; overflow: hidden; background: #F4F0E6; }
+.hero-map { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.hero-map.on { opacity: 1; }
+.map-note { position: absolute; right: 16px; bottom: 108px; font: 500 11px/1.2 var(--ui); letter-spacing: .04em; color: #4A4E55; font-variant-numeric: tabular-nums; z-index: 1; }
 .hero picture, .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-img { object-fit: cover; object-position: 50% 50%; }
 .bar { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2; }
 .bar-r { display: flex; gap: 8px; }
-.pill { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 999px; color: #1D160C; text-decoration: none; font: 600 13.5px/1 var(--ui); }
+.pill { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 999px; color: #1D2228; text-decoration: none; font: 600 13.5px/1 var(--ui); }
 .pill.name { font: 600 18px/1 var(--serif); }
-.pill:focus-visible { outline-color: #F7F3EA; }
+.pill:focus-visible { outline-color: var(--ac); }
 
 
 .dock { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(calc(100% - 24px), 560px); height: 76px; border-radius: 38px; z-index: 2; }
 .icons { list-style: none; margin: 0; padding: 0 12px; height: 100%; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
 .icons a { display: block; border-radius: 12px; }
 .icons img { width: 42px; height: 42px; border-radius: 10px; }
-.icons a:focus-visible { outline-color: #F7F3EA; outline-offset: 4px; }
+.icons a:focus-visible { outline-offset: 4px; }
 .lens { position: absolute; left: 0; top: 8px; width: 60px; height: 60px; border-radius: 30px; display: none; pointer-events: none; z-index: 0; will-change: transform; }
 .js .lens { display: block; }
 
@@ -161,7 +164,7 @@ p { margin: 0; }
 @media (min-width: 900px) { .plaque { left: max(var(--pad), calc((100vw - var(--col)) / 2 + 24px)); bottom: 28px; } }
 
 /* ---------- contact ---------- */
-.contact { position: relative; min-height: 420px; background: #8a6a3e; padding: 40px 16px; display: grid; place-items: center; overflow: hidden; }
+.contact { position: relative; min-height: 420px; background: #F4F0E6; padding: 40px 16px; display: grid; place-items: center; overflow: hidden; }
 .contact-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .contact-card { position: relative; width: min(100%, 520px); padding: 24px 22px 22px; border-radius: 24px; color: #1D2228; }
 .contact-card h2 { font-size: clamp(30px, 2vw + 22px, 40px); line-height: 1.05; }

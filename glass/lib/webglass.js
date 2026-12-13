@@ -502,7 +502,7 @@ void main(){
       if (!A.gl) return render2d(F, w, h, cr, origin, dim, t0);
       const gl = A.gl, U = A.U;
       gl.viewport(0, 0, cw, chh);
-      if (A.srcKey !== s) {
+      if (A.srcKey !== s || o.live) { // o.live (site patch): a canvas that is redrawn every frame
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, A.T.src);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, s);

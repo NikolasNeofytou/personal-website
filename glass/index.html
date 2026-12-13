@@ -12,18 +12,23 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="../assets/town/road-720.avif" as="image" type="image/avif" imagesrcset="../assets/town/road-720.avif 720w, ../assets/town/road-1200.avif 1200w" imagesizes="100vw" fetchpriority="high">
-    <link rel="stylesheet" href="glass.css?v=20261213b">
+    <link rel="stylesheet" href="glass.css?v=20261213c">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#apps">Skip to the apps</a>
 
 <header class="hero" id="top">
+    <!-- Cinna's recorded hour (Mon 26 Oct 2026, the national feed; streets © OpenStreetMap contributors): every bus on the streets of
+         Nicosia, drawn live by glass.js from ../assets/v2/cinna-hour.json. Without JavaScript, the still of the same map. -->
     <picture>
-        <source type="image/avif" srcset="../assets/town/road-720.avif 720w, ../assets/town/road-1200.avif 1200w" sizes="100vw">
-        <img class="hero-img" id="heroImg" src="../assets/town/road-1200.webp" srcset="../assets/town/road-720.webp 720w, ../assets/town/road-1200.webp 1200w" sizes="100vw" width="1200" height="800" alt="A painted Cypriot town in the late sun: a stone road winding down past cypresses to an ancient stadium and a harbour." fetchpriority="high" decoding="async">
+        <source media="(max-width: 600px)" type="image/avif" srcset="../assets/v2/frame1-phone.avif">
+        <source media="(max-width: 600px)" srcset="../assets/v2/frame1-phone.webp">
+        <source type="image/avif" srcset="../assets/v2/frame1-1440.avif 1440w, ../assets/v2/frame1-2880.avif 2880w" sizes="100vw">
+        <img class="hero-img" id="heroImg" src="../assets/v2/frame1-1440.webp" srcset="../assets/v2/frame1-1440.webp 1440w, ../assets/v2/frame1-2880.webp 2880w" sizes="100vw" width="1440" height="900" alt="Cinna's live map of Nicosia: the streets, the bus routes and every bus on them." fetchpriority="high" decoding="async">
     </picture>
+    <canvas class="hero-map" id="heroMap" aria-hidden="true"></canvas>
+    <p class="map-note" id="mapNote" aria-hidden="true"></p>
 
     <nav class="bar" aria-label="Site">
         <a class="pill name glass" href="./">Nikolas Neofytou</a>
@@ -189,7 +194,7 @@
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-h">
-        <img id="contactImg" class="contact-img" src="../assets/town/road-1200.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+        <canvas id="contactMap" class="contact-img" aria-hidden="true"></canvas>
         <div class="contact-card glass">
             <h2 id="contact-h">Have something that runs on paper?</h2>
             <p>Tell me what it's for, who will use it and when you need it. Email is the fastest way to reach me, and I read everything.</p>
@@ -201,7 +206,7 @@
 
 <footer class="foot">
     <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
-    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. <a href="../">The current site</a></p>
+    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Under it, Cinna's recorded morning of Mon 26 Oct 2026; streets © OpenStreetMap contributors. <a href="../">The current site</a></p>
 </footer>
 
 <div class="follow" id="follow" aria-hidden="true">
@@ -211,9 +216,9 @@
     </div>
 </div>
 
-<script src="lib/optics.js?v=20261213b" defer></script>
-<script src="lib/webglass.js?v=20261213b" defer></script>
-<script src="lib/webmotion.js?v=20261213b" defer></script>
-<script src="glass.js?v=20261213b" defer></script>
+<script src="lib/optics.js?v=20261213c" defer></script>
+<script src="lib/webglass.js?v=20261213c" defer></script>
+<script src="lib/webmotion.js?v=20261213c" defer></script>
+<script src="glass.js?v=20261213c" defer></script>
 </body>
 </html>
