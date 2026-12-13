@@ -5,10 +5,9 @@
 (function () {
     "use strict";
     var $ = function (id) { return document.getElementById(id); };
-    var film = $("top"), cv = $("city"), phone = $("fphone"), clockEl = $("fclock"), sig = $("fsig");
+    var film = $("top"), cv = $("city"), say = $("fsay"), lineEl = $("fline"), clockEl = $("fclock");
     if (!film || !cv) return;
     var beats = [].slice.call(film.querySelectorAll(".f-beat"));
-    var shots = [].slice.call(phone.querySelectorAll(".f-screen > *"));
     var intro = film.querySelector(".f-intro .f-card");
     var cards = [].slice.call(film.querySelectorAll(".f-beat:not(.f-intro) .f-card")), dock = $("pdock");
     var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,7 +45,7 @@
     // ----- layout: where on screen the map should centre, given the phone and the text
     var wide = function () { return W >= 900; };
     function cam(view, fx, fy) { // view = [x0,y0,x1,y1] in metres -> scale and offset so it fits the free part of the stage
-        var fw = wide() ? W * 0.34 : W * 0.56, fh = wide() ? H * 0.8 : H * 0.34;
+        var fw = wide() ? W * 0.4 : W * 0.86, fh = wide() ? H * 0.7 : H * 0.3;
         var s = Math.min(fw / (view[2] - view[0]), fh / (view[3] - view[1]));
         return { s: s, cx: (view[0] + view[2]) / 2, cy: (view[1] + view[3]) / 2, fx: fx, fy: fy };
     }
@@ -56,7 +55,7 @@
     }
     var CITY, NEAR, RIDE;
     function cams() {
-        var fx = wide() ? 0.52 : 0.3, fy = wide() ? 0.52 : 0.45;
+        var fx = wide() ? 0.68 : 0.5, fy = wide() ? 0.56 : 0.49;
         CITY = cam([-7000, -4600, 3400, 4600], wide() ? 0.4 : 0.5, 0.5);
         NEAR = cam(bbox(D.walk.concat(D.approach.slice(-14)), 380), fx, fy);
         RIDE = cam(bbox(D.ride, 300), wide() ? fx : 0.5, wide() ? 0.5 : 0.5);
@@ -80,10 +79,29 @@
         cams();
     }
 
+    // the background is the evening itself: the last of the dusk at 18:13, full night by the sea
+    var mixc = function (a, b, u) { return "rgb(" + a.map(function (v, i) { return Math.round(v + (b[i] - v) * u); }).join(",") + ")"; };
+    function sky(g, k) {
+        var gr = g.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, mixc([24, 40, 70], [6, 8, 12], k));
+        gr.addColorStop(0.6, mixc([30, 36, 58], [8, 11, 18], k));
+        gr.addColorStop(1, mixc([92, 58, 60], [12, 15, 24], k));
+        g.fillStyle = gr; g.fillRect(0, 0, W, H);
+        var R = Math.max(W, H) * 0.8, glow = g.createRadialGradient(W * 0.15, H * 1.05, 0, W * 0.15, H * 1.05, R);
+        glow.addColorStop(0, "rgba(232,140,80," + (0.42 * (1 - k)).toFixed(3) + ")"); glow.addColorStop(1, "rgba(232,140,80,0)");
+        g.fillStyle = glow; g.fillRect(0, 0, W, H);
+        if (k > 0.05) for (var j = 0; j < 90; j++) { // the stars come out
+            var hx = Math.abs(Math.sin(j * 127.1) * 43758.5) % 1, hy = Math.abs(Math.sin(j * 311.7) * 24634.6) % 1, hz = Math.abs(Math.sin(j * 74.7) * 9631.2) % 1;
+            g.fillStyle = "rgba(235,240,255," + (k * (0.12 + 0.45 * hz) * (1 - hy * 0.6)).toFixed(3) + ")";
+            g.beginPath(); g.arc(hx * W, hy * H * 0.75, 0.5 + hz, 0, 6.2832); g.fill();
+        }
+        LAMP = k;
+    }
+    var LAMP = 0;
     function draw(t) {
         var g = cv.getContext("2d"), sec = clockAt(t);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.fillStyle = "#06080C"; g.fillRect(0, 0, W, H);
+        sky(g, t < 1 ? 0 : sm(hm(18, 13), hm(19, 0), sec));
         if (!D) return;
         // camera: the whole city in the intro, close on home and stop for the evening, then the ride
         var c = t < 1 ? mix(CITY, NEAR, sm(0.15, 1, t)) : t < 4.6 ? NEAR : mix(NEAR, RIDE, sm(4.6, 5.4, t));
@@ -97,9 +115,10 @@
         g.globalAlpha = reveal;
         g.fillStyle = "rgba(" + LT + ",.05)"; g.fill(paths.parks);
         g.strokeStyle = "rgba(" + LT + ",.16)"; g.lineWidth = 2.2 / s; g.stroke(paths.river);
-        g.strokeStyle = "rgba(" + CREAM + ",.075)"; g.lineWidth = 1 / s; g.stroke(paths.secondary);
-        g.strokeStyle = "rgba(" + CREAM + ",.13)"; g.lineWidth = 1.3 / s; g.stroke(paths.primary);
-        g.strokeStyle = "rgba(" + CREAM + ",.2)"; g.lineWidth = 2 / s; g.stroke(paths.trunk);
+        var lamp = "255," + Math.round(243 - 50 * LAMP) + "," + Math.round(234 - 110 * LAMP);
+        g.strokeStyle = "rgba(" + lamp + "," + (0.075 + 0.05 * LAMP).toFixed(3) + ")"; g.lineWidth = 1 / s; g.stroke(paths.secondary);
+        g.strokeStyle = "rgba(" + lamp + "," + (0.13 + 0.09 * LAMP).toFixed(3) + ")"; g.lineWidth = 1.3 / s; g.stroke(paths.primary);
+        g.strokeStyle = "rgba(" + lamp + "," + (0.2 + 0.12 * LAMP).toFixed(3) + ")"; g.lineWidth = 2 / s; g.stroke(paths.trunk);
         g.strokeStyle = "rgba(" + TEAL + ",.22)"; g.lineWidth = 1.4 / s; g.stroke(paths.routes);
         g.strokeStyle = "rgba(" + LT + ",.55)"; g.lineWidth = 2.6 / s; g.stroke(paths.route);
         g.restore();
@@ -136,13 +155,13 @@
             var gp = bus425(sec); // where the timetable would put it
             g.save(); g.setLineDash([3, 4]); g.strokeStyle = "rgba(" + CREAM + ",.4)"; g.lineWidth = 1.5; g.beginPath(); g.arc(X(gp[0]), Y(gp[1]), 9, 0, 6.2832); g.stroke(); g.restore();
             g.strokeStyle = "rgba(" + CREAM + ",.85)"; g.lineWidth = 2.5; g.beginPath(); g.arc(bx, by, 10, 0, 6.2832); g.stroke();
-            label(bx, by - 18, "425 · last heard " + Math.round(sec - QUIET0) + " s ago", "rgba(" + CREAM + ",.85)", bx > W * (wide() ? 0.55 : 0.35));
+            label(bx, by - 18, "425 · gone quiet", "rgba(" + CREAM + ",.85)", bx > W * (wide() ? 0.8 : 0.6));
         } else {
             var halo = g.createRadialGradient(bx, by, 0, bx, by, 34); halo.addColorStop(0, "rgba(" + LT + ",.5)"); halo.addColorStop(1, "rgba(" + LT + ",0)");
             g.fillStyle = halo; g.beginPath(); g.arc(bx, by, 34, 0, 6.2832); g.fill();
             g.fillStyle = "rgb(" + LT + ")"; g.beginPath(); g.arc(bx, by, 10, 0, 6.2832); g.fill();
             g.lineWidth = 2.5; g.strokeStyle = "#06080C"; g.stroke();
-            label(bx, by - 18, sec < BOARD ? "425 · live" : "425 · you’re on it", "rgb(" + LT + ")", bx > W * (wide() ? 0.55 : 0.35));
+            label(bx, by - 18, sec < BOARD ? "425 · live" : "425 · you’re on it", "rgb(" + LT + ")", bx > W * (wide() ? 0.8 : 0.6));
         }
         // you
         if (sec < BOARD) {
@@ -154,22 +173,21 @@
         g.globalAlpha = 1;
     }
 
-    // ----- the phone and the clock follow the same time
+    // ----- Cinna speaks, in plain words, and the clock follows the same time
+    function line(t, sec) {
+        if (t < 1) return "";
+        if (sec < LEAVE - 30) return "Leave at 18:32. The 425 is on its way, so there’s no rush.";
+        if (sec < QUIET0) return "Time to go. Nine minutes’ walk, and you’ll meet it.";
+        if (sec < QUIET1) return "The 425 has gone quiet. By the timetable it’s due at 18:41.";
+        if (sec < BOARD - 20) { var m = Math.max(1, Math.round((BOARD - sec) / 60)); return "The 425 is back, " + m + (m === 1 ? " minute" : " minutes") + " away."; }
+        if (sec < BOARD + 60) return "Here it comes.";
+        if (t < 5.5) return "You’re on. Get off at the seafront.";
+        return "You’re by the sea. Here’s what’s around you.";
+    }
     function phoneAt(t, sec) {
-        var shot = t < 1 ? 0 : sec < BOARD ? 1 : t < 5.55 ? 2 : 3;
-        shots.forEach(function (el, i) { el.classList.toggle("on", i === shot); });
-        // Apple's opening move: the product fills the screen, then settles into place as the city appears around it
-        var u = sm(0, 0.85, t), big = wide() ? Math.min(H * 0.95 / phone.offsetHeight, W * 0.9 / phone.offsetWidth) : Math.min(H * 0.5 / phone.offsetHeight, W * 0.62 / phone.offsetWidth);
-        var sc = lerp(Math.max(1, big), 1, u);
-        var dx = 0, dy = 0;
-        if (!wide()) { // on a phone it starts centred, then moves to its corner
-            var r = phone.offsetLeft + phone.offsetWidth / 2; dx = lerp(W / 2 - r, 0, u); dy = 0;
-        } else { dx = lerp(-(W * 0.64 - W * 0.5) - phone.offsetWidth / 2 + phone.offsetWidth / 2, 0, u); }
-        phone.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
-        var signal = t >= 4 && t < 5.2 ? 1 - sm(4.15, 4.5, t) : 1;
-        sig.classList.toggle("on", t >= 4 && t < 5.2);
-        [].forEach.call(sig.querySelectorAll("i"), function (b, i) { b.style.opacity = signal > (i + 0.5) / 4 ? 1 : 0.18; });
-        sig.querySelector("span").style.opacity = signal < 0.2 ? 1 : 0;
+        var txt0 = line(t, sec);
+        say.classList.toggle("on", !!txt0);
+        if (txt0 && lineEl.textContent !== txt0) lineEl.textContent = txt0;
         clockEl.classList.toggle("on", t > 0.85);
         var m = Math.floor(sec / 60), txt = Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
         var b = clockEl.firstChild; if (b.textContent !== txt) b.textContent = txt;
@@ -210,10 +228,6 @@
     fetch("cinna-evening.json").then(function (r) { return r.json(); }).then(function (d) {
         D = d; D.approachTimes = d.approachT; build(); T = -1; onScroll();
     }).catch(function () {});
-
-    // the live map plays in the phone while the film opens
-    var vid = phone.querySelector("video");
-    if (vid && !reduced && !(navigator.connection && navigator.connection.saveData)) { vid.preload = "auto"; var pp = vid.play(); if (pp && pp.catch) pp.catch(function () {}); }
 
     // ----- Take a closer look: each tab enlarges its part of the real screen
     var look = $("lookScreen");

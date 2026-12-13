@@ -411,9 +411,34 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .look-screen img { transition: opacity .2s; } }
 
 .stats { max-width: var(--col); margin: 0 auto; padding: 56px var(--pad) 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px 24px; }
-.proj .stats { color: #F7F3EA; }
+
 .stats b { display: block; font: 400 clamp(44px, 4vw + 20px, 84px)/1 var(--serif); font-variant-numeric: tabular-nums; }
-.stats span { display: block; margin-top: 6px; font-size: 14px; color: rgba(247, 243, 234, .6); max-width: 14rem; }
+.stats span { display: block; margin-top: 6px; font-size: 14px; color: var(--dm); max-width: 14rem; }
 @media (min-width: 900px) { .stats { grid-template-columns: repeat(4, 1fr); } }
 .pdock { transition: transform .45s var(--spring), opacity .3s; }
 .pdock.away { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+
+/* Cinna speaks in real type, not a screenshot */
+.f-say { position: absolute; display: flex; gap: 12px; align-items: flex-start; left: var(--pad); right: var(--pad); top: calc(max(16px, env(safe-area-inset-top, 0px)) + 150px); padding: 12px 14px; border-radius: 20px; background: rgba(22, 28, 36, .72); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(247, 243, 234, .12), 0 18px 40px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(-8px); transition: opacity .4s, transform .5s var(--spring); pointer-events: none; }
+.f-say.on { opacity: 1; transform: none; }
+.f-say img { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+.f-say p { display: grid; gap: 2px; }
+.f-who { font: 600 11px/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: #6FC6C9; }
+.f-line { font: 400 17px/1.3 var(--ui); color: #F7F3EA; }
+@media (min-width: 900px) { .f-say { left: auto; right: max(4vw, var(--pad)); top: 92px; width: 380px; } .f-line { font-size: 18px; } }
+
+.who { max-width: var(--col); margin: 0 auto; padding: 96px var(--pad) 20px; }
+.who h2 { font-size: clamp(36px, 4vw + 16px, 68px); line-height: 1; }
+.who-list { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 14px; }
+.who-list li { padding: 22px 24px; border-radius: 20px; background: #FBF8F1; box-shadow: inset 0 0 0 1px var(--hr); }
+.who-list b { display: block; font: 400 clamp(23px, 1vw + 18px, 30px)/1.15 var(--serif); }
+.who-list p { margin-top: 8px; color: var(--dm); }
+@media (min-width: 900px) { .who-list { grid-template-columns: 1fr 1fr; gap: 18px; } }
+
+.curious { max-width: var(--col); margin: 40px auto 0; padding: 0 var(--pad); }
+.curious > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-top: 1px solid var(--hr); border-bottom: 1px solid var(--hr); font: 400 clamp(22px, 1vw + 17px, 30px)/1.2 var(--serif); }
+.curious > summary::-webkit-details-marker { display: none; }
+.curious > summary span { font: 300 30px/1 var(--ui); transition: transform .3s; }
+.curious[open] > summary span { transform: rotate(45deg); }
+.curious .chapter { margin: 24px calc(-1 * var(--pad)) 0; }
+.pbar .pill { background: rgba(11, 16, 24, .55); }
