@@ -14,7 +14,7 @@
         ["Augur", "Relay board", "On the bench"],
         ["Aristophanes", "Theatre company", "In use"],
         ["Wiseprint", "Print shop pricing", "In use"],
-        ["Ρίζα", "Greek dictionary", "Live"],
+        ["Plutarch", "Greek dictionary", "Live"],
         ["Gorgias", "Sunday Liturgy", "In build"]
     ];
     var hasMotion = !!window.Motion, hasGlass = !!(window.WebGlass && window.Optics);
