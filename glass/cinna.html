@@ -10,60 +10,99 @@
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="glass.css?v=20261213h">
+    <link rel="stylesheet" href="glass.css?v=20261213i">
     <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="proj" data-app="0" data-colour="31,138,143">
 <a class="skip" href="#main">Skip to the project</a>
 
-<header class="phero" id="top">
-    <!-- The project's own beam, falling from the prism above onto its real screen. Drawn by project.js. -->
-    <canvas class="hero-map" id="beam" aria-hidden="true"></canvas>
-    <nav class="bar" aria-label="Site">
-        <a class="pill name glass" href="./?mood=night&amp;focus=0">← All seven</a>
-        <span class="bar-r">
-            <a class="pill glass" href="#contact">Contact</a>
-        </span>
-    </nav>
-    <div class="ph-in">
-        <div class="ph-words">
-            <p class="eyebrow"><i style="background:rgb(31,138,143)"></i>1 of 7 · Live bus map · Live</p>
-            <h1>Cinna</h1>
-            <p class="fline">When to leave, and whether to believe it.</p>
-            <p class="ph-sub">Every bus in Cyprus, read honestly. Open it at the door and the first thing it says is when to walk out, to which stop, for which bus, and whether that bus is really coming.</p>
-            <ul class="pfacts glass" id="pfacts">
-                <li><span>Operators</span><b>All 7</b></li>
-                <li><span>Live feed</span><b>15 s</b></li>
-                <li><span>Taps to it</span><b>0</b></li>
-                <li><span>Tests</span><b>1,400+</b></li>
-            </ul>
-        </div>
-        <figure class="ph-phone">
-            <div class="screen"><video muted loop playsinline preload="metadata" width="600" height="1305" poster="../assets/apps/cinna/map.webp" data-loop aria-label="Cinna's live map of Larnaca, a real recording at eight times speed"><source src="../assets/work/cinna/loop.webm" type="video/webm"><source src="../assets/work/cinna/loop.mp4" type="video/mp4"></video></div>
-            <figcaption>Every bus on the island, live. <em>Real recording · ×8</em></figcaption>
+<nav class="bar pbar" aria-label="Site">
+    <a class="pill name glass" href="./?mood=night&amp;focus=0">← All seven</a>
+    <span class="bar-r"><a class="pill glass" href="#contact">Contact</a></span>
+</nav>
+
+<!-- One evening with Cinna: scrolling moves the clock. The streets, the 425's way in and every other bus are Cinna's
+     recording of the national feed (26 Oct 2026); the screens are the app's own. The evening around them is the story. -->
+<section class="film" id="top" aria-label="One evening with Cinna">
+    <div class="f-stage">
+        <canvas class="f-city" id="city" aria-hidden="true"></canvas>
+        <div class="f-clock" id="fclock" aria-hidden="true"><b>18:13</b><span>Saturday · Larnaca</span></div>
+        <figure class="f-phone" id="fphone">
+            <div class="screen f-screen">
+                <video class="on" muted loop playsinline preload="metadata" width="600" height="1305" poster="../assets/apps/cinna/map.webp" data-loop aria-label="Cinna's live map of Larnaca, a real recording at eight times speed"><source src="../assets/work/cinna/loop.webm" type="video/webm"><source src="../assets/work/cinna/loop.mp4" type="video/mp4"></video>
+                <img src="../assets/apps/cinna/leave-dark.webp" width="600" height="1333" alt="Cinna at 18:13: Leave 18:32, 19 minutes, walk 472 metres to the stop, the 425 at 18:41, live." loading="lazy">
+                <img src="../assets/apps/cinna/pass-dark.webp" width="600" height="1333" alt="Cinna's ticket: valid until 19:24, a code that scans without signal." loading="lazy">
+                <img src="../assets/apps/cinna/guide-dark.webp" width="600" height="1333" alt="Cinna's guide to Larnaca: the next buses and the nearest beach, Finikoudes." loading="lazy">
+            </div>
+            <div class="f-sig" id="fsig" aria-hidden="true"><i></i><i></i><i></i><i></i><span>No signal</span></div>
         </figure>
     </div>
-</header>
+    <div class="f-beats">
+        <article class="f-beat f-intro">
+            <div class="f-card">
+                <p class="eyebrow"><i style="background:rgb(31,138,143)"></i>1 of 7 · Live bus map · Live</p>
+                <h1>Cinna</h1>
+                <p class="fline">When to leave, and whether to believe it.</p>
+                <p class="f-hint">Every bus in Cyprus, read honestly. Scroll, and spend one evening with it.</p>
+            </div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:13 · At the door</p><h2>Leave 18:32.</h2><p>You open it and it has already answered: when to walk out, to which stop, for which bus. No search, no sign-in, no map to read.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:32 · The walk</p><h2>Nineteen minutes, unhurried.</h2><p>472 metres to the stop, timed to the 425 that is really coming, not to the one on paper.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:37 · The feed goes quiet</p><h2>Never confidently wrong.</h2><p>The 425 stops reporting. Cinna doesn’t guess: its dot turns hollow and the time is marked as the timetable, until the bus speaks again.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:41 · Boarding</p><h2>No signal. It scans anyway.</h2><p>The ticket was bought on the way, and its code works offline, with the time it has left on it.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">19:03 · By the sea</p><h2>The island, by bus.</h2><p>Off at the front. The guide already knows what’s around you, and which bus takes you home.</p></div>
+        </article>
+        <p class="f-note">Streets © OpenStreetMap contributors. The 425 and every other bus: Cinna’s recording of the national feed. The evening is a story.</p>
+    </div>
+</section>
 
 <main id="main">
-    <section class="psec vision">
-        <p class="eyebrow">The idea</p>
-        <h2 class="big">At a bus stop there is one question: <em>when do I leave?</em> Cinna answers it before you ask, and tells you how sure it is.</h2>
-    </section>
-
-    <section class="promise">
-        <div class="pr-words">
-            <span class="pr-n">1</span>
-            <h3>Leave 18:32.</h3>
-            <p>No search, no sign-in, no map to read. The first screen is the answer: when to walk out of the door, the stop, the bus, and the one after it if you miss it.</p>
+    <section class="look" id="look" aria-labelledby="look-h">
+        <div class="look-in">
+            <div class="look-words">
+                <h2 id="look-h">Take a closer look.</h2>
+                <div class="look-tabs" role="tablist" aria-label="Parts of the first screen">
+                    <button role="tab" aria-selected="true" data-z="1.45" data-y=".1" data-img="0">The answer</button>
+                    <button role="tab" aria-selected="false" data-z="1.5" data-y=".36" data-img="0">How sure</button>
+                    <button role="tab" aria-selected="false" data-z="1.5" data-y=".31" data-img="0">The walk</button>
+                    <button role="tab" aria-selected="false" data-z="1.45" data-y=".63" data-img="0">If you miss it</button>
+                    <button role="tab" aria-selected="false" data-z="1.3" data-y=".08" data-img="1">The ticket</button>
+                </div>
+                <div class="look-say" aria-live="polite">
+                    <p class="on">The first screen is the answer. A time to leave, big enough to read from across the room, and how long you have.</p>
+                    <p>“live” means a bus reporting right now. Without it, the time is the timetable, and Cinna says so instead of pretending.</p>
+                    <p>The stop, how far, how long on foot. The walk is timed to the real bus, so you don’t wait on the kerb.</p>
+                    <p>Miss it and you’re not stranded: the next two buses are already there, with their times.</p>
+                    <p>Show the driver. The code scans without signal, and the ticket says how long it has left.</p>
+                </div>
+            </div>
+            <figure class="look-phone"><div class="screen look-screen" id="lookScreen">
+                <img class="on" src="../assets/apps/cinna/leave-dark.webp" width="600" height="1333" alt="Cinna's home screen, the part being explained enlarged." loading="lazy">
+                <img src="../assets/apps/cinna/pass-dark.webp" width="600" height="1333" alt="Cinna's ticket screen." loading="lazy">
+            </div></figure>
         </div>
-        <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/leave.webp" width="600" height="1333" alt="Cinna's home: Leave 18:32, 21 minutes, the walk to the stop, the 425 live, and the buses if you miss it." loading="lazy"></div></figure>
     </section>
 
-    <section class="chapter" aria-labelledby="ns-h">
+    <section class="stats" aria-label="Cinna in numbers">
+        <div><b>All 7</b><span>bus operators in Cyprus, in one app</span></div>
+        <div><b>15 s</b><span>between reads of the national feed</span></div>
+        <div><b>0</b><span>taps to the next bus</span></div>
+        <div><b>1,400+</b><span>tests underneath</span></div>
+    </section>
+
+<section class="chapter" aria-labelledby="ns-h">
         <div class="ch-in">
             <p class="eyebrow">2 · The north star</p>
-            <h2 id="ns-h">Never confidently wrong.</h2>
+            <h2 id="ns-h">How it knows which bus is yours.</h2>
             <div class="ch-cols">
                 <div class="prose">
                     <p>The live feed says where a bus is, not which trip it is running, so a naive app attaches the nearest bus to your stop, even one heading the other way, and counts down to a bus that will never come.</p>
@@ -78,23 +117,6 @@
         </div>
     </section>
 
-    <section class="promise flip">
-        <div class="pr-words">
-            <span class="pr-n">3</span>
-            <h3>A ticket that works without signal.</h3>
-            <p>Buy it on the way, show the driver a code that scans offline, see how long it has left. Built end to end, and switched off until Cinna is licensed to issue tickets.</p>
-        </div>
-        <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/pass.webp" width="600" height="1333" alt="Cinna's ticket: valid until 19:22, a code that scans without signal, a 90-minute ticket for all zones." loading="lazy"></div></figure>
-    </section>
-
-    <section class="promise">
-        <div class="pr-words">
-            <span class="pr-n">4</span>
-            <h3>The island, by bus.</h3>
-            <p>Just landed? The guide starts at the airport with the next three buses. Every beach and sight knows which bus gets you there from where you stand, because Cinna is the one app that owns both.</p>
-        </div>
-        <figure class="pr-fig"><div class="screen"><img src="../assets/apps/cinna/guide.webp" width="600" height="1333" alt="Cinna's guide to Larnaca: just landed at the airport, the next buses, and the nearest beach." loading="lazy"></div></figure>
-    </section>
 
     <section class="psec two">
         <div>
@@ -167,7 +189,8 @@
 
 <script src="lib/optics.js?v=20261213g" defer></script>
 <script src="lib/webglass.js?v=20261213g" defer></script>
-<script src="project.js?v=20261213h" defer></script>
+<script src="project.js?v=20261213i"></script>
+<script src="evening.js?v=20261213i" defer></script>
 <script src="../js/explainers.js?v=20261112b" defer></script>
 </body>
 </html>

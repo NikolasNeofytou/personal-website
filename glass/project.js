@@ -13,7 +13,17 @@
         requestAnimationFrame(function () { arrive.classList.add("go"); });
         addEventListener("pageshow", function (e) { if (e.persisted) arrive.classList.add("go"); });
     }
-    var cv = $("beam"), phone = document.querySelector(".ph-phone .screen");
+    var cv = $("beam");
+    if (!cv) { // the film page draws its own sky (evening.js); here only the glass and the slider
+        if (window.WebGlass) {
+            document.querySelectorAll(".pbar .pill").forEach(function (p) { try { WebGlass.attach(p, { route: "C", frost: 10 }); } catch (e) {} });
+            try { WebGlass.attach($("pdock"), { route: "C", frost: 12 }); } catch (e) {}
+        }
+        var ba0 = $("ba");
+        if (ba0) { var rg0 = ba0.querySelector("input"); rg0.addEventListener("input", function () { ba0.style.setProperty("--p", rg0.value + "%"); }); }
+        return;
+    }
+    var phone = document.querySelector(".ph-phone .screen");
     var W, H, d, t0 = performance.now(), running = false, panes = [];
     function size() {
         W = cv.offsetWidth; H = cv.offsetHeight; d = Math.min(2, devicePixelRatio || 1);
