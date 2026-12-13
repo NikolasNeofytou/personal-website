@@ -51,6 +51,7 @@
     var panes = [], lensGlass = null, prismGlass = null;
     var rgba = function (c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a.toFixed(3) + ")"; };
     var lerp = function (a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+    var focusT = 0, focusK = 0; // the hero given over to one project (night trial)
     var current = 0, glow = AC.map(function (_, i) { return i === 0 ? 1 : 0; }); // how lit each beam is, eased
 
     // a soft-edged band from p to q, w0 wide at p and w1 at q, filled with `fill` (a colour or gradient)
@@ -72,6 +73,18 @@
         pebble: { w: 1, h: 0.866, pts: TRI, entry: [0, 2, 0.56], exit: [[0.3, 0.97], [0.7, 0.97]], r: 0.3 }
     };
     var SH = SHAPES[Q.get("shape")] || SHAPES.tri, LIGHT = Q.get("light") || "eclipse";
+    var NIGHT = Q.get("mood") === "night"; // the dark first screen: the eclipse in a night sky, the headline in the hero
+    if (NIGHT) {
+        document.documentElement.classList.add("night");
+        SH = { w: 1, h: 0.866, pts: TRI, entry: [0, 1, 0.56], exit: [[0.26, 1], [0.74, 1]], r: 0.06 }; // the light comes in from the right
+        var words = document.createElement("div"); words.className = "hero-words";
+        var home = document.createElement("div"); home.className = "hero-home";
+        home.appendChild(document.querySelector(".intro .eyebrow")); home.appendChild(document.getElementById("h1"));
+        var fb = document.createElement("div"); fb.className = "hero-focus"; fb.setAttribute("aria-live", "polite");
+        fb.innerHTML = '<p class="eyebrow"><i></i><span></span></p><p class="fname"></p><p class="fline"></p><a class="btn p" href="#"></a>';
+        words.appendChild(home); words.appendChild(fb);
+        document.getElementById("top").appendChild(words);
+    }
     function polyPath(P, r) { // a polygon (px) with its corners rounded by r px
         var d = "", n = P.length;
         for (var i = 0; i < n; i++) {
@@ -105,6 +118,13 @@
                 : LIGHT === "eclipse" || LIGHT === "align" ? [phone ? 54 : W * 0.12, top + (phone ? 44 : 60)]
                 : LIGHT === "lamp" ? [phone ? 26 : W * 0.12, self.E[1] + bh0 * 0.25]
                 : [-60, self.E[1] - (self.E[0] + 60) * Math.tan(ang)];
+            if (NIGHT) { // the prism right of the headline, the sun beyond it to the right
+                S = phone ? Math.min(140, W * 0.36) : Math.min(210, H * 0.24);
+                bw0 = S; bh0 = S * 0.866; cx = phone ? W * 0.42 : W * 0.6; ay = phone ? Math.max(300, H * 0.4) : H * 0.27; x0 = cx - bw0 / 2;
+                P = SH.pts.map(function (p) { return [x0 + p[0] * bw0, ay + p[1] * bh0]; }); self.S = S; self.P = P;
+                self.E = lerp(P[SH.entry[0]], P[SH.entry[1]], SH.entry[2]);
+                self.src = phone ? [W * 0.82, ay + 12] : [W * 0.86, H * 0.15];
+            }
             var ea = [x0 + SH.exit[0][0] * bw0, ay + SH.exit[0][1] * bh0], eb = [x0 + SH.exit[1][0] * bw0, ay + SH.exit[1][1] * bh0];
             self.X = AC.map(function (_, i) { return lerp(ea, eb, i / 6); });
             if (prismEl) {
@@ -113,7 +133,72 @@
                 self.path = polyPath(SH.pts.map(function (p) { return [p[0] * bw0, p[1] * bh0]; }), S * SH.r); prismEl.style.clipPath = 'path("' + self.path + '")';
             }
         };
+        self.drawNight = function (t) {
+            var g = cv.getContext("2d"), d = self.dpr, W = self.W, H = self.H, S = self.S, phone = W <= 600;
+            var sm = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+            var C = self.src, dd = [self.E[0] - C[0], self.E[1] - C[1]], dl = Math.hypot(dd[0], dd[1]), dn = [dd[0] / dl, dd[1] / dl], pn = [-dn[1], dn[0]];
+            var RS = phone ? 22 : 30, mv = sm(1.1, 4.2, t), sunUp = sm(2.0, 4.6, t), al = sm(1.25, 2.4, t), dim = 1 - 0.55 * sunUp;
+            g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = "source-over";
+            // the night: Athenian blue gone to ink, lighter round the sun
+            var sky = g.createRadialGradient(C[0], C[1], 0, C[0], C[1], Math.max(W, H) * 1.1);
+            sky.addColorStop(0, "#16263B"); sky.addColorStop(0.45, "#0C1420"); sky.addColorStop(1, "#06080C");
+            g.fillStyle = sky; g.fillRect(0, 0, W, H);
+            for (var j = 0; j < 90; j++) { // the stars, fixed, a few breathing
+                var hx = Math.abs(Math.sin(j * 127.1) * 43758.5) % 1, hy = Math.abs(Math.sin(j * 311.7) * 24634.6) % 1, hz = Math.abs(Math.sin(j * 74.7) * 9631.2) % 1;
+                g.fillStyle = "rgba(235,240,255," + ((0.12 + 0.45 * hz) * (0.8 + 0.2 * Math.sin(t * (0.6 + hz) + j)) * (1 - 0.4 * sunUp)).toFixed(3) + ")";
+                g.beginPath(); g.arc(hx * W, hy * H * 0.9, 0.4 + hz * 0.9, 0, 6.2832); g.fill();
+            }
+            g.globalCompositeOperation = "lighter";
+            // the corona, strongest in totality
+            var co = g.createRadialGradient(C[0], C[1], RS * 0.9, C[0], C[1], RS * 4.2);
+            co.addColorStop(0, "rgba(235,240,255," + (0.85 * dim).toFixed(3) + ")"); co.addColorStop(0.25, "rgba(200,215,240," + (0.25 * dim).toFixed(3) + ")"); co.addColorStop(1, "rgba(150,170,210,0)");
+            g.fillStyle = co; g.beginPath(); g.arc(C[0], C[1], RS * 4.2, 0, 6.2832); g.fill();
+            g.lineWidth = 1;
+            for (var c = 0; c < 26; c++) {
+                var an = c * 0.2417 + 0.25 * Math.sin(c * 7.1), ln = RS * (1.4 + 2.2 * Math.abs(Math.sin(c * 3.7)) + 0.06 * Math.sin(t * 0.7 + c));
+                var sg = g.createLinearGradient(C[0] + Math.cos(an) * RS, C[1] + Math.sin(an) * RS, C[0] + Math.cos(an) * ln, C[1] + Math.sin(an) * ln);
+                sg.addColorStop(0, "rgba(235,240,255," + (0.5 * dim).toFixed(3) + ")"); sg.addColorStop(1, "rgba(235,240,255,0)");
+                g.strokeStyle = sg; g.beginPath(); g.moveTo(C[0] + Math.cos(an) * RS, C[1] + Math.sin(an) * RS); g.lineTo(C[0] + Math.cos(an) * ln, C[1] + Math.sin(an) * ln); g.stroke();
+            }
+            var sg3 = g.createRadialGradient(C[0], C[1], RS * 0.8, C[0], C[1], RS * 3); sg3.addColorStop(0, "rgba(255,244,220," + (0.8 * sunUp).toFixed(3) + ")"); sg3.addColorStop(1, "rgba(255,230,190,0)");
+            g.fillStyle = sg3; g.beginPath(); g.arc(C[0], C[1], RS * 3, 0, 6.2832); g.fill();
+            g.globalCompositeOperation = "source-over";
+            g.fillStyle = "#FFFBF2"; g.beginPath(); g.arc(C[0], C[1], RS, 0, 6.2832); g.fill();
+            // the moon leaves away from the prism, so the first light breaks on the prism's side
+            var away = [-dn[0] * 0.55 - pn[0] * 0.83, -dn[1] * 0.55 - pn[1] * 0.83];
+            var M = [C[0] - dn[0] * RS * 0.06 + away[0] * RS * 2.8 * mv, C[1] - dn[1] * RS * 0.06 + away[1] * RS * 2.8 * mv];
+            var ma = 1 - sm(2.6, 4.2, t);
+            if (ma > 0.001) { g.fillStyle = "rgba(6,8,12," + ma.toFixed(3) + ")"; g.beginPath(); g.arc(M[0], M[1], RS * 1.005, 0, 6.2832); g.fill(); }
+            g.globalCompositeOperation = "lighter";
+            // the diamond ring, and the beam it fires
+            var bead = lerp([C[0] + dn[0] * RS * 0.97, C[1] + dn[1] * RS * 0.97], C, sunUp * 0.4), ring = al * (1 - 0.6 * sunUp);
+            var bg2 = g.createRadialGradient(bead[0], bead[1], 0, bead[0], bead[1], RS * 2); bg2.addColorStop(0, "rgba(255,255,252," + ring.toFixed(3) + ")"); bg2.addColorStop(0.12, "rgba(255,250,235," + (0.7 * ring).toFixed(3) + ")"); bg2.addColorStop(1, "rgba(255,245,225,0)");
+            g.fillStyle = bg2; g.beginPath(); g.arc(bead[0], bead[1], RS * 2, 0, 6.2832); g.fill();
+            if (ring > 0.05) { g.strokeStyle = "rgba(255,255,250," + (0.6 * ring).toFixed(3) + ")"; g.lineWidth = 1; g.beginPath(); g.moveTo(bead[0] - pn[0] * RS * 1.8, bead[1] - pn[1] * RS * 1.8); g.lineTo(bead[0] + pn[0] * RS * 1.8, bead[1] + pn[1] * RS * 1.8); g.stroke(); }
+            var br = 0.92 + 0.05 * Math.sin(t * 0.9);
+            band(g, bead, self.E, 6, 26, "rgba(255,246,228," + (0.07 * al * br).toFixed(3) + ")");
+            band(g, bead, self.E, 3, 9, "rgba(255,248,232," + (0.2 * al * br).toFixed(3) + ")");
+            band(g, bead, self.E, 1.2 + sunUp, 2.2 + sunUp, "rgba(255,253,246," + (0.95 * al * br).toFixed(3) + ")");
+            // inside the glass, and out onto the seven apps: fine lines of coloured light
+            var ic = self.ic, LT = AC.map(function (c) { return [Math.round(c[0] + (255 - c[0]) * 0.3), Math.round(c[1] + (255 - c[1]) * 0.3), Math.round(c[2] + (255 - c[2]) * 0.3)]; });
+            for (var i = 0; i < 7 && ic[i]; i++) {
+                var k = glow[i] * (1 + 0.6 * focusK), a = al * (0.9 + 0.1 * Math.sin(t * 1.7 + i * 1.3)) * (1 - 0.85 * focusK * (1 - glow[i])), p = self.X[i], q = [ic[i][0], ic[i][1]];
+                band(g, self.E, p, 3, 10, rgba(LT[i], 0.16 * a)); band(g, self.E, p, 1.5, 3, rgba(LT[i], 0.55 * a));
+                var w = ic[i][2];
+                band(g, p, q, 4, w * (1.2 + 1.4 * k), rgba(AC[i], (0.03 + 0.07 * k) * a));
+                band(g, p, q, 2, w * (0.35 + 0.6 * k), rgba(LT[i], (0.07 + 0.22 * k) * a));
+                band(g, p, q, 1, 1.2 + 2.2 * k, rgba(LT[i], (0.45 + 0.5 * k) * a));
+                var R = w * (0.8 + 1.4 * k), pool = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+                pool.addColorStop(0, rgba(LT[i], (0.12 + 0.5 * k) * a)); pool.addColorStop(1, rgba(AC[i], 0));
+                g.fillStyle = pool; g.beginPath(); g.arc(q[0], q[1], R, 0, 6.2832); g.fill();
+            }
+            g.globalCompositeOperation = "source-over";
+            g.beginPath(); self.P.forEach(function (p, j) { if (j) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }); g.closePath();
+            g.fillStyle = "rgba(200,215,235,.06)"; g.fill();
+            if (!hasGlass) { g.strokeStyle = "rgba(235,240,255,.6)"; g.lineWidth = 1.2; g.stroke(); }
+        };
         self.draw = function (t) {
+            if (NIGHT) return self.drawNight(t);
             var g = cv.getContext("2d"), d = self.dpr, W = self.W, H = self.H, S = self.S, phone = W <= 600;
             g.setTransform(d, 0, 0, d, 0, 0);
             // the room: P4's cream, a shade deeper towards the dock so the light can read on it
@@ -252,6 +337,7 @@
     function now() { return (performance.now() - t0) / 1000; }
     function paint(t, ease) {
         for (var i = 0; i < 7; i++) { var want = i === current ? 1 : 0; glow[i] = ease ? glow[i] + (want - glow[i]) * 0.14 : want; }
+        focusK = ease ? focusK + (focusT - focusK) * 0.12 : focusT;
         light.draw(t);
         panes.forEach(function (p) { p.render(); });
     }
@@ -306,6 +392,47 @@
                 (function next() { if (k >= seq.length) return; var i = seq[k++]; setLabel(i); hero.go(i).finished.then(function () { setTimeout(next, 140); }); })();
             }, LIGHT === "eclipse" ? 2700 : 900); // after the light has come in
         }
+    }
+    // the night trial: a project in focus takes the first screen. Its beam alone stays lit and the headline gives
+    // way to the project: what it is, who it is for, where it stands, and the way in. Hover or keyboard focuses on a
+    // desktop; on a phone the first tap focuses and the second opens. Leaving the dock, or Escape, gives it back.
+    if (NIGHT) {
+        var LINES = ["Riders see where the bus actually is.", "Players book a pitch; owners get a calendar.", "An engineer's relay that knows where it is.",
+            "A theatre company runs its production in it.", "A print shop prices every job at its counter.", "Anyone looking up a Greek word, free.",
+            "For my father, to follow the Sunday Liturgy."];
+        var heroEl = $("top"), fbox = heroEl.querySelector(".hero-focus"), focused = -1, leaveT = 0, lastPtr = "mouse";
+        var focusApp = function (i) {
+            clearTimeout(leaveT);
+            if (i === focused) return;
+            focused = i;
+            if (i < 0) { heroEl.classList.remove("focused"); focusT = 0; if (!live && light) paint(9, false); return; }
+            var a = APPS[i], c = AC[i];
+            fbox.querySelector("i").style.background = "rgb(" + c.join(",") + ")";
+            fbox.querySelector("span").textContent = (i + 1) + " of 7 · " + a[1] + " · " + a[2];
+            var nm = fbox.querySelector(".fname"); nm.textContent = a[0]; if (i === 5) nm.lang = "el"; else nm.removeAttribute("lang");
+            fbox.querySelector(".fline").textContent = LINES[i];
+            var go = fbox.querySelector("a"); go.href = icons[i].getAttribute("href"); go.textContent = (icons[i].getAttribute("href").charAt(0) === "#" ? "Open " : "Read about ") + a[0] + " →";
+            heroEl.classList.add("focused"); focusT = 1;
+            if (hero && hero.index !== i) hero.go(i);
+            setLabel(i);
+            if (!live && light) paint(9, false);
+        };
+        var later = function () { clearTimeout(leaveT); leaveT = setTimeout(function () { focusApp(-1); }, 900); };
+        icons.forEach(function (a) {
+            var i = +a.dataset.app;
+            a.addEventListener("pointerdown", function (e) { lastPtr = e.pointerType; });
+            a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") focusApp(i); });
+            a.addEventListener("focus", function () { if (a.matches(":focus-visible")) focusApp(i); }); // the keyboard; a tap is handled on click
+            a.addEventListener("click", function (e) { if (lastPtr !== "mouse" && focused !== i) { e.preventDefault(); e.stopImmediatePropagation(); focusApp(i); } }, true);
+        });
+        var dockEl = $("dock");
+        dockEl.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") later(); });
+        dockEl.addEventListener("pointerenter", function () { clearTimeout(leaveT); });
+        fbox.addEventListener("pointerenter", function () { clearTimeout(leaveT); });
+        fbox.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") later(); });
+        heroEl.addEventListener("focusout", function (e) { if (!heroEl.contains(e.relatedTarget)) later(); });
+        addEventListener("keydown", function (e) { if (e.key === "Escape" && focused >= 0) focusApp(-1); });
+        heroEl.addEventListener("click", function (e) { if (focused >= 0 && !e.target.closest("a")) focusApp(-1); });
     }
     // a carded app scrolls to its card; the rest open their case study as links
     icons.forEach(function (a) {
