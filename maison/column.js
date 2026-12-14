@@ -116,7 +116,16 @@ for (let s = 0; s < SLOTS; s++) {
     n.set(Math.sin(a), 0, Math.cos(a)); nor.setXYZ(i, n.x, n.y, n.z);
   }
   g.computeTangents?.();
-  const m = new THREE.Mesh(g, matFor(bandSrc(STORY[s], s))); m.castShadow = m.receiveShadow = true; m.userData.slot = s; col.add(m);
+  const mat = matFor(bandSrc(STORY[s], s));
+  if (CLEAR) {
+    // clear glass: the far side of the spiral shows through, but faintly, so the scene in front stays the one you read
+    const front = mat.clone(); front.side = THREE.FrontSide;
+    const back = mat.clone(); back.side = THREE.BackSide; back.opacity = 0.28;
+    const mb = new THREE.Mesh(g, back); mb.renderOrder = 0; col.add(mb);
+    const mf = new THREE.Mesh(g, front); mf.renderOrder = 1; mf.castShadow = true; mf.userData.slot = s; col.add(mf);
+  } else {
+    const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.userData.slot = s; col.add(m);
+  }
 }
 // where one band meets the next, a carved pilaster closes the scene, as the column's sculptors framed theirs
 for (let k = 0; k <= SLOTS; k++) {
