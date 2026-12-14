@@ -27,7 +27,7 @@ const STORY = [
 ];
 // until a band is carved, the rider's two test bands stand in for it
 const MADE = new Set(STORY.map((b) => b.img));
-const GLAZE = new URLSearchParams(location.search).get('glaze') || 'classical';   // classical | jasper | tinted | glass | silicon | circuit | stone
+const GLAZE = new URLSearchParams(location.search).get('glaze') || 'circuit';   // classical | jasper | tinted | glass | silicon | circuit | stone
 const GLAZED = new Set(['cinna']);
 const bandSrc = (b, s) => (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
