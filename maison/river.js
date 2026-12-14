@@ -52,8 +52,11 @@ const mat = new THREE.ShaderMaterial({
         // above the horizon: sky, and far hills in a haze
         float up = (yy - HZ) / (1.0 - HZ);
         vec3 c = sky(up);
-        float ridge = HZ + 0.013 + 0.03 * fbm(vec2(uv.x * 3.0 + seed, 1.0));
-        c = mix(c, mix(cream, vec3(0.76, 0.78, 0.80), 0.55), smoothstep(ridge + 0.002, ridge - 0.002, yy) * 0.55);
+        // two ranges of hills in the haze, the far one paler (the Troodos seen from the plain)
+        float far = HZ + 0.012 + 0.11 * pow(fbm(vec2(uv.x * 1.4 + seed, 1.0)), 1.6);
+        float near = HZ + 0.004 + 0.06 * pow(fbm(vec2(uv.x * 3.1 + seed * 2.0, 5.0)), 2.2);
+        c = mix(c, mix(c, vec3(0.62, 0.68, 0.76), 0.5), smoothstep(far + 0.002, far - 0.002, yy));
+        c = mix(c, mix(c, vec3(0.52, 0.56, 0.52), 0.55), smoothstep(near + 0.002, near - 0.002, yy));
         float sg = exp(-length((uv - sun) * vec2(1.0, 1.4)) * 9.0);
         return c + vec3(1.0, 0.92, 0.75) * sg * 0.25;
       }
@@ -120,6 +123,7 @@ const mat = new THREE.ShaderMaterial({
             // water running down inside it, and its rim catching the sky
             c += vec3(0.9, 0.95, 1.0) * pow(noise(vec2(fu.x * 40.0, fu.y * 8.0 + time * 1.2)), 6.0) * 0.18;
             c += length(vec2(ax, ay)) * 0.35;
+            c = mix(c, vec3(0.10, 0.36, 0.62), 0.18); // it keeps the river's blue
             c += hover * 0.12;
             col = mix(col, c, a);
           }
