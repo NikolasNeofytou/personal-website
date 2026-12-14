@@ -17,6 +17,7 @@ const CH = {
 };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const SCENES = ['opening', 'workshop', 'cinna', 'ludi', 'aristophanes', 'wiseprint', 'plutarch', 'augur', 'triumph'];
+import { glass } from './frieze-glass.js';
 const STEP = 1.3, SEAM = 0.65; // in picture widths: scene i starts at i·STEP, the passage after it at i·STEP + SEAM
 
 const world = document.getElementById('world'), cap = document.getElementById('cap'), mark = document.getElementById('mark'), run = document.getElementById('run');
@@ -52,7 +53,12 @@ function layout() {
   tiles.forEach((t) => { t.el.style.width = `${W}px`; t.el.style.height = `${H}px`; t.el.style.left = `${Math.round(t.at * W)}px`; });
   run.style.height = `${SCENES.length * (small.matches ? 120 : 100)}vh`;
 }
-addEventListener('resize', layout); layout();
+// the live glass: the band drawn as a real slab in WebGL; without it (or with reduced motion) the pictures stand as they are
+const stage = world.parentElement;
+const gl = reduce ? null : glass({ stage, world, tiles, band: [0.222, 0.712], small: small.matches });
+if (gl) stage.classList.add('live');
+const relayout = () => { layout(); if (gl) gl.resize(innerWidth, H, W); };
+addEventListener('resize', relayout); relayout();
 
 // scroll → where along the band you stand, measured in scenes (0 = first scene centred)
 let target = 0, pos = 0;
@@ -85,11 +91,13 @@ addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; held = 
 addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; held = performance.now(); });
 document.addEventListener('pointerleave', () => { held = 0; });
 const hover = matchMedia('(hover:hover)');
+const lamp = { x: innerWidth / 2, y: 0, on: 0 };
 
 function frame(t) {
   pos += reduce ? target - pos : (target - pos) * 0.1;
   const centre = (pos * STEP + 0.5) * W;
-  world.style.transform = `translate3d(${(innerWidth / 2 - centre).toFixed(1)}px,0,0)`;
+  const shift = innerWidth / 2 - centre;
+  world.style.transform = `translate3d(${shift.toFixed(1)}px,0,0)`;
   caption(Math.round(pos));
   if (!reduce) {
     const live = held && t - held < (hover.matches ? 1e9 : 2500);
@@ -106,6 +114,7 @@ function frame(t) {
       tl.el.style.setProperty('--ly', `${(L.y * 100).toFixed(2)}%`);
       tl.el.style.setProperty('--lo', L.on.toFixed(3));
     });
+    if (gl) { lamp.on += ((live ? 1 : 0.55) - lamp.on) * 0.08; lamp.x += (lx - lamp.x) * 0.14; lamp.y += (ly - r.top - lamp.y) * 0.14; gl.draw(shift, lamp); }
   }
   requestAnimationFrame(frame);
 }
