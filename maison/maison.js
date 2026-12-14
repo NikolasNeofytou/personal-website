@@ -1,6 +1,7 @@
 // The forum: seven works on inscribed pedestals in a sunlit colonnade, made for the public good.
 import * as THREE from 'three';
 import { RoomEnvironment } from './lib/RoomEnvironment.js';
+import { GLTFLoader } from './lib/GLTFLoader.min.js';
 
 const WORKS = [
   { id: 'cinna', for: 'For riders', name: 'Cinna', line: 'Riders see where the bus actually is.', href: '../glass/cinna.html', tint: 0x2fa3a0 },
@@ -243,6 +244,87 @@ function cameo(id) {
   const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.16), stone); neck.position.y = -MEDAL.ry - 0.03; grp.add(neck);
   grp.position.y = 0; const out = new THREE.Group(); grp.position.y = MEDAL.ry + 0.14; out.add(grp); return out;
 }
+// the Roman object that did each work's job, modelled, not generated
+const terracotta = new THREE.MeshStandardMaterial({ color: 0xb4643c, roughness: 0.8, envMapIntensity: 0.3 });
+const bronzeS = new THREE.MeshStandardMaterial({ color: 0x9a7444, metalness: 0.92, roughness: 0.32, envMapIntensity: 1.4 });
+const leather = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, roughness: 0.7, envMapIntensity: 0.4 });
+function inscribe(lines, { w = 512, h = 512, size = 70, bg = stoneTex.image, ink = '#3f3222', gap = 1.25 } = {}) {
+  return canvasTex(w, h, (x) => {
+    if (bg) x.drawImage(bg, 0, 0, w, h); else { x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, w, h); }
+    x.font = `400 ${size}px "EB Garamond", Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    lines.forEach((l, k) => { const y = h / 2 + (k - (lines.length - 1) / 2) * size * gap; x.fillStyle = 'rgba(255,255,255,.55)'; x.fillText(l, w / 2 + 2, y + 3); x.fillStyle = ink; x.fillText(l, w / 2, y); });
+  });
+}
+const RELICS = {
+  cinna() { // a milestone: Roman roads told the traveller how far was left, as Cinna tells the rider how far the bus is
+    const g = new THREE.Group();
+    const tex = inscribe(['IMP · CAES', 'VIA · CYPRIA', 'M · P · IV'], { w: 1024, h: 512, size: 64 }); tex.wrapS = THREE.RepeatWrapping; tex.offset.x = 0.25;
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.32, 1.25, 64, 1), [new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), stone, stone]); col.position.y = 0.72; g.add(col);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.12, 0.78), stone); base.position.y = 0.06; g.add(base);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.31, 0.06, 64), stone); cap.position.y = 1.37; g.add(cap);
+    return g;
+  },
+  ludi() { // a leather ball, panels stitched, resting on a low stone
+    const g = new THREE.Group();
+    const seams = canvasTex(1024, 512, (x, w, h) => { x.fillStyle = '#7a4a2a'; x.fillRect(0, 0, w, h); grain(x, w, h, 18);
+      x.strokeStyle = 'rgba(40,22,10,.85)'; x.lineWidth = 6; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(k * w / 6, 0); x.bezierCurveTo(k * w / 6 + 60, h / 3, k * w / 6 - 60, 2 * h / 3, k * w / 6, h); x.stroke(); }
+      x.strokeStyle = 'rgba(230,210,170,.6)'; x.lineWidth = 2; x.setLineDash([6, 10]); for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(k * w / 6 + 6, 0); x.bezierCurveTo(k * w / 6 + 66, h / 3, k * w / 6 - 54, 2 * h / 3, k * w / 6 + 6, h); x.stroke(); } });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 64, 48), new THREE.MeshStandardMaterial({ map: seams, roughness: 0.65 })); ball.position.y = 0.5; ball.rotation.z = 0.4; g.add(ball);
+    const ringBase = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.05, 16, 48), stone); ringBase.rotation.x = Math.PI / 2; ringBase.position.y = 0.06; g.add(ringBase);
+    return g;
+  },
+  aristophanes() { // a tragic mask in terracotta, curved like a face, on a short post
+    const g = new THREE.Group();
+    const geo = MAKERS.aristophanes(); geo.computeBoundingBox();
+    const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setZ(i, pos.getZ(i) - x * x * 0.7); } geo.computeVertexNormals();
+    const mask = new THREE.Mesh(geo, terracotta); mask.scale.setScalar(0.72); mask.position.set(0, 0.42, 0.05); g.add(mask);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.5, 24), stone); post.position.y = 0.25; post.position.z = -0.15; g.add(post);
+    return g;
+  },
+  wiseprint() { // a bronze stamp, signaculum: raised letters to press into clay, with its ring handle
+    const g = new THREE.Group();
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.36), bronzeS); plate.position.y = 0.12; g.add(plate);
+    const letters = inscribe(['WISEPRINT'], { w: 1024, h: 256, size: 150, bg: null, ink: '#2a1c0c' });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.3), new THREE.MeshStandardMaterial({ map: letters, roughness: 0.6, metalness: 0.3, transparent: false })); face.position.set(0, 0.12, 0.181); g.add(face);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 16, 48), bronzeS); handle.position.y = 0.36; g.add(handle);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.12, 16), bronzeS); stem.position.y = 0.2; g.add(stem);
+    const clay = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 0.55), terracotta); clay.position.y = 0.03; g.add(clay);
+    g.rotation.x = -0.15; return g;
+  },
+  plutarch() { // a scroll, half unrolled, the Greek written on it
+    const g = new THREE.Group();
+    const text = canvasTex(1024, 512, (x, w, h) => { x.fillStyle = '#e9dcb8'; x.fillRect(0, 0, w, h); grain(x, w, h, 14); x.fillStyle = '#3a2a18'; x.font = '400 34px "EB Garamond", serif';
+      const ws = 'ΠΛΟΥΤΑΡΧΟΥ ΒΙΟΙ ΠΑΡΑΛΛΗΛΟΙ ΛΟΓΟΣ ΡΙΖΑ ΛΕΞΙΣ ΠΛΟΥΤΟΣ ΑΡΧΗ ΓΛΩΣΣΑ'.split(' ');
+      for (let col = 0; col < 3; col++) for (let r = 0; r < 9; r++) x.fillText(ws[(r * 3 + col) % ws.length], 60 + col * 330, 70 + r * 46); });
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55, 40, 1), new THREE.MeshStandardMaterial({ map: text, roughness: 0.9, side: THREE.DoubleSide }));
+    const sp = sheet.geometry.attributes.position; for (let i = 0; i < sp.count; i++) { const x = sp.getX(i); sp.setZ(i, Math.sin(x * 5) * 0.03); } sheet.geometry.computeVertexNormals();
+    sheet.rotation.x = -1.1; sheet.position.set(0, 0.3, 0.05); g.add(sheet);
+    const roll = (x) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.62, 32), new THREE.MeshStandardMaterial({ color: 0xe2d2a8, roughness: 0.85 })); r.rotation.x = Math.PI / 2; r.rotation.z = 0; r.position.set(x, 0.12, 0); r.rotation.set(Math.PI / 2 - 1.1 + Math.PI / 2, 0, 0); r.rotation.set(0, 0, Math.PI / 2); r.position.set(0, 0.1, 0.25 * Math.sign(x)); return r; };
+    const r1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.62, 32), new THREE.MeshStandardMaterial({ color: 0xe2d2a8, roughness: 0.85 })); r1.rotation.z = Math.PI / 2; r1.position.set(-0.56, 0.12, 0); r1.rotation.set(0, 0, Math.PI / 2);
+    const r2 = r1.clone(); r2.position.x = 0.56;
+    sheet.rotation.set(-Math.PI / 2 + 0.25, 0, 0); sheet.position.set(0, 0.16, 0); g.add(r1, r2);
+    for (const r of [r1, r2]) { r.rotation.set(Math.PI / 2, 0, 0); }
+    return g;
+  },
+  augur() { // the augur's crook, the lituus, in bronze, standing in a stone socket
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(MAKERS.augur(), bronzeS); m.scale.setScalar(0.95); g.add(m);
+    const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 32), stone); sock.position.y = 0.06; g.add(sock);
+    return g;
+  },
+  gorgias() { // a Roman oil lamp, lit: the light his father reads the Liturgy by
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.32, 0.06], [0.33, 0.12], [0.28, 0.17], [0.12, 0.19], [0.06, 0.16], [0, 0.16]].map(([a, b]) => new THREE.Vector2(a, b)), 64), terracotta); g.add(body);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.3, 32), terracotta); nozzle.rotation.z = Math.PI / 2; nozzle.position.set(0.38, 0.09, 0); nozzle.scale.z = 0.8; g.add(nozzle);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.03, 12, 32, Math.PI * 1.3), terracotta); handle.position.set(-0.34, 0.14, 0); handle.rotation.z = Math.PI * 0.35; g.add(handle);
+    const flameTex = canvasTex(128, 256, (x) => { const gr = x.createRadialGradient(64, 170, 4, 64, 150, 90); gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(0.3, 'rgba(255,190,90,.9)'); gr.addColorStop(1, 'rgba(255,140,40,0)'); x.fillStyle = gr; x.beginPath(); x.ellipse(64, 150, 34, 100, 0, 0, Math.PI * 2); x.fill(); }, true);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); flame.scale.set(0.16, 0.32, 1); flame.position.set(0.52, 0.27, 0); g.add(flame);
+    const lampLight = new THREE.PointLight(0xffb060, 0.8, 2.5, 2); lampLight.position.set(0.52, 0.3, 0); g.add(lampLight);
+    g.position.y = 0.04; g.scale.setScalar(1.25); return g;
+  },
+};
+function relic(id) { const out = new THREE.Group(); out.add(RELICS[id]()); return out; }
+const OBJ = params.get('obj') || 'relic';
 const ring = new THREE.Group(); scene.add(ring);
 ring.position.z = -R;
 const PH = 0.62;
@@ -257,11 +339,29 @@ const items = WORKS.map((w, i) => {
   ped.castShadow = true; ped.receiveShadow = true;
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.0; holder.add(sh);
-  const obj = cameo(w.id); obj.position.y = PH + 0.06; obj.traverse((o) => { o.userData.i = i; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const obj = OBJ === 'cameo' ? cameo(w.id) : relic(w.id); obj.position.y = PH + 0.06; obj.traverse((o) => { o.userData.i = i; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const spin = new THREE.Group(); spin.position.y = 0; spin.add(obj); holder.add(spin);
   ring.add(holder);
   return { holder, spin, obj };
 });
+
+// ---------- statues: who each work serves, carved in marble (statues/<id>.glb) ----------
+// A statue that is not made yet keeps its relic, so the forum is never empty.
+const marble = new THREE.MeshPhysicalMaterial({ color: 0xf4efe6, roughness: 0.42, clearcoat: 0.15, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color(0xfff4e4), envMapIntensity: 0.7 });
+const STATUES = [];                                                     // ids whose statues/<id>.glb exists
+if (OBJ !== 'cameo') {
+  const loader = new GLTFLoader();
+  items.forEach((it, i) => {
+    if (!STATUES.includes(WORKS[i].id)) return;
+    loader.load(`statues/${WORKS[i].id}.glb`, (gltf) => {
+      const m = gltf.scene; m.traverse((o) => { if (o.isMesh) { o.material = marble; o.castShadow = true; o.receiveShadow = true; o.userData.i = i; } });
+      const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+      const k = 1.35 / size.y; m.scale.setScalar(k);                       // every figure stands 1.35 tall
+      const c = box.getCenter(new THREE.Vector3()); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+      it.obj.clear(); it.obj.add(m);
+    }, undefined, () => {});
+  });
+}
 
 // ---------- choosing a work ----------
 const $ = (id) => document.getElementById(id);
