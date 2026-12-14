@@ -83,9 +83,9 @@ const MAKERS = {
 function mergeTwo(a, b) { // tiny merge, both non-indexed
   const A = a.index ? a.toNonIndexed() : a, B = b.index ? b.toNonIndexed() : b;
   const g = new THREE.BufferGeometry();
-  for (const k of ['position', 'normal']) {
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) {
     const x = A.getAttribute(k).array, y = B.getAttribute(k).array, z = new Float32Array(x.length + y.length);
-    z.set(x); z.set(y, x.length); g.setAttribute(k, new THREE.BufferAttribute(z, 3));
+    z.set(x); z.set(y, x.length); g.setAttribute(k, new THREE.BufferAttribute(z, n));
   }
   return g;
 }
@@ -100,6 +100,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(small ? 40 : 30, 1, 0.1, 100);
@@ -131,12 +132,13 @@ function travertine(w, h, joints) {
 }
 const paving = travertine(1024, 1024, true); paving.wrapS = paving.wrapT = THREE.RepeatWrapping; paving.repeat.set(9, 9);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(16, 96), new THREE.MeshStandardMaterial({ map: paving, roughness: 0.9, envMapIntensity: 0.3 }));
-floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, -3); scene.add(floor);
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.02, -3); floor.receiveShadow = true; scene.add(floor);
 const stoneTex = travertine(512, 512, false);
 const stone = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, envMapIntensity: 0.4 });
 
-const sun = new THREE.DirectionalLight(0xfffaf2, 2.3); sun.position.set(-6, 9, 6); scene.add(sun); // the one light: the sun
-scene.add(new THREE.HemisphereLight(0xf7f3ea, 0xd6cdbb, 0.9));
+const sun = new THREE.DirectionalLight(0xfff6e8, 3.2); sun.position.set(-6, 9, 6); scene.add(sun); // the one light: the sun
+sun.castShadow = true; sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; sun.target.position.set(0, 0, -4); scene.add(sun.target);
+scene.add(new THREE.HemisphereLight(0xf7f3ea, 0xd6cdbb, 0.6));
 
 function contactShadow() {
   return canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(60,45,25,.45)'); g.addColorStop(1, 'rgba(60,45,25,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);
@@ -144,33 +146,62 @@ function contactShadow() {
 const shadowTex = contactShadow();
 
 const N = WORKS.length, R = small ? 2.6 : 3.4, STEP = Math.PI * 2 / N;
-// the colonnade: an exedra behind the works, its frieze cut with PRO BONO PUBLICO
+// the colonnade: an exedra of fluted Doric columns behind the works, its frieze cut with PRO BONO PUBLICO
 const forum = new THREE.Group(); forum.position.z = -R; scene.add(forum);
 const RC = R + 2.6, ARC0 = Math.PI * 0.62, ARC1 = Math.PI * 1.38, COLS = 13, H = 2.5;
-const shaft = new THREE.CylinderGeometry(0.15, 0.18, H, 24, 1);
-const cap = new THREE.BoxGeometry(0.46, 0.14, 0.46), base = new THREE.BoxGeometry(0.46, 0.16, 0.46);
+function flutedShaft(r0, r1, h, flutes = 20, around = 160, rows = 28, depth = 0.016) {
+  const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows, r = r0 + (r1 - r0) * t + 0.01 * Math.sin(Math.PI * t); // entasis: a slight swell
+    for (let i = 0; i <= around; i++) {
+      const th = i / around * Math.PI * 2, f = ((th * flutes) / (Math.PI * 2)) % 1, scoop = depth * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2));
+      const rr = r - scoop; pos.push(Math.sin(th) * rr, t * h, Math.cos(th) * rr); uv.push(i / around * 2, t * 3);
+    }
+  }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < around; i++) { const a0 = j * (around + 1) + i, b0 = a0 + around + 1; idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const shaftH = H - 0.42;
+const shaftG = flutedShaft(0.175, 0.145, shaftH);
+// Attic base: plinth, torus, scotia, torus
+const baseG = lathe([[0, 0], [0.235, 0], [0.235, 0.05], [0.225, 0.055], [0.232, 0.08], [0.225, 0.105], [0.2, 0.11], [0.185, 0.125], [0.19, 0.14], [0.205, 0.155], [0.2, 0.175], [0.18, 0.18], [0, 0.18]]);
+// Doric capital: necking, annulets, the echinus swelling out, then the square abacus
+const capG = lathe([[0, 0], [0.146, 0], [0.146, 0.05], [0.152, 0.055], [0.146, 0.06], [0.152, 0.065], [0.146, 0.07], [0.165, 0.09], [0.195, 0.115], [0.218, 0.14], [0.225, 0.155], [0, 0.155]]);
+const abacusG = new THREE.BoxGeometry(0.5, 0.075, 0.5);
+const plinthG = new THREE.BoxGeometry(0.5, 0.06, 0.5);
+const colStone = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.8, envMapIntensity: 0.45 });
 for (let k = 0; k < COLS; k++) {
   const t = ARC0 + (ARC1 - ARC0) * k / (COLS - 1), x = Math.sin(t) * RC, z = Math.cos(t) * RC;
-  const col = new THREE.Group(); col.position.set(x, 0, z);
-  const s1 = new THREE.Mesh(shaft, stone); s1.position.y = H / 2 + 0.16; col.add(s1);
-  const c1 = new THREE.Mesh(cap, stone); c1.position.y = H + 0.23; col.add(c1);
-  const b1 = new THREE.Mesh(base, stone); b1.position.y = 0.08; col.add(b1);
+  const col = new THREE.Group(); col.position.set(x, 0, z); col.rotation.y = t;
+  const parts = [[plinthG, 0.03], [baseG, 0.06], [shaftG, 0.24], [capG, 0.24 + shaftH], [abacusG, 0.24 + shaftH + 0.155 + 0.0375]];
+  for (const [g, y] of parts) { const m = new THREE.Mesh(g, colStone); m.position.y = y; m.castShadow = true; m.receiveShadow = true; col.add(m); }
   forum.add(col);
 }
 const frieze = canvasTex(4096, 256, (x, w, h) => {
-  x.fillStyle = '#EDE3CF'; x.fillRect(0, 0, w, h); grain(x, w, h, 8);
-  x.fillStyle = 'rgba(120,100,70,.5)'; x.fillRect(0, 26, w, 3); x.fillRect(0, h - 30, w, 3);
+  x.drawImage(stoneTex.image, 0, 0, 1024, 256); x.drawImage(stoneTex.image, 1024, 0, 1024, 256); x.drawImage(stoneTex.image, 2048, 0, 1024, 256); x.drawImage(stoneTex.image, 3072, 0, 1024, 256);
   x.font = '400 120px "EB Garamond", Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const txt = 'PRO · BONO · PUBLICO'; const sp = 34; // Roman capitals, letterspaced, cut into the stone
   const chars = [...txt]; let tw = 0; for (const ch of chars) tw += x.measureText(ch).width + sp; tw -= sp;
   let cx = w / 2 - tw / 2;
-  for (const ch of chars) { const cw = x.measureText(ch).width; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText(ch, cx + cw / 2 + 2, h / 2 + 8); x.fillStyle = '#5b4a33'; x.fillText(ch, cx + cw / 2, h / 2 + 6); cx += cw + sp; }
+  for (const ch of chars) { const cw = x.measureText(ch).width; x.fillStyle = 'rgba(255,255,255,.65)'; x.fillText(ch, cx + cw / 2 + 2, h / 2 + 9); x.fillStyle = '#4a3a26'; x.fillText(ch, cx + cw / 2, h / 2 + 6); cx += cw + sp; }
 });
 frieze.wrapS = THREE.RepeatWrapping; frieze.repeat.x = -1; // seen from inside the curve
-const ent = new THREE.Mesh(new THREE.CylinderGeometry(RC + 0.3, RC + 0.3, 0.62, 128, 1, true, ARC0 - 0.08, ARC1 - ARC0 + 0.16), new THREE.MeshStandardMaterial({ map: frieze, roughness: 0.85, side: THREE.BackSide, envMapIntensity: 0.4 }));
-ent.position.y = H + 0.6; forum.add(ent);
-const cornice = new THREE.Mesh(new THREE.CylinderGeometry(RC + 0.45, RC + 0.45, 0.12, 128, 1, true, ARC0 - 0.1, ARC1 - ARC0 + 0.2), new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, side: THREE.DoubleSide }));
-cornice.position.y = H + 0.97; forum.add(cornice);
+const arcLen = ARC1 - ARC0 + 0.16, arcStart = ARC0 - 0.08;
+const band = (r, h, y, mat) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 160, 1, true, arcStart, arcLen), mat); m.position.y = y; m.castShadow = true; forum.add(m); return m; };
+const backStone = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: 0.4 });
+const top0 = 0.24 + shaftH + 0.155 + 0.075;
+band(RC + 0.24, 0.16, top0 + 0.08, backStone);            // architrave, lower fascia
+band(RC + 0.26, 0.14, top0 + 0.23, backStone);            // architrave, upper fascia
+band(RC + 0.25, 0.04, top0 + 0.32, backStone);            // taenia
+band(RC + 0.25, 0.44, top0 + 0.56, new THREE.MeshStandardMaterial({ map: frieze, roughness: 0.85, side: THREE.BackSide, envMapIntensity: 0.4 })); // the inscribed frieze
+// dentils under the cornice: small square blocks, one every few centimetres
+const dentG = new THREE.BoxGeometry(0.07, 0.07, 0.07), nD = 220;
+const dents = new THREE.InstancedMesh(dentG, colStone, nD); const dm = new THREE.Object3D();
+for (let i = 0; i < nD; i++) { const t = arcStart + arcLen * (i + 0.5) / nD; dm.position.set(Math.sin(t) * (RC + 0.2), top0 + 0.82, Math.cos(t) * (RC + 0.2)); dm.rotation.y = t; dm.updateMatrix(); dents.setMatrixAt(i, dm.matrix); }
+dents.castShadow = true; forum.add(dents);
+band(RC + 0.16, 0.06, top0 + 0.9, backStone);             // the cornice's overhang
+band(RC + 0.12, 0.1, top0 + 0.98, backStone);
 
 // each work on a pedestal, inscribed with who it is for
 function pedestalFace(text) {
@@ -182,6 +213,36 @@ function pedestalFace(text) {
     x.fillStyle = 'rgba(255,255,255,.55)'; x.fillText(t, w / 2 + 1.5, h / 2 + 2.5); x.fillStyle = '#3f3222'; x.fillText(t, w / 2, h / 2 + 1);
   });
 }
+// cast bronze with a patina: warm metal on the faces, verdigris settling in patches
+const bronzeTex = canvasTex(512, 512, (x, w, h) => {
+  x.fillStyle = '#9a7442'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { const r = Math.random() * 60 + 20; const g = x.createRadialGradient(0, 0, 0, 0, 0, r); const v = Math.random();
+    g.addColorStop(0, v < 0.25 ? 'rgba(92,140,118,.16)' : 'rgba(60,40,20,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.save(); x.translate(Math.random() * w, Math.random() * h); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+  grain(x, w, h, 6);
+});
+bronzeTex.wrapS = bronzeTex.wrapT = THREE.RepeatWrapping; bronzeTex.repeat.set(0.6, 0.6);
+const bronze = new THREE.MeshStandardMaterial({ map: bronzeTex, metalness: 0.9, roughness: 0.3, envMapIntensity: 1.5 });
+// jasperware, as on Varro's cameos: a white relief of each work's mark on an Athenian-blue oval, in a white rim, unglazed
+const jasperBlue = new THREE.MeshStandardMaterial({ color: 0x0a3a78, roughness: 0.88, envMapIntensity: 0.25 });
+const jasperWhite = new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.62, envMapIntensity: 0.5 });
+const MEDAL = { rx: 0.62, ry: 0.8, t: 0.12 };
+const medalDisc = (() => { const g = new THREE.CylinderGeometry(1, 1, MEDAL.t, 96); g.rotateX(Math.PI / 2); g.scale(MEDAL.rx, MEDAL.ry, 1); return g; })();
+const medalRim = (() => { const sh = new THREE.Shape(); sh.absellipse(0, 0, MEDAL.rx + 0.07, MEDAL.ry + 0.07, 0, Math.PI * 2, false); sh.holes.push(ellipse(0, 0, MEDAL.rx - 0.01, MEDAL.ry - 0.01, true));
+  const g = new THREE.ExtrudeGeometry(sh, { depth: MEDAL.t + 0.02, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 4, curveSegments: 96 }); g.translate(0, 0, -(MEDAL.t + 0.02) / 2); return g; })();
+function cameo(id) {
+  const grp = new THREE.Group();
+  const disc = new THREE.Mesh(medalDisc, jasperBlue); grp.add(disc);
+  const rim = new THREE.Mesh(medalRim, jasperWhite); grp.add(rim);
+  // the relief: the mark, thin and softly cut, standing proud of the blue
+  const g = MAKERS[id](); g.computeBoundingBox(); const b = g.boundingBox, hgt = b.max.y - b.min.y, wid = b.max.x - b.min.x;
+  const k = Math.min(0.92 / hgt, 0.82 / wid);
+  const relief = new THREE.Mesh(g, jasperWhite); relief.scale.set(k, k, 0.45 * k); relief.position.set(0, -hgt * k / 2, MEDAL.t / 2 - 0.02); grp.add(relief);
+  // a small stand of the same stone holds it upright
+  const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.3), stone); foot.position.y = -MEDAL.ry - 0.1; grp.add(foot);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.16), stone); neck.position.y = -MEDAL.ry - 0.03; grp.add(neck);
+  grp.position.y = 0; const out = new THREE.Group(); grp.position.y = MEDAL.ry + 0.14; out.add(grp); return out;
+}
 const ring = new THREE.Group(); scene.add(ring);
 ring.position.z = -R;
 const PH = 0.62;
@@ -189,16 +250,14 @@ const items = WORKS.map((w, i) => {
   const holder = new THREE.Group();
   const a = i * STEP; holder.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
   const face = new THREE.MeshStandardMaterial({ map: pedestalFace(w.for), roughness: 0.85, envMapIntensity: 0.4 });
-  const ped = new THREE.Mesh(new THREE.BoxGeometry(1.3, PH, 0.9), [stone, stone, stone, stone, face, stone]); ped.position.y = PH / 2; holder.add(ped);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.08, 1.0), stone); top.position.y = PH + 0.04; holder.add(top);
+  const ped = new THREE.Mesh(new THREE.BoxGeometry(1.24, PH - 0.16, 0.86), [stone, stone, stone, stone, face, stone]); ped.position.y = 0.1 + (PH - 0.16) / 2; holder.add(ped);
+  const mould = (w, h, d, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stone); m.position.y = y; m.castShadow = true; m.receiveShadow = true; holder.add(m); };
+  mould(1.5, 0.06, 1.12, 0.03); mould(1.4, 0.04, 1.02, 0.08);                       // plinth and base moulding
+  mould(1.32, 0.03, 0.94, PH - 0.045); mould(1.42, 0.05, 1.04, PH - 0.005); mould(1.5, 0.04, 1.12, PH + 0.04); // the cap, stepping out
+  ped.castShadow = true; ped.receiveShadow = true;
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   sh.rotation.x = -Math.PI / 2; sh.position.y = 0.0; holder.add(sh);
-  const tint = new THREE.Color(w.tint);
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0xffffff).lerp(tint, 0.25), transmission: 1, thickness: 0.9, roughness: 0.02, ior: 1.6,
-    dispersion: 4, attenuationColor: tint, attenuationDistance: 0.7, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6,
-  });
-  const obj = new THREE.Mesh(MAKERS[w.id](), glass); obj.position.y = PH + 0.12; obj.userData.i = i;
+  const obj = cameo(w.id); obj.position.y = PH + 0.06; obj.traverse((o) => { o.userData.i = i; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const spin = new THREE.Group(); spin.position.y = 0; spin.add(obj); holder.add(spin);
   ring.add(holder);
   return { holder, spin, obj };
@@ -260,7 +319,7 @@ function frame() {
     const s = it.holder.scale.x + ((front ? 0.84 : 0.58) - it.holder.scale.x) * (1 - Math.exp(-dt * 5));
     it.holder.scale.setScalar(s);
     it.holder.rotation.y = -angle; // each faces the room, not the ring
-    if (!reduced) it.spin.rotation.y = Math.sin(t * 0.35 + i) * (front ? 0.55 : 0.25);
+    if (!reduced) it.spin.rotation.y = Math.sin(t * 0.3 + i) * (front ? 0.28 : 0.18);
   });
   look.x += (look.tx - look.x) * 0.05; look.y += (look.ty - look.y) * 0.05;
   const portrait = innerHeight > innerWidth;
