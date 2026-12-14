@@ -121,7 +121,7 @@ for (let s = 0; s < SLOTS; s++) {
   if (CLEAR) {
     // clear glass: the far side of the spiral shows through, but faintly, so the scene in front stays the one you read
     const front = mat.clone(); front.side = THREE.FrontSide;
-    const back = mat.clone(); back.side = THREE.BackSide; back.opacity = 0.28;
+    const back = mat.clone(); back.side = THREE.BackSide; back.opacity = 0.16;
     const mb = new THREE.Mesh(g, back); mb.renderOrder = 0; col.add(mb);
     const mf = new THREE.Mesh(g, front); mf.renderOrder = 1; mf.castShadow = true; mf.userData.slot = s; col.add(mf);
   } else {
@@ -163,12 +163,13 @@ function place() {
   // the column turns under the reader, so the story unrolls past; the eye rises with the spiral
   // each scene dwells in front of the reader, then the column turns on to the next
   const raw = t * (SLOTS - 1), k = Math.floor(raw), f = raw - k;
-  const g = Math.min(1, Math.max(0, (f - 0.3) / 0.4)), s = Math.min(SLOTS - 1, k + g * g * (3 - 2 * g));
+  // close up, the column turns steadily, so each scene pans past like a frieze read from left to right
+  const s = Math.min(SLOTS - 1, k + f);
   col.rotation.y = -(s + 0.5) * Math.PI * 2 / TURN_SLOTS;
   const y = y0 + BAND * 0.5 + (s + 0.5) * BAND / TURN_SLOTS;
-  const dist = small ? 4.4 : 4.6;
-  camera.position.set(0, y + 0.35, dist);
-  camera.lookAt(0, y + (small ? -0.35 : 0.05), 0.2);
+  const dist = small ? 3.1 : 2.75;   // close: a scene fills the view, so its detail has room
+  camera.position.set(0, y + 0.22, dist);
+  camera.lookAt(0, y + (small ? -0.3 : 0.08), 0.2);
   sun.position.set(-7, y + 4.5, 5); sun.target.position.set(0, y, 0); sun.target.updateMatrixWorld();
   show(Math.min(SLOTS - 1, Math.round(s)));
 }
