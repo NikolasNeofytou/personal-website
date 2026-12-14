@@ -27,9 +27,9 @@ const STORY = [
 ];
 // until a band is carved, the rider's two test bands stand in for it
 const MADE = new Set(STORY.map((b) => b.img));
-const GLAZE = new URLSearchParams(location.search).get('glaze') || 'azure';   // azure | circuit | classical | jasper | tinted | glass | silicon | stone
+const GLAZE = new URLSearchParams(location.search).get('glaze') || 'clear';   // clear | azure | circuit | classical | jasper | tinted | glass | silicon | stone
 // the riders' band exists in every glaze; the whole column exists in glass on silicon
-const GLAZED = (GLAZE === 'circuit' || GLAZE === 'azure') ? MADE : new Set(['cinna']);
+const GLAZED = ['circuit', 'azure', 'clear'].includes(GLAZE) ? MADE : new Set(['cinna']);
 const bandSrc = (b, s) => (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
 const canvas = document.getElementById('scene');
@@ -79,7 +79,8 @@ const y0 = BASE_H + 0.4;
 lathe([[RCOL, 0], [0.98, 0.12], [1.12, 0.28], [1.16, 0.34]], y0 + SHAFT_H);
 box(2.5, 0.3, 2.5, y0 + SHAFT_H + 0.49);
 // the shaft core under the band (a hair smaller, so the relief sits on it)
-const core = new THREE.Mesh(new THREE.CylinderGeometry(RCOL - 0.05, RCOL - 0.05, SHAFT_H, 96, 1, true), stoneMat); core.position.y = y0 + SHAFT_H / 2; core.receiveShadow = true; col.add(core);
+const CLEAR = GLAZE === 'clear';
+const core = new THREE.Mesh(new THREE.CylinderGeometry(RCOL - 0.05, RCOL - 0.05, SHAFT_H, 96, 1, true), stoneMat); core.position.y = y0 + SHAFT_H / 2; core.receiveShadow = true; if (!CLEAR) col.add(core);
 
 // the spiral band: a ribbon around the shaft, each slot carrying one relief, raised by its own light and shade
 const loader = new THREE.TextureLoader();
@@ -88,12 +89,14 @@ function slotMaterial(src) {
   const d = loader.load(src);   // the relief's own value as its height: lit tops stand out, shadowed ground sinks
   // a glazed band (Varro's jasper) takes a wet clear coat; bare stone stays matte;
   // glass is polished to a mirror coat, silicon is half metal with a thin-film sheen
-  const m = /-(classical|jasper|tinted|glass|silicon|circuit|azure)\./.exec(src), kind = m ? m[1] : 'stone';
+  const m = /-(classical|jasper|tinted|glass|silicon|circuit|azure|clear)\./.exec(src), kind = m ? m[1] : 'stone';
   const base = { map: t, bumpMap: d, bumpScale: 2.2, displacementMap: d, displacementScale: 0.035, displacementBias: -0.012 };
   const finish = {
     stone:   { roughness: 0.78, envMapIntensity: 0.5 },
     glass:   { roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3, specularIntensity: 1 },
     silicon: { roughness: 0.22, metalness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.08, iridescence: 0.6, iridescenceIOR: 1.6, iridescenceThicknessRange: [180, 520], envMapIntensity: 1.2 },
+    // clear glass: the silicon ground is gone, only the frosted figures and a faint body remain, so you see through the column
+    clear:   { roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.4, transparent: true, side: THREE.DoubleSide, depthWrite: false, iridescence: 0.2 },
     azure:   { roughness: 0.2, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.25, envMapIntensity: 1.1 },
     circuit: { roughness: 0.2, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 0.3, envMapIntensity: 1.2 },
   }[kind] || { roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.22, envMapIntensity: 0.9 };
