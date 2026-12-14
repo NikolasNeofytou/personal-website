@@ -222,7 +222,7 @@ def main() -> None:
     <title>{e['title']} — case study · Nikolas Neofytou</title>
     <meta name="description" content="{e['description']}">
     <meta name="author" content="Nikolas Neofytou">
-    <meta name="theme-color" content="#F5F4EF">
+    <meta name="theme-color" content="#F7F3EA">
     <link rel="canonical" href="{url}">
     <meta property="og:title" content="{e['title']} — case study · Nikolas Neofytou">
     <meta property="og:description" content="{e['description']}">
