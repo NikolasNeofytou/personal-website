@@ -12,8 +12,22 @@ const WORKS = [
   { id: 'augur', name: 'Augur', line: 'An engineer sees the fault before it comes.', href: 'https://nikolasneofytou.com/work/augur.html' },
   { id: 'gorgias', name: 'Gorgias', line: 'Made for my father.', href: 'https://nikolasneofytou.com/work/gorgias.html' },
 ];
-// each slot is half a turn; a scene image per slot (until each work has its own band, the rider's two alternate)
-const SLOT_IMG = ['column/rider-journey.webp', 'column/rider-crowd.webp'];
+// The triumph of the Populares, read from the foot of the column to the top: fourteen bands, each half a turn.
+// work: which work a band honours (its name and Enter show while it passes); null bands carry the chapter's words.
+const CH = {
+  need: { kicker: 'The city in need', name: 'For the public good', line: 'Seven works, made for the people who use them.' },
+  shop: { kicker: 'The workshop', name: 'Made among them', line: 'Small tools, built for real days.' },
+  triumph: { kicker: 'The triumph', name: 'The public, crowned', line: 'Not one man’s victory: everyone’s.' },
+};
+const STORY = [
+  { img: 'need-1', ch: 'need' }, { img: 'need-2', ch: 'need' }, { img: 'workshop', ch: 'shop' },
+  { img: 'cinna', work: 0 }, { img: 'ludi', work: 1 }, { img: 'aristophanes', work: 2 }, { img: 'wiseprint', work: 3 },
+  { img: 'plutarch', work: 4 }, { img: 'augur', work: 5 }, { img: 'gorgias', work: 6 },
+  { img: 'triumph-1', ch: 'triumph' }, { img: 'triumph-2', ch: 'triumph' }, { img: 'triumph-3', ch: 'triumph' }, { img: 'crown', ch: 'triumph' },
+];
+// until a band is carved, the rider's two test bands stand in for it
+const MADE = new Set(STORY.map((b) => b.img));
+const bandSrc = (b, s) => MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
 const canvas = document.getElementById('scene');
 let renderer;
@@ -43,7 +57,7 @@ floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
 // ---------- the column ----------
 const RCOL = 0.9;                       // shaft radius
-const SLOTS = WORKS.length;             // one scene per work, each half a turn
+const SLOTS = STORY.length;             // one band of the story per half turn
 const TURN_SLOTS = 2;
 const ARC = Math.PI * 2 * RCOL / TURN_SLOTS;   // band length of one slot
 const BAND = ARC * 9 / 21;              // band height: the 21:9 relief keeps its proportions
@@ -69,7 +83,8 @@ function slotMaterial(src) {
   const d = loader.load(src);   // the relief's own value as its height: lit tops stand out, shadowed ground sinks
   return new THREE.MeshStandardMaterial({ map: t, bumpMap: d, bumpScale: 2.2, displacementMap: d, displacementScale: 0.035, displacementBias: -0.012, roughness: 0.78, envMapIntensity: 0.5 });
 }
-const mats = SLOT_IMG.map(slotMaterial);
+const matCache = new Map();
+const matFor = (src) => { if (!matCache.has(src)) matCache.set(src, slotMaterial(src)); return matCache.get(src); };
 const U = small ? 160 : 260, V = small ? 40 : 64;
 for (let s = 0; s < SLOTS; s++) {
   const g = new THREE.PlaneGeometry(1, 1, U, V), p = g.attributes.position, n = new THREE.Vector3();
@@ -82,15 +97,31 @@ for (let s = 0; s < SLOTS; s++) {
     n.set(Math.sin(a), 0, Math.cos(a)); nor.setXYZ(i, n.x, n.y, n.z);
   }
   g.computeTangents?.();
-  const m = new THREE.Mesh(g, mats[s % mats.length]); m.castShadow = m.receiveShadow = true; m.userData.slot = s; col.add(m);
+  const m = new THREE.Mesh(g, matFor(bandSrc(STORY[s], s))); m.castShadow = m.receiveShadow = true; m.userData.slot = s; col.add(m);
 }
+// where one band meets the next, a carved pilaster closes the scene, as the column's sculptors framed theirs
+for (let k = 0; k <= SLOTS; k++) {
+  const ang = k * Math.PI * 2 / TURN_SLOTS, y = y0 + BAND * 0.5 + k * BAND / TURN_SLOTS;
+  const pil = new THREE.Mesh(new THREE.BoxGeometry(0.07, BAND * 0.92, 0.05), stoneMat);
+  pil.position.set(Math.sin(ang) * (RCOL + 0.03), y, Math.cos(ang) * (RCOL + 0.03)); pil.rotation.y = ang;
+  pil.castShadow = pil.receiveShadow = true; col.add(pil);
+}
+
 // ---------- climbing ----------
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 let cur = -1;
 function show(i) {
-  if (i === cur) return; cur = i; const w = WORKS[i];
-  $('num').textContent = ROMAN[i]; $('name').textContent = w.name; $('line').textContent = w.line; $('enter').href = w.href;
+  if (i === cur) return; cur = i; const b = STORY[i];
+  const enter = $('enter'), count = document.querySelector('.count');
+  if (b.work != null) {
+    const w = WORKS[b.work];
+    count.innerHTML = `<span id="num">${ROMAN[b.work]}</span> <i>of</i> VII · <i>for the public good</i>`;
+    $('name').textContent = w.name; $('line').textContent = w.line; enter.href = w.href; enter.hidden = false;
+  } else {
+    const c = CH[b.ch]; count.innerHTML = `<i>${c.kicker}</i>`;
+    $('name').textContent = c.name; $('line').textContent = c.line; enter.hidden = true;
+  }
 }
 let target = 0, t = 0;
 const climb = () => { const max = document.documentElement.scrollHeight - innerHeight; target = max > 0 ? scrollY / max : 0; };
@@ -98,13 +129,16 @@ addEventListener('scroll', climb, { passive: true });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function place() {
   // the camera faces the middle of the current slot and rises with the spiral
-  const s = t * (SLOTS - 1);
-  const a = (s + 0.5) * Math.PI * 2 / TURN_SLOTS;
+  // the column turns under the reader, so the story unrolls past; the eye rises with the spiral
+  // each scene dwells in front of the reader, then the column turns on to the next
+  const raw = t * (SLOTS - 1), k = Math.floor(raw), f = raw - k;
+  const g = Math.min(1, Math.max(0, (f - 0.3) / 0.4)), s = Math.min(SLOTS - 1, k + g * g * (3 - 2 * g));
+  col.rotation.y = -(s + 0.5) * Math.PI * 2 / TURN_SLOTS;
   const y = y0 + BAND * 0.5 + (s + 0.5) * BAND / TURN_SLOTS;
   const dist = small ? 4.4 : 4.6;
-  camera.position.set(Math.sin(a) * dist, y + 0.35, Math.cos(a) * dist);
-  camera.lookAt(Math.sin(a) * 0.2, y + (small ? -0.35 : 0.05), Math.cos(a) * 0.2);
-  sun.position.set(camera.position.x - 4, y + 9, camera.position.z + 6); sun.target.position.set(0, y, 0); sun.target.updateMatrixWorld();
+  camera.position.set(0, y + 0.35, dist);
+  camera.lookAt(0, y + (small ? -0.35 : 0.05), 0.2);
+  sun.position.set(-4, y + 9, 6); sun.target.position.set(0, y, 0); sun.target.updateMatrixWorld();
   show(Math.min(SLOTS - 1, Math.round(s)));
 }
 function size() {
@@ -114,5 +148,5 @@ function size() {
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', size); size(); climb();
-function frame() { t += reduce ? target - t : (target - t) * 0.08; place(); renderer.render(scene, camera); requestAnimationFrame(frame); }
+function frame() { t += reduce ? target - t : (target - t) * 0.1; place(); renderer.render(scene, camera); requestAnimationFrame(frame); }
 t = target; frame();
