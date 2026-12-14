@@ -27,7 +27,7 @@ const STORY = [
 ];
 // until a band is carved, the rider's two test bands stand in for it
 const MADE = new Set(STORY.map((b) => b.img));
-const GLAZE = new URLSearchParams(location.search).get('glaze') || 'jasper';   // jasper | tinted | stone
+const GLAZE = new URLSearchParams(location.search).get('glaze') || 'classical';   // classical | jasper | tinted | stone
 const GLAZED = new Set(['cinna']);
 const bandSrc = (b, s) => (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
@@ -42,12 +42,14 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(small ? 42 : 32, 1, 0.1, 100);
-scene.background = new THREE.Color(0xf7f3ea);
-scene.fog = new THREE.Fog(0xf7f3ea, 14, 34);
+{ const c = document.createElement('canvas'); c.width = 4; c.height = 512; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#9FB8D6'); g.addColorStop(0.45, '#E9E2D2'); g.addColorStop(1, '#F7EBD6'); x.fillStyle = g; x.fillRect(0, 0, 4, 512);
+  const sky = new THREE.CanvasTexture(c); sky.colorSpace = THREE.SRGBColorSpace; scene.background = sky; }
+scene.fog = new THREE.Fog(0xefe4d0, 14, 34);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 scene.environmentIntensity = 0.9;
-const sun = new THREE.DirectionalLight(0xfff4e2, 3.0); sun.position.set(-5, 12, 7); sun.castShadow = true;
+const sun = new THREE.DirectionalLight(0xffe3bd, 3.3);   // late sun, low and warm, as in picture C sun.position.set(-5, 12, 7); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 12, bottom: -2, near: 1, far: 40 }); sun.shadow.bias = -0.0004;
 scene.add(sun, new THREE.HemisphereLight(0xf7f3ea, 0xd6cdbb, 0.55));
 
@@ -83,7 +85,9 @@ const loader = new THREE.TextureLoader();
 function slotMaterial(src) {
   const t = loader.load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const d = loader.load(src);   // the relief's own value as its height: lit tops stand out, shadowed ground sinks
-  return new THREE.MeshStandardMaterial({ map: t, bumpMap: d, bumpScale: 2.2, displacementMap: d, displacementScale: 0.035, displacementBias: -0.012, roughness: 0.78, envMapIntensity: 0.5 });
+  // a glazed band (Varro's jasper) takes a wet clear coat; bare stone stays matte
+  const glazed = /-(classical|jasper|tinted)\./.test(src);
+  return new THREE.MeshPhysicalMaterial({ map: t, bumpMap: d, bumpScale: 2.2, displacementMap: d, displacementScale: 0.035, displacementBias: -0.012, roughness: glazed ? 0.42 : 0.78, clearcoat: glazed ? 0.8 : 0, clearcoatRoughness: 0.22, envMapIntensity: glazed ? 0.9 : 0.5 });
 }
 const matCache = new Map();
 const matFor = (src) => { if (!matCache.has(src)) matCache.set(src, slotMaterial(src)); return matCache.get(src); };
@@ -104,8 +108,8 @@ for (let s = 0; s < SLOTS; s++) {
 // where one band meets the next, a carved pilaster closes the scene, as the column's sculptors framed theirs
 for (let k = 0; k <= SLOTS; k++) {
   const ang = k * Math.PI * 2 / TURN_SLOTS, y = y0 + BAND * 0.5 + k * BAND / TURN_SLOTS;
-  const pil = new THREE.Mesh(new THREE.BoxGeometry(0.07, BAND * 0.92, 0.05), stoneMat);
-  pil.position.set(Math.sin(ang) * (RCOL + 0.03), y, Math.cos(ang) * (RCOL + 0.03)); pil.rotation.y = ang;
+  const pil = new THREE.Mesh(new THREE.BoxGeometry(0.06, BAND * 0.86, 0.03), stoneMat);
+  pil.position.set(Math.sin(ang) * (RCOL + 0.012), y, Math.cos(ang) * (RCOL + 0.012)); pil.rotation.y = ang;
   pil.castShadow = pil.receiveShadow = true; col.add(pil);
 }
 
@@ -142,7 +146,7 @@ function place() {
   const dist = small ? 4.4 : 4.6;
   camera.position.set(0, y + 0.35, dist);
   camera.lookAt(0, y + (small ? -0.35 : 0.05), 0.2);
-  sun.position.set(-4, y + 9, 6); sun.target.position.set(0, y, 0); sun.target.updateMatrixWorld();
+  sun.position.set(-7, y + 4.5, 5); sun.target.position.set(0, y, 0); sun.target.updateMatrixWorld();
   show(Math.min(SLOTS - 1, Math.round(s)));
 }
 function size() {
