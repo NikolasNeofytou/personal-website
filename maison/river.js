@@ -44,74 +44,79 @@ function tex(name) {
 
 const mat = new THREE.ShaderMaterial({
   uniforms: {
-    s0: { value: blank }, s1: { value: blank }, m0: { value: blank }, m1: { value: blank }, m2: { value: blank },
-    k: { value: 0 }, c: { value: 0.5 }, time: { value: 0 }, seed: { value: seed }, rough: { value: 0 },
-    view: { value: new THREE.Vector4() }, end: { value: (N - 1) * STEP + 1 }, lamp: { value: new THREE.Vector2(0.4, 0.3) },
+    sP: { value: blank }, s0: { value: blank }, s1: { value: blank }, mP: { value: blank }, m0: { value: blank }, m1: { value: blank },
+    at: { value: new Float32Array(6) }, cen: { value: new THREE.Vector3() },
+    c: { value: 0.5 }, time: { value: 0 }, seed: { value: seed }, rough: { value: 0 },
+    view: { value: new THREE.Vector4() }, lamp: { value: new THREE.Vector2(0.4, 0.3) },
   },
   vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: /* glsl */`
     precision highp float;
-    uniform sampler2D s0, s1, m0, m1, m2; // scene k, scene k+1, passage k-1, k, k+1
-    uniform float k, c, time, seed, rough, end; uniform vec4 view; uniform vec2 lamp;
-    const float STEP = ${STEP.toFixed(2)}, SEAM = ${SEAM.toFixed(2)};
+    uniform sampler2D sP, s0, s1, mP, m0, m1; // the scenes before, here and next; the passages before, after and after next
+    uniform float at[6]; uniform vec3 cen; // where each picture starts along the river; the three pools' centres
+    uniform float c, time, seed, rough; uniform vec4 view; uniform vec2 lamp;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
     float fbm(vec2 p){ return noise(p) * 0.55 + noise(p * 2.1 + 3.1) * 0.3 + noise(p * 4.3 + 7.7) * 0.15; }
-    vec4 at(sampler2D t, float s0_, vec2 p){ float u = p.x - s0_; return (u < 0.0 || u > 1.0) ? vec4(0.0) : vec4(texture2D(t, vec2(u, 1.0 - p.y)).rgb, 1.0); }
-    // the world at a point: scenes, with the passages painted between them laid over
+    void lay(inout vec3 o, inout float a, sampler2D t, float start, vec2 p){
+      float u = p.x - start; if (u < 0.0 || u > 1.0) return;
+      float wgt = smoothstep(0.0, 0.035, u) * smoothstep(1.0, 0.965, u); // soft ends, so the world fades into open water
+      o = mix(o, texture2D(t, vec2(u, 1.0 - p.y)).rgb, wgt); a = max(a, wgt);
+    }
     vec3 world(vec2 p){
       p.y = clamp(p.y, 0.002, 0.998);
-      vec4 o = vec4(0.0);
-      vec4 a = at(s0, k * STEP, p); if (a.a > 0.0) o = a;
-      vec4 b = at(s1, (k + 1.0) * STEP, p); if (b.a > 0.0) o = b;
-      vec4 e = at(m0, (k - 1.0) * STEP + SEAM, p); if (e.a > 0.0) o = e;
-      vec4 f = at(m1, k * STEP + SEAM, p); if (f.a > 0.0) o = f;
-      vec4 g = at(m2, (k + 1.0) * STEP + SEAM, p); if (g.a > 0.0) o = g;
-      return o.a > 0.0 ? o.rgb : vec3(0.16, 0.2, 0.24);
+      vec3 o = vec3(0.13, 0.19, 0.24); float a = 0.0; // the river bed where no picture lies
+      lay(o, a, sP, at[0], p); lay(o, a, s0, at[1], p); lay(o, a, s1, at[2], p);
+      lay(o, a, mP, at[3], p); lay(o, a, m0, at[4], p); lay(o, a, m1, at[5], p);
+      return o;
     }
-    // how much of a pool the river is here: 1 at a work, 0 in the channel between two works
-    float pool(float s){ float d = abs(fract((s - 0.5) / STEP + 0.5) - 0.5) * STEP; return 1.0 - smoothstep(0.47, 0.64, d); }
+    float pool(float s){ float d = min(abs(s - cen.x), min(abs(s - cen.y), abs(s - cen.z))); return 1.0 - smoothstep(0.47, 0.64, d); }
+    // the water's surface: two sets of ripples carried by the current at different speeds, stretched along it in the channels
+    float surf(vec2 q, float P){
+      vec2 sc = mix(vec2(2.5, 11.0), vec2(5.0, 7.0), P);
+      return fbm(vec2(q.x * sc.x - time * 0.9, q.y * sc.y)) * 0.6 + fbm(vec2(q.x * sc.x * 1.7 - time * 1.5 + 5.0, q.y * sc.y * 1.3 + time * 0.15)) * 0.4;
+    }
     void main(){
       vec3 paper = vec3(0.969, 0.953, 0.918);
-      vec2 px = vec2(gl_FragCoord.x, view.w - gl_FragCoord.y); // y down, in device px
-      float s = c + (px.x - view.z * 0.5) / view.x; // along the river, in picture widths
-      float y = (px.y - view.y) / view.x * (2688.0 / 1152.0); // across, 0..1 is the picture's height
+      vec2 px = vec2(gl_FragCoord.x, view.w - gl_FragCoord.y);
+      float s = c + (px.x - view.z * 0.5) / view.x;
+      float y = (px.y - view.y) / view.x * (2688.0 / 1152.0);
       float P = pool(s);
-      // the course: straight through each pool, wandering in the channels, different on every visit
       float wander = (sin(s * 2.3 + seed) * 0.6 + sin(s * 5.1 + seed * 1.7) * 0.4) * 0.34 * (1.0 - P);
       float mid = 0.5 + wander;
-      float bank = (fbm(vec2(s * 7.0 + seed, time * 0.05)) - 0.5) * 0.06;
+      // the banks are wet and moving: the water laps along them with the current
+      float bank = (fbm(vec2(s * 6.0 - time * 0.35 + seed, time * 0.2)) - 0.5) * 0.07 + sin(s * 18.0 - time * 2.2) * 0.006;
       float half_ = mix(0.11, 0.5, P) + bank;
-      float ends = smoothstep(-0.25, 0.05, s) * (1.0 - smoothstep(end - 0.05, end + 0.25, s)); // a spring and a mouth
-      half_ *= ends;
       float d = abs(y - mid) - half_;
       float w = 1.2 / view.x * 2.333;
       float water = 1.0 - smoothstep(-w, w, d);
-      // the bank: its damp edge and the shade the water throws
       vec3 col = paper * (1.0 - 0.10 * exp(-max(d, 0.0) * 40.0));
+      // the damp line the water leaves on the bank, drying as it moves
+      col *= 1.0 - 0.05 * exp(-max(d, 0.0) * 140.0) * (0.6 + 0.4 * sin(s * 9.0 - time * 1.3));
       if (water > 0.0) {
-        // where you are in the water: straightened in the channels so the world runs through them
         vec2 p = vec2(s, mix(y, 0.5 + (y - mid) / max(half_, 0.001) * 0.5 * mix(0.3, 1.0, P), 1.0 - P));
-        // the current: always moving, harder in the channels and while you travel
-        float amp = (0.0025 + 0.022 * (1.0 - P) + 0.03 * rough);
-        vec2 q = vec2(s * 9.0 - time * 0.9, y * 6.0);
-        vec2 flow = vec2(fbm(q) - 0.5, fbm(q + 11.3) - 0.5);
-        vec2 dp = flow * amp * vec2(1.0, 2.0);
+        vec2 q = vec2(s, y);
+        float e = 0.004;
+        float h0 = surf(q, P);
+        vec2 g = vec2(surf(q + vec2(e, 0.0), P) - h0, surf(q + vec2(0.0, e), P) - h0) / e;
+        // the world seen through moving water: it sways in the pools and streams in the channels
+        float amp = 0.0011 + 0.0035 * (1.0 - P) + 0.004 * rough;
+        vec2 dp = g * amp;
         vec3 wc;
-        wc.r = world(p + dp * 1.08).r; wc.g = world(p + dp).g; wc.b = world(p + dp * 0.92).b;
-        // the water's skin: ripples catch the light, the edge thickens into glass and splits into colour
-        float rim = exp(-abs(d) * 90.0);
-        // broad swells only, never specks: the light lies along the water in long soft bands
-        vec2 Q = vec2(s * 2.2 - time * 0.25, y * 1.4);
-        vec2 gq = vec2(noise(Q + vec2(0.15, 0.0)) - noise(Q - vec2(0.15, 0.0)), noise(Q + vec2(0.0, 0.15)) - noise(Q - vec2(0.0, 0.15)));
-        vec3 n = normalize(vec3(-gq * (1.2 + 2.0 * (1.0 - P) + 2.0 * rough), 1.0));
-        vec2 uvn = vec2(px.x / view.z, px.y / view.w);
+        wc.r = world(p + dp * 1.1).r; wc.g = world(p + dp).g; wc.b = world(p + dp * 0.9).b;
+        vec3 n = normalize(vec3(-g * 0.05, 1.0));
+        // light on the water: the sky's sheen where the surface tilts, and moving lines of focused light
+        float fres = clamp(1.0 - n.z, 0.0, 1.0);
+        wc = mix(wc, vec3(0.96, 0.97, 1.0), clamp(fres * 6.0, 0.0, 0.35));
+        float ridge = 1.0 - abs(2.0 * fbm(vec2(s * 3.0 - time * 0.7, y * 4.0 + time * 0.12) + g * 0.002) - 1.0);
+        wc += vec3(1.0, 0.97, 0.9) * pow(ridge, 7.0) * mix(0.16, 0.08, P);
+        vec2 uvn = px / view.zw;
         vec3 L = normalize(vec3(lamp - uvn, 0.7));
-        float spec = pow(max(dot(reflect(-L, n), vec3(0, 0, 1)), 0.0), 14.0);
+        wc += pow(max(dot(reflect(-L, n), vec3(0, 0, 1)), 0.0), 10.0) * 0.08;
         wc = mix(wc, wc * vec3(0.9, 0.97, 1.04), 0.25 * (1.0 - P));
-        wc += spec * 0.12 + rim * 0.35;
-        wc.r += rim * 0.08; wc.b += exp(-abs(d + 0.01) * 90.0) * 0.12;
+        float rim = exp(-abs(d) * 90.0);
+        wc += rim * 0.32; wc.r += rim * 0.08; wc.b += exp(-abs(d + 0.01) * 90.0) * 0.12;
         col = mix(col, wc, water);
       }
       gl_FragColor = vec4(col, 1.0);
@@ -130,14 +135,18 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-let target = 0, pos = 0;
+// scrolling moves you along the river; the current carries it on by itself, slow in the pools, quick in the channels,
+// and round again from the triumph to the dawn, so the river never stops
+const L = N * STEP + 0.4; // one full course, with open water between the last scene and the first
+const centre = (i) => i * STEP + 0.5;
+const poolAt = (s) => { let d = Math.min(Math.abs(s - L - 0.5), Math.abs(s - centre(N - 1) + L)); for (let i = 0; i < N; i++) d = Math.min(d, Math.abs(s - centre(i))); return 1 - ease(clamp((d - 0.47) / 0.17)); };
+let target = 0, pos = 0, drift = 0;
 function read() {
   const run = document.getElementById('run'), max = run.offsetHeight - innerHeight;
-  const p = max > 0 ? clamp(scrollY / max) : 0, raw = p * (N - 1), k = Math.floor(raw), f = raw - k;
-  target = Math.min(N - 1, k + ease(clamp((f - 0.25) / 0.75)));
+  target = (max > 0 ? clamp(scrollY / max) : 0) * (N - 1) * STEP;
 }
 addEventListener('scroll', read, { passive: true }); read();
-
+const wrap = (x) => ((x % L) + L) % L;
 let shown = -1;
 function caption(i) {
   if (i === shown) return; shown = i;
@@ -152,21 +161,32 @@ const lamp = { x: 0.4, y: 0.3, tx: 0.4, ty: 0.3, at: 0 };
 addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { lamp.tx = e.clientX / innerWidth; lamp.ty = e.clientY / innerHeight; lamp.at = performance.now(); } });
 
 let rough = 0, last = 0;
+const FLOW = reduce ? 0 : (new URLSearchParams(location.search).get('flow') ?? 0.085); // picture widths a second in a channel
 function frame(now) {
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
   const prev = pos;
   pos += (target - pos) * (reduce ? 1 : 0.06);
-  // the water roughens while you travel and settles when you stop
-  rough += (clamp(Math.abs(pos - prev) * 30) - rough) * 0.08;
-  const k = Math.min(N - 2, Math.floor(pos)), u = mat.uniforms;
-  u.k.value = k; u.c.value = pos * STEP + 0.5;
-  u.s0.value = tex(SCENES[k]); u.s1.value = tex(SCENES[k + 1]);
-  u.m0.value = tex(k > 0 ? `seam-${k - 1}` : null); u.m1.value = tex(`seam-${k}`); u.m2.value = tex(k + 1 < N - 1 ? `seam-${k + 1}` : null);
+  rough += (clamp(Math.abs(pos - prev) * 25) - rough) * 0.08; // the water roughens while you travel
+  const cw = wrap(pos + 0.5 + drift);
+  drift += dt * FLOW * (0.3 + 0.7 * (1 - poolAt(cw)));
+  // which pictures lie around you, and where each starts along this stretch of river
+  const k = Math.min(N - 1, Math.floor(cw / STEP)), u = mat.uniforms;
+  const kp = (k + N - 1) % N, kn = (k + 1) % N;
+  const sp = k > 0 ? (k - 1) * STEP : (N - 1) * STEP - L, sn = k < N - 1 ? (k + 1) * STEP : L;
+  u.sP.value = tex(SCENES[kp]); u.s0.value = tex(SCENES[k]); u.s1.value = tex(SCENES[kn]);
+  const seamAt = (j) => (j >= 0 && j <= N - 2 ? [tex(`seam-${j}`), j * STEP + SEAM] : [blank, -99]);
+  const [tP, aP] = seamAt(k - 1), [t0, a0] = seamAt(k), [t1, a1] = seamAt(k + 1);
+  u.mP.value = tP; u.m0.value = t0; u.m1.value = t1;
+  u.at.value.set([sp, k * STEP, sn, aP, a0, a1]);
+  u.cen.value.set(sp + 0.5, k * STEP + 0.5, sn + 0.5);
+  u.c.value = cw;
   u.time.value = reduce ? 0 : now / 1000; u.rough.value = reduce ? 0 : rough;
   if (now - lamp.at > 2500) { lamp.tx = 0.5 + 0.3 * Math.sin(now * 0.00025); lamp.ty = 0.32 + 0.1 * Math.sin(now * 0.0004); }
   lamp.x += (lamp.tx - lamp.x) * 0.08; lamp.y += (lamp.ty - lamp.y) * 0.08; u.lamp.value.set(lamp.x, lamp.y);
-  caption(Math.round(pos));
+  // the words follow whichever work is in front of you
+  const near = Math.round((cw - 0.5) / STEP);
+  caption(near >= N ? 0 : clamp(near, 0, N - 1));
   renderer.render(scn, cam);
-  last = now;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
