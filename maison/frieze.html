@@ -13,9 +13,12 @@
   #run{position:relative}
   .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
   .track{display:flex;gap:0;will-change:transform}
-  figure.scene{flex:0 0 100vw;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw;box-sizing:border-box}
-  figure.scene picture,figure.scene img{display:block;width:100%;max-width:1500px;height:auto;aspect-ratio:21/9;border-radius:2px;box-shadow:0 30px 60px -30px rgba(20,24,40,.45)}
-  figcaption{width:100%;max-width:1500px;display:flex;align-items:baseline;gap:2rem;margin-top:22px;font-family:"EB Garamond",serif;color:#1a1a1a}
+  /* one glass band through every scene: each picture runs edge to edge and melts into the next,
+     so the band (cut at the same height in every scene) reads as one unbroken frieze */
+  figure.scene{flex:0 0 100vw;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;box-sizing:border-box}
+  figure.scene picture{display:block;width:100%;height:100%}
+  figure.scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 47%}
+  figcaption{width:100%;max-width:1500px;padding:0 4vw;box-sizing:border-box;display:flex;align-items:baseline;gap:2rem;margin-top:22px;font-family:"EB Garamond",serif;color:#1a1a1a}
   figcaption .k{font:italic 15px/1.3 "EB Garamond",serif;color:#6b5a42;letter-spacing:.04em;min-width:9rem}
   figcaption h2{font:italic 400 clamp(28px,3.4vw,48px)/1 "EB Garamond",serif;margin:0}
   figcaption p{margin:0;font-size:18px;color:#444;flex:1}
@@ -25,13 +28,14 @@
   .mark i{flex:1;height:2px;background:#d8cfbd;transition:background .3s,height .3s}
   .mark i.on{background:#0D5EAF;height:4px}
   /* the glass answers the light: a bright copy of the scene shows only under a soft lamp that follows the pointer */
-  .plate{position:relative;width:100%;max-width:1500px;--lx:50%;--ly:40%;--lo:0}
+  .plate{position:relative;flex:none;width:116vw;margin:0 -8vw;height:min(49.7vw,calc(100svh - 190px));--lx:50%;--ly:40%;--lo:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13.8%,#000 86.2%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 13.8%,#000 86.2%,transparent 100%)}
   .plate .glint,.plate .sheen{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:var(--lo)}
-  .plate .glint{background-size:cover;background-position:center;filter:contrast(2.3) brightness(1.25) saturate(1.4);mix-blend-mode:screen;
+  .plate .glint{background-size:cover;background-position:50% 47%;filter:contrast(2.3) brightness(1.25) saturate(1.4);mix-blend-mode:screen;
     -webkit-mask-image:radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.55) 9%,transparent 24%);mask-image:radial-gradient(circle at var(--lx) var(--ly),#000 0,rgba(0,0,0,.55) 9%,transparent 24%)}
   .plate .sheen{background:radial-gradient(circle at var(--lx) var(--ly),rgba(255,248,232,.22),rgba(180,220,255,.08) 14%,transparent 30%);mix-blend-mode:screen}
   @media (prefers-reduced-motion:reduce){.plate .glint,.plate .sheen{display:none}}
-  @media (max-width:899px){figcaption{flex-wrap:wrap;gap:.6rem 1rem;margin-top:16px}figcaption p{flex-basis:100%;font-size:16px}figure.scene{padding:0 0}figure.scene img{border-radius:0}figcaption{padding:0 18px;box-sizing:border-box}}
+  @media (max-width:899px){figcaption{flex-wrap:wrap;gap:.6rem 1rem;margin-top:16px}figcaption p{flex-basis:100%;font-size:16px}.plate{height:min(49.7vw,calc(100svh - 230px))}figcaption{padding:0 18px;box-sizing:border-box}}
   @media (prefers-reduced-motion:reduce){.track{transition:none}}
 </style>
 </head>
@@ -42,6 +46,6 @@
   <nav class="right"><a href="../content/cv.html">Résumé</a><a href="mailto:nikolas@nikolasneofytou.com">Write</a></nav>
 </header>
 <div id="run"><div class="stage"><div class="track" id="track"></div><div class="mark" id="mark" aria-hidden="true"></div></div></div>
-<script type="module" src="frieze.js?v=3"></script>
+<script type="module" src="frieze.js?v=4"></script>
 </body>
 </html>
