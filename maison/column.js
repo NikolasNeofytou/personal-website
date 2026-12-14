@@ -30,7 +30,8 @@ const MADE = new Set(STORY.map((b) => b.img));
 const GLAZE = new URLSearchParams(location.search).get('glaze') || 'clear';   // clear | azure | circuit | classical | jasper | tinted | glass | silicon | stone
 // the riders' band exists in every glaze; the whole column exists in glass on silicon
 const GLAZED = ['circuit', 'azure', 'clear'].includes(GLAZE) ? MADE : new Set(['cinna']);
-const bandSrc = (b, s) => (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
+const TAKE = new URLSearchParams(location.search).get('take') || 'b';   // the riders' band in the dense Trajan manner: a | b | none
+const bandSrc = (b, s) => (GLAZE === 'clear' && b.img === 'cinna' && TAKE !== 'none') ? `column/cinna-clear-${TAKE}.webp` : (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
 const canvas = document.getElementById('scene');
 let renderer;
@@ -89,7 +90,7 @@ function slotMaterial(src) {
   const d = loader.load(src);   // the relief's own value as its height: lit tops stand out, shadowed ground sinks
   // a glazed band (Varro's jasper) takes a wet clear coat; bare stone stays matte;
   // glass is polished to a mirror coat, silicon is half metal with a thin-film sheen
-  const m = /-(classical|jasper|tinted|glass|silicon|circuit|azure|clear)\./.exec(src), kind = m ? m[1] : 'stone';
+  const m = /-(classical|jasper|tinted|glass|silicon|circuit|azure|clear)[-.]/.exec(src), kind = m ? m[1] : 'stone';
   const base = { map: t, bumpMap: d, bumpScale: 2.2, displacementMap: d, displacementScale: 0.035, displacementBias: -0.012 };
   const finish = {
     stone:   { roughness: 0.78, envMapIntensity: 0.5 },
