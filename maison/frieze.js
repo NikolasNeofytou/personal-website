@@ -10,12 +10,12 @@ const WORKS = {
   gorgias: ['Gorgias', 'Made for my father.', 'https://nikolasneofytou.com/work/gorgias.html'],
 };
 const CH = {
-  need: ['The city in need', 'For the public good', 'Seven works, made for the people who use them.'],
+  need: ['The city waits', 'For the public good', 'Seven people, each waiting for something small.'],
   shop: ['The workshop', 'Made among them', 'Small tools, built for real days.'],
   triumph: ['The triumph', 'The public, crowned', 'Not one man’s victory: everyone’s.'],
 };
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const STORY = ['need-1:need', 'need-2:need', 'workshop:shop', 'cinna', 'ludi', 'aristophanes', 'wiseprint', 'plutarch', 'augur', 'gorgias', 'triumph-1:triumph', 'triumph-2:triumph', 'triumph-3:triumph', 'crown:triumph'];
+const STORY = ['opening:need', 'workshop:shop', 'cinna', 'ludi', 'aristophanes', 'wiseprint', 'plutarch', 'augur', 'gorgias', 'triumph:triumph'];
 const track = document.getElementById('track'), mark = document.getElementById('mark'), run = document.getElementById('run');
 let w = 0;
 STORY.forEach((s, i) => {
