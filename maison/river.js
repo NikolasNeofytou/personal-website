@@ -1,132 +1,140 @@
-// The river: the whole continuous world (every scene and the passages between them) is carried in one river of
-// liquid glass. It widens into a still pool at each work, so its people can be read, and narrows into a channel
-// between them. The water never stops: calm when you stand still, rough while you move. Its course is drawn new
-// on every visit (Heraclitus, as Plutarch quotes him: no one steps in the same river twice).
+// The river. A real river runs towards you between two pale banks, the sky lying on its surface. Out of its waves
+// each work rises as a figure of water, stands for a while, and sinks back; then the next one forms. A figure that
+// has risen can be touched: it lights, and a click steps into the work. A new work is one more entry in FIGS.
 import * as THREE from 'three';
 
-const WORKS = {
-  cinna: ['Cinna', 'Riders see where the bus actually is.', '../glass/cinna.html'],
-  ludi: ['Ludi', 'Players find a game tonight.', 'https://nikolasneofytou.com/work/ludi.html'],
-  aristophanes: ['Aristophanes', 'A theatre fills its seats.', 'https://nikolasneofytou.com/work/aristophanes.html'],
-  wiseprint: ['Wiseprint', 'A print shop takes orders while it prints.', 'https://nikolasneofytou.com/work/wiseprint.html'],
-  plutarch: ['Plutarch', 'Every reader can look up a Greek word.', 'https://nikolasneofytou.com/work/plutarch.html'],
-  augur: ['Augur', 'An engineer sees the fault before it comes.', 'https://nikolasneofytou.com/work/augur.html'],
-};
-const CH = {
-  opening: ['Dawn · the city waits', 'For the public good', 'Seven people, each waiting for something small.'],
-  workshop: ['Morning · the workshop', 'Made among them', 'Small tools, built for real days.'],
-  triumph: ['The next dawn', 'The public, crowned', 'Not one man’s victory: everyone’s.'],
-};
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const SCENES = ['opening', 'workshop', 'cinna', 'ludi', 'aristophanes', 'wiseprint', 'plutarch', 'augur', 'triumph'];
-const N = SCENES.length, STEP = 1.3, SEAM = 0.65; // the world's layout, in picture widths (as on the frieze)
+const FIGS = [
+  // id, name, line, link, picture (figures on a clear ground: alpha is the figure)
+  ['cinna', 'Cinna', 'Riders see where the bus actually is.', '../glass/cinna.html', 'river/cinna.webp'],
+];
 const small = matchMedia('(max-width:899px)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const stage = document.getElementById('stage'), cap = document.getElementById('cap');
+const stage = document.getElementById('stage'), cap = document.getElementById('cap'), nav = document.getElementById('stones');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ease = (g) => g * g * (3 - 2 * g);
-const seed = new URLSearchParams(location.search).get('seed') ?? Math.random() * 1000; // a new course every visit
+const seed = +(new URLSearchParams(location.search).get('seed') ?? Math.random() * 100);
 
 const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
-const loader = new THREE.TextureLoader(), cache = new Map();
-const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); blank.needsUpdate = true;
-function tex(name) {
-  if (!name) return blank;
-  if (!cache.has(name)) {
-    const t = loader.load(`frieze/${name}${small ? '-s' : ''}.webp`);
-    t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
-    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; cache.set(name, t);
-  }
-  return cache.get(name);
-}
+const loader = new THREE.TextureLoader();
+const pics = FIGS.map((f) => { const t = loader.load(f[4]); t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; });
+const ASPECT = 2048 / 662;
 
 const mat = new THREE.ShaderMaterial({
   uniforms: {
-    sP: { value: blank }, s0: { value: blank }, s1: { value: blank }, mP: { value: blank }, m0: { value: blank }, m1: { value: blank },
-    at: { value: new Float32Array(6) }, cen: { value: new THREE.Vector3() },
-    c: { value: 0.5 }, time: { value: 0 }, seed: { value: seed }, rough: { value: 0 },
-    view: { value: new THREE.Vector4() }, lamp: { value: new THREE.Vector2(0.4, 0.3) },
+    fig: { value: pics[0] }, rise: { value: 0 }, hover: { value: 0 }, time: { value: 0 }, seed: { value: seed },
+    res: { value: new THREE.Vector2() }, box: { value: new THREE.Vector4() }, sun: { value: new THREE.Vector2(0.64, 0.8) },
   },
   vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: /* glsl */`
     precision highp float;
-    uniform sampler2D sP, s0, s1, mP, m0, m1; // the scenes before, here and next; the passages before, after and after next
-    uniform float at[6]; uniform vec3 cen; // where each picture starts along the river; the three pools' centres
-    uniform float c, time, seed, rough; uniform vec4 view; uniform vec2 lamp;
+    uniform sampler2D fig; uniform float rise, hover, time, seed; uniform vec2 res, sun; uniform vec4 box;
+    const float HZ = 0.66, CAM = 1.5; // the horizon's height on screen; the eye's height above the water
+    const float ASP = ${ASPECT.toFixed(4)};
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
       return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-    float fbm(vec2 p){ return noise(p) * 0.55 + noise(p * 2.1 + 3.1) * 0.3 + noise(p * 4.3 + 7.7) * 0.15; }
-    void lay(inout vec3 o, inout float a, sampler2D t, float start, vec2 p){
-      float u = p.x - start; if (u < 0.0 || u > 1.0) return;
-      float wgt = smoothstep(0.0, 0.035, u) * smoothstep(1.0, 0.965, u); // soft ends, so the world fades into open water
-      o = mix(o, texture2D(t, vec2(u, 1.0 - p.y)).rgb, wgt); a = max(a, wgt);
+    float fbm(vec2 p){ return noise(p) * 0.5 + noise(p * 2.03 + 3.1) * 0.28 + noise(p * 4.07 + 7.7) * 0.14 + noise(p * 8.1 + 1.3) * 0.08; }
+    const vec3 cream = vec3(0.969, 0.953, 0.918);
+    vec3 sky(float up){ return mix(cream, vec3(0.80, 0.87, 0.95), smoothstep(0.0, 0.5, up)); }
+    float course(float z){ return 3.2 * sin(z * 0.07 + seed) + 1.2 * sin(z * 0.16 + seed * 1.7) - 3.2 * sin(6.0 * 0.07 + seed) - 1.2 * sin(6.0 * 0.16 + seed * 1.7); } // centred where the figures stand
+    float halfw(float z){ return 3.4 + 0.7 * sin(z * 0.09 + seed * 0.5) + (noise(vec2(z * 0.8, seed)) - 0.5) * 0.5; }
+    // the water's surface: long ripples carried towards you, two copies sliding in turn so they never stop
+    float surf(vec2 w){
+      float ph = time * 0.35, f1 = fract(ph), f2 = fract(ph + 0.5), k = 1.0 - abs(1.0 - 2.0 * f1);
+      vec2 a = vec2(w.x * 1.6, w.y * 0.55 + f1 * 1.2), b = vec2(w.x * 1.6 + 3.7, w.y * 0.55 + f2 * 1.2 + 1.9);
+      return mix(fbm(b), fbm(a), k) + 0.35 * fbm(vec2(w.x * 0.4 - time * 0.05, w.y * 0.2 + time * 0.25));
     }
-    vec3 world(vec2 p){
-      p.y = clamp(p.y, 0.002, 0.998);
-      vec3 o = vec3(0.13, 0.19, 0.24); float a = 0.0; // the river bed where no picture lies
-      lay(o, a, sP, at[0], p); lay(o, a, s0, at[1], p); lay(o, a, s1, at[2], p);
-      lay(o, a, mP, at[3], p); lay(o, a, m0, at[4], p); lay(o, a, m1, at[5], p);
-      return o;
+    vec3 water(vec2 uv, vec2 bend, out float isWater){
+      float yy = uv.y;
+      isWater = 0.0;
+      if (yy >= HZ) {
+        // above the horizon: sky, and far hills in a haze
+        float up = (yy - HZ) / (1.0 - HZ);
+        vec3 c = sky(up);
+        float ridge = HZ + 0.013 + 0.03 * fbm(vec2(uv.x * 3.0 + seed, 1.0));
+        c = mix(c, mix(cream, vec3(0.76, 0.78, 0.80), 0.55), smoothstep(ridge + 0.002, ridge - 0.002, yy) * 0.55);
+        float sg = exp(-length((uv - sun) * vec2(1.0, 1.4)) * 9.0);
+        return c + vec3(1.0, 0.92, 0.75) * sg * 0.25;
+      }
+      float z = CAM / (HZ - yy);
+      float x = (uv.x - 0.5) * (res.x / res.y) * z;
+      float off = (x - course(z)) / halfw(z);
+      float fog = smoothstep(12.0, 70.0, z);
+      if (abs(off) > 1.0) {
+        // the banks: pale stone, darker where wet, fading into haze
+        float edge = abs(off) - 1.0;
+        // limestone and dry earth, with low scrub further from the water
+        float grain = fbm(vec2(x * 1.2, z * 0.9));
+        vec3 c = mix(vec3(0.90, 0.86, 0.78), vec3(0.83, 0.78, 0.68), grain);
+        float scrub = smoothstep(0.55, 0.7, fbm(vec2(x * 0.7 + 9.0, z * 0.5))) * smoothstep(0.15, 0.6, edge);
+        c = mix(c, vec3(0.55, 0.58, 0.45), scrub * 0.55);
+        c *= 1.0 - 0.22 * exp(-edge * 10.0); // damp at the water's edge
+        return mix(c, cream, fog);
+      }
+      isWater = 1.0;
+      vec2 w = vec2(x, z);
+      float e = 0.06 * (1.0 + z * 0.05);
+      float detail = 1.0 - smoothstep(6.0, 40.0, z); // far water is smooth; near water shows its ripples
+      vec2 g = vec2(surf(w + vec2(e, 0.0)) - surf(w - vec2(e, 0.0)), surf(w + vec2(0.0, e)) - surf(w - vec2(0.0, e))) / (2.0 * e);
+      vec3 n = normalize(vec3(-g.x * 0.35 * detail + bend.x, 1.0, -g.y * 0.35 * detail + bend.y));
+      vec3 v = normalize(vec3(x, -CAM, z));
+      vec3 r = reflect(v, n);
+      float fres = 0.03 + 0.97 * pow(1.0 - clamp(-dot(v, n), 0.0, 1.0), 5.0);
+      // the river's own body: Athenian blue, deepest mid-stream, lighter over the shallows at the banks
+      vec3 body = mix(vec3(0.05, 0.27, 0.52), vec3(0.20, 0.45, 0.62), smoothstep(0.5, 1.0, abs(off)));
+      vec3 c = mix(body, sky(clamp(r.y, 0.0, 1.0)), fres);
+      // the sun's path on the water: broad and soft
+      vec3 sd = normalize(vec3((sun.x - 0.5) * 3.0, (sun.y - HZ) * 2.0, 1.0));
+      c += vec3(1.0, 0.93, 0.8) * pow(max(dot(r, sd), 0.0), 40.0) * 0.35 * (0.5 + 0.5 * detail);
+      // a thin bright line where the water meets the stone
+      c += 0.12 * exp(-(1.0 - abs(off)) * 40.0);
+      return mix(c, cream, fog * 0.9);
     }
-    // the river's course: an even body of water, gently wandering and breathing, different on every visit
-    float mid(float s){ return 0.5 + 0.045 * sin(s * 1.7 + seed) + 0.025 * sin(s * 4.1 + seed * 2.3); }
-    float halfw(float s){ return 0.475 + 0.03 * sin(s * 2.9 + seed * 0.7) + (fbm(vec2(s * 5.0 + seed, 1.0)) - 0.5) * 0.04; }
-    // the surface, streaked along the current the way moving water is
-    float ripple(vec2 u){ return fbm(vec2(u.x * 3.0, u.y * 13.0)) * 0.65 + fbm(vec2(u.x * 7.0 + 2.0, u.y * 26.0)) * 0.35; }
     void main(){
-      vec3 paper = vec3(0.969, 0.953, 0.918);
-      vec2 px = vec2(gl_FragCoord.x, view.w - gl_FragCoord.y);
-      float s = c + (px.x - view.z * 0.5) / view.x;
-      float y = (px.y - view.y) / view.x * (2688.0 / 1152.0);
-      float m = mid(s), hw = halfw(s);
-      float across = (y - m) / hw; // -1 at the near bank, 1 at the far one
-      float d = (abs(y - m) - hw);
-      float w = 1.3 / view.x * 2.333;
-      float water = 1.0 - smoothstep(-w, w, d);
-      // the bank: pale dry stone, darker and glossy where the water has just been
-      float wet = exp(-max(d, 0.0) * 55.0);
-      vec3 col = paper * (1.0 - 0.13 * wet) - vec3(0.02, 0.015, 0.0) * wet;
-      col *= 1.0 - 0.06 * exp(-max(d, 0.0) * 12.0);
-      if (water > 0.0) {
-        float depth = 1.0 - across * across; // shallow at the banks, deep in the middle
-        // the current: fastest mid-stream, slow at the banks, following the river's bends
-        float slope = (mid(s + 0.01) - mid(s - 0.01)) / 0.02;
-        vec2 dir = normalize(vec2(1.0, slope));
-        float speed = 0.35 + 0.65 * depth;
-        // flow-map: two copies of the surface slide downstream in turn and cross-fade, so it streams forever
-        float ph = time * 0.42;
-        float f1 = fract(ph), f2 = fract(ph + 0.5), w1 = 1.0 - abs(1.0 - 2.0 * f1);
-        vec2 q = vec2(s, y);
-        vec2 u1 = q + dir * f1 * 0.55 * speed, u2 = q + dir * f2 * 0.55 * speed + vec2(0.37, 0.19);
-        float e = 0.003;
-        vec2 g1 = vec2(ripple(u1 + vec2(e, 0.0)) - ripple(u1 - vec2(e, 0.0)), ripple(u1 + vec2(0.0, e)) - ripple(u1 - vec2(0.0, e))) / (2.0 * e);
-        vec2 g2 = vec2(ripple(u2 + vec2(e, 0.0)) - ripple(u2 - vec2(e, 0.0)), ripple(u2 + vec2(0.0, e)) - ripple(u2 - vec2(0.0, e))) / (2.0 * e);
-        vec2 g = mix(g2, g1, w1);
-        // a slow swell under the ripples
-        vec2 sw = vec2(noise(vec2(s * 1.5 - time * 0.3, y * 2.0)) - 0.5, noise(vec2(s * 1.5 - time * 0.3 + 4.0, y * 2.0)) - 0.5);
-        float amp = (0.00045 + 0.0016 * rough) * (0.4 + 0.6 * depth);
-        vec2 dp = g * amp + sw * 0.004 * depth;
-        vec3 wc;
-        wc.r = world(q + dp * 1.12).r; wc.g = world(q + dp).g; wc.b = world(q + dp * 0.88).b;
-        // the water's own colour: clear in the shallows, a cool green-blue body in the deep
-        wc = mix(wc, wc * vec3(0.8, 0.92, 0.95) + vec3(0.0, 0.015, 0.025), 0.3 * depth);
-        vec3 n = normalize(vec3(-g * 0.022, 1.0));
-        // the sky lying on the surface, broken by the current into long moving streaks
-        float sheen = clamp(length(g) * 0.018 - 0.05, 0.0, 1.0);
-        wc = mix(wc, vec3(0.93, 0.95, 0.98), sheen * 0.32);
-        vec2 uvn = px / view.zw;
-        vec3 Lt = normalize(vec3(lamp - uvn, 0.55));
-        wc += vec3(1.0, 0.97, 0.9) * pow(max(dot(reflect(-Lt, n), vec3(0, 0, 1)), 0.0), 18.0) * 0.18;
-        // light focused by the ripples onto the shallow bed
-        float ridge = 1.0 - abs(2.0 * ripple(u1 * 0.7) - 1.0);
-        wc += vec3(1.0, 0.96, 0.85) * pow(ridge, 8.0) * 0.07 * (1.0 - depth);
-        // the bank's shade on the water, and the bright thin line where water meets stone
-        wc *= 1.0 - 0.18 * exp(-abs(d) * 70.0);
-        wc += 0.18 * exp(-abs(d) * 260.0);
-        col = mix(col, wc, water);
+      vec2 uv = gl_FragCoord.xy / res;
+      float iw;
+      vec3 col = water(uv, vec2(0.0), iw);
+      // the figure of water: where it stands, it is made of the river itself, bent and lit
+      vec2 fu = (gl_FragCoord.xy - box.xy) / box.zw; // 0..1 over the figure's picture, y up
+      if (fu.x > 0.0 && fu.x < 1.0 && fu.y > -0.6 && fu.y < 1.0) {
+        float wob = (noise(vec2(fu.x * 18.0, fu.y * 6.0 - time * 1.5)) - 0.5) * 0.02 * (1.0 - rise);
+        if (fu.y >= 0.0) {
+          vec4 f = texture2D(fig, vec2(fu.x + wob, fu.y));
+          f.a *= smoothstep(0.0, 0.02, fu.x) * smoothstep(1.0, 0.98, fu.x);
+          // it rises from the water line: its top edge is a moving water-front
+          float front = rise * 1.18 - 0.09 + (fbm(vec2(fu.x * 9.0, time * 0.8)) - 0.5) * 0.16;
+          float shown = smoothstep(front, front - 0.05, fu.y);
+          float a = f.a * shown;
+          if (a > 0.002) {
+            float d = 2.0 / box.z;
+            float ax = texture2D(fig, fu + vec2(d, 0.0)).a - texture2D(fig, fu - vec2(d, 0.0)).a;
+            float ay = texture2D(fig, fu + vec2(0.0, d * ASP)).a - texture2D(fig, fu - vec2(0.0, d * ASP)).a;
+            float iw2;
+            // it is made of the river: inside it you see the water beneath its feet, bent by its shape and rising through it
+            float by = box.y / res.y;
+            vec2 inside = vec2(uv.x + ax * 0.06, by - 0.015 - (uv.y - by) * 0.35 + ay * 0.04);
+            vec3 through = water(inside, vec2(ax, ay) * 0.6, iw2);
+            float lum = dot(f.rgb, vec3(0.333));
+            vec3 c = through * 0.92 + vec3(0.85, 0.93, 1.0) * clamp((lum - 0.5) * 1.0, 0.0, 0.42); // clear water, lit only on its cut lines
+            // water running down inside it, and its rim catching the sky
+            c += vec3(0.9, 0.95, 1.0) * pow(noise(vec2(fu.x * 40.0, fu.y * 8.0 + time * 1.2)), 6.0) * 0.18;
+            c += length(vec2(ax, ay)) * 0.35;
+            c += hover * 0.12;
+            col = mix(col, c, a);
+          }
+          // where it meets the river: the water is pulled up around its feet
+          float foot = exp(-fu.y * 60.0) * texture2D(fig, vec2(fu.x, 0.02)).a * rise;
+          col = mix(col, vec3(0.92, 0.95, 0.98), foot * 0.35);
+        } else {
+          // its reflection, broken by the ripples
+          float yb = -fu.y;
+          float rx = (noise(vec2(fu.x * 30.0, yb * 20.0 - time * 2.0)) - 0.5) * 0.02 * (1.0 + yb * 6.0);
+          vec4 f = texture2D(fig, vec2(fu.x + rx, yb * 1.05));
+          float front = rise * 1.18 - 0.09;
+          float a = f.a * smoothstep(front, front - 0.05, yb) * (1.0 - smoothstep(0.0, 0.55, yb)) * 0.4 * iw;
+          col = mix(col, mix(col, f.rgb, 0.6) + 0.05, a);
+        }
       }
       gl_FragColor = vec4(col, 1.0);
     }`,
@@ -134,80 +142,46 @@ const mat = new THREE.ShaderMaterial({
 const scn = new THREE.Scene(); scn.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
 const cam = new THREE.Camera();
 
+// where the figure stands: on the water, mid-stream, a little way off
+let rect = { x: 0, y: 0, w: 0, h: 0 };
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight, dpr = renderer.getPixelRatio();
   renderer.setSize(w, h, false);
-  // a pool is one picture: as large as the screen allows, leaving room for the words
-  const H = small ? Math.min(h - 330, w * 1.1 / 2.333 * 1.7) : Math.min(h - 320, w * 0.94 / 2.333);
-  const W = H * 2688 / 1152, top = small ? (h - 200 - H) / 2 + 40 : Math.max(70, (h - 250 - H) / 2 + 60);
-  mat.uniforms.view.value.set(W * dpr, top * dpr, w * dpr, h * dpr);
+  mat.uniforms.res.value.set(w * dpr, h * dpr);
+  const fw = small ? w * 1.25 : Math.min(w * 0.78, (h * 0.5) * ASPECT);
+  const fh = fw / ASPECT, base = h * (1 - 0.66) + h * (small ? 0.2 : 0.17); // css px from the top to its feet
+  rect = { x: (w - fw) / 2, y: base - fh, w: fw, h: fh };
+  mat.uniforms.box.value.set(rect.x * dpr, (h - base) * dpr, fw * dpr, fh * dpr);
 }
 addEventListener('resize', resize); resize();
 
-// scrolling moves you along the river; the current carries it on by itself, slow in the pools, quick in the channels,
-// and round again from the triumph to the dawn, so the river never stops
-const L = N * STEP + 0.4; // one full course, with open water between the last scene and the first
-const centre = (i) => i * STEP + 0.5;
-const poolAt = (s) => { let d = Math.min(Math.abs(s - L - 0.5), Math.abs(s - centre(N - 1) + L)); for (let i = 0; i < N; i++) d = Math.min(d, Math.abs(s - centre(i))); return 1 - ease(clamp((d - 0.47) / 0.17)); };
-// you don't scroll the river; it runs by itself. You step in on a stone, and the current hurries you to that work.
-let drift = 0, chase = null;
-const wrap = (x) => ((x % L) + L) % L;
-let shown = -1;
-function caption(i) {
-  if (i === shown) return; shown = i;
-  const s = SCENES[i], work = WORKS[s];
-  const w = SCENES.slice(0, i).filter((x) => WORKS[x]).length;
-  const [k, name, line] = work ? [`${ROMAN[w]} of VII`, work[0], work[1]] : CH[s];
+// each work rises, stands, and sinks back; then the next forms
+const RISE = 2.6, HOLD = 9, SINK = 2.2;
+let cur = 0, phase = 'rise', t0 = 0, rise = 0, hovering = false, hv = 0, next = null;
+function caption() {
+  const f = FIGS[cur];
   cap.classList.add('swap');
-  setTimeout(() => { cap.innerHTML = `<div class="k">${k}</div><h2>${name}</h2><p>${line}</p>${work ? `<a href="${work[2]}">Step in</a>` : ''}`; cap.classList.remove('swap'); }, 180);
-  stones.forEach((b, j) => b.classList.toggle('on', j === i));
-  if (small) nav.scrollTo({ left: stones[i].offsetLeft - nav.clientWidth / 2 + stones[i].offsetWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+  setTimeout(() => { cap.innerHTML = `<div class="k">${cur + 1} of ${FIGS.length}</div><h2>${f[1]}</h2><p>${f[2]}</p><a href="${f[3]}">Step in</a>`; cap.classList.remove('swap'); }, 200);
+  [...nav.children].forEach((b, j) => b.classList.toggle('on', j === cur));
 }
+FIGS.forEach((f, i) => { const b = document.createElement('button'); b.textContent = f[1]; b.onclick = () => { next = i; if (phase !== 'sink') { phase = 'sink'; t0 = performance.now(); } }; nav.appendChild(b); });
+if (FIGS.length < 2) nav.style.display = 'none';
+caption();
 
-const lamp = { x: 0.4, y: 0.3, tx: 0.4, ty: 0.3, at: 0 };
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { lamp.tx = e.clientX / innerWidth; lamp.ty = e.clientY / innerHeight; lamp.at = performance.now(); } });
+const inFig = (e) => { const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return x > rect.x && x < rect.x + rect.w && y > rect.y && y < rect.y + rect.h * 1.02; };
+stage.addEventListener('pointermove', (e) => { hovering = rise > 0.8 && inFig(e); stage.style.cursor = hovering ? 'pointer' : 'default'; });
+stage.addEventListener('click', (e) => { if (rise > 0.8 && inFig(e)) location.href = FIGS[cur][3]; });
 
-const nav = document.getElementById('stones');
-const stones = SCENES.map((sc, i) => {
-  const b = document.createElement('button');
-  b.textContent = WORKS[sc] ? WORKS[sc][0] : { opening: 'Dawn', workshop: 'Workshop', triumph: 'Triumph' }[sc];
-  b.addEventListener('click', () => { chase = i * STEP + 0.5; });
-  nav.appendChild(b); return b;
-});
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const cur = Math.round((wrap(0.5 + drift) - 0.5) / STEP) % N; chase = ((cur + (e.key === 'ArrowRight' ? 1 : N - 1)) % N) * STEP + 0.5; } });
-stage.addEventListener('click', () => { const a = cap.querySelector('a'); if (a) location.href = a.href; });
-let rough = 0, last = 0;
-const FLOW = reduce ? 0 : (new URLSearchParams(location.search).get('flow') ?? 0.06); // picture widths a second in a channel
 function frame(now) {
-  const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
-  let cw = wrap(0.5 + drift), v = FLOW * (0.45 + 0.55 * (1 - poolAt(cw))); // a gentle pause at each work, never a stop
-  if (chase !== null) { // the river only runs one way: to reach a work it carries you on, round the loop if need be
-    const ahead = wrap(chase - cw);
-    if (ahead < 0.004 || ahead > L - 0.004) chase = null;
-    else if (reduce) { drift += ahead; chase = null; } else v = Math.max(v, Math.min(2.4, ahead * 2.2 + 0.05));
-  }
-  drift += dt * v; cw = wrap(0.5 + drift);
-  rough += (clamp((v - FLOW) * 1.2) - rough) * 0.06; // the water roughens while it hurries
-  // which pictures lie around you, and where each starts along this stretch of river
-  const k = Math.min(N - 1, Math.floor(cw / STEP)), u = mat.uniforms;
-  const kp = (k + N - 1) % N, kn = (k + 1) % N;
-  const sp = k > 0 ? (k - 1) * STEP : (N - 1) * STEP - L, sn = k < N - 1 ? (k + 1) * STEP : L;
-  u.sP.value = tex(SCENES[kp]); u.s0.value = tex(SCENES[k]); u.s1.value = tex(SCENES[kn]);
-  const seamAt = (j) => (j >= 0 && j <= N - 2 ? [tex(`seam-${j}`), j * STEP + SEAM] : [blank, -99]);
-  const [tP, aP] = seamAt(k - 1), [t0, a0] = seamAt(k), [t1, a1] = seamAt(k + 1);
-  u.mP.value = tP; u.m0.value = t0; u.m1.value = t1;
-  u.at.value.set([sp, k * STEP, sn, aP, a0, a1]);
-  u.cen.value.set(sp + 0.5, k * STEP + 0.5, sn + 0.5);
-  u.c.value = cw;
-  u.time.value = reduce ? 0 : now / 1000; u.rough.value = reduce ? 0 : rough;
-  if (now - lamp.at > 2500) { lamp.tx = 0.5 + 0.3 * Math.sin(now * 0.00025); lamp.ty = 0.32 + 0.1 * Math.sin(now * 0.0004); }
-  lamp.x += (lamp.tx - lamp.x) * 0.08; lamp.y += (lamp.ty - lamp.y) * 0.08; u.lamp.value.set(lamp.x, lamp.y);
-  // the words follow whichever work is in front of you
-  const near = Math.round((cw - 0.5) / STEP);
-  caption(near >= N ? 0 : clamp(near, 0, N - 1));
+  const s = (now - t0) / 1000;
+  if (phase === 'rise') { rise = reduce ? 1 : clamp(s / RISE); if (rise >= 1) { phase = 'hold'; t0 = now; } }
+  else if (phase === 'hold') { rise = 1; if (s > HOLD) { phase = 'sink'; t0 = now; } }
+  else { rise = reduce ? 0 : 1 - clamp(s / SINK); if (rise <= 0) { cur = next ?? (cur + 1) % FIGS.length; next = null; mat.uniforms.fig.value = pics[cur]; caption(); phase = 'rise'; t0 = now; } }
+  const u = mat.uniforms;
+  u.rise.value = rise * rise * (3 - 2 * rise);
+  hv += ((hovering ? 1 : 0) - hv) * 0.12; u.hover.value = hv;
+  u.time.value = reduce ? 0 : now / 1000;
   renderer.render(scn, cam);
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
-// warm the next pictures so the river never shows an empty bed
-SCENES.forEach((s) => tex(s)); for (let i = 0; i < N - 1; i++) tex(`seam-${i}`);
+requestAnimationFrame((n) => { t0 = n; frame(n); });
