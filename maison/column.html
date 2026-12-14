@@ -15,6 +15,11 @@
   @media (min-width:900px){main{left:7vw;right:auto;text-align:left;max-width:32rem;padding:0;bottom:22vh}.hint{left:7vw;transform:none}}
   html,body{overflow-y:auto!important;height:auto!important}
   .enter[hidden]{display:none}
+  /* Varro's frosted pane: the words stand on a sheet of glass that slides in with each scene */
+  main.glass{padding:28px 34px 32px;border-radius:2px;background:linear-gradient(100deg,rgba(255,255,255,.28),rgba(220,230,252,.52) 40%,rgba(255,255,255,.3));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-left:1px solid rgba(255,255,255,.95);border-right:1px solid rgba(13,94,175,.28);box-shadow:0 0 60px rgba(13,94,175,.16);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s}
+  main.glass.slide{transform:translateX(-24px);opacity:0}
+  @media (max-width:899px){main.glass{left:12px;right:12px;padding:20px 18px 22px}}
+  @media (prefers-reduced-motion:reduce){main.glass{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
@@ -25,7 +30,7 @@
   <a class="house" href="./">Nikolas Neofytou</a>
   <nav class="right"><a href="../content/cv.html">Résumé</a><a href="mailto:nikolas@nikolasneofytou.com">Write</a></nav>
 </header>
-<main id="works" aria-live="polite">
+<main id="works" class="glass" aria-live="polite">
   <p class="count"><span id="num">I</span> <i>of</i> VII · <i>for the public good</i></p>
   <h1 id="name">Cinna</h1>
   <p id="line" class="line">Riders see where the bus actually is.</p>
@@ -34,6 +39,6 @@
 <p class="hint">Scroll to climb the column</p>
 <div id="scroller"></div>
 <p class="fallback" hidden>Seven works, made for the people who use them.</p>
-<script type="module" src="column.js?v=5"></script>
+<script type="module" src="column.js?v=7"></script>
 </body>
 </html>

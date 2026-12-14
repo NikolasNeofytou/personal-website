@@ -27,7 +27,9 @@ const STORY = [
 ];
 // until a band is carved, the rider's two test bands stand in for it
 const MADE = new Set(STORY.map((b) => b.img));
-const bandSrc = (b, s) => MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
+const GLAZE = new URLSearchParams(location.search).get('glaze') || 'jasper';   // jasper | tinted | stone
+const GLAZED = new Set(['cinna']);
+const bandSrc = (b, s) => (GLAZE !== 'stone' && GLAZED.has(b.img)) ? `column/${b.img}-${GLAZE}.webp` : MADE.has(b.img) ? `column/${b.img}.webp` : (s % 2 ? 'column/rider-crowd.webp' : 'column/rider-journey.webp');
 
 const canvas = document.getElementById('scene');
 let renderer;
@@ -74,7 +76,7 @@ const y0 = BASE_H + 0.4;
 lathe([[RCOL, 0], [0.98, 0.12], [1.12, 0.28], [1.16, 0.34]], y0 + SHAFT_H);
 box(2.5, 0.3, 2.5, y0 + SHAFT_H + 0.49);
 // the shaft core under the band (a hair smaller, so the relief sits on it)
-const core = new THREE.Mesh(new THREE.CylinderGeometry(RCOL - 0.01, RCOL - 0.01, SHAFT_H, 96, 1, true), stoneMat); core.position.y = y0 + SHAFT_H / 2; core.receiveShadow = true; col.add(core);
+const core = new THREE.Mesh(new THREE.CylinderGeometry(RCOL - 0.05, RCOL - 0.05, SHAFT_H, 96, 1, true), stoneMat); core.position.y = y0 + SHAFT_H / 2; core.receiveShadow = true; col.add(core);
 
 // the spiral band: a ribbon around the shaft, each slot carrying one relief, raised by its own light and shade
 const loader = new THREE.TextureLoader();
@@ -111,8 +113,10 @@ for (let k = 0; k <= SLOTS; k++) {
 const $ = (id) => document.getElementById(id);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 let cur = -1;
+const pane = document.querySelector('main');
 function show(i) {
   if (i === cur) return; cur = i; const b = STORY[i];
+  pane.classList.add('slide'); requestAnimationFrame(() => requestAnimationFrame(() => pane.classList.remove('slide')));
   const enter = $('enter'), count = document.querySelector('.count');
   if (b.work != null) {
     const w = WORKS[b.work];
@@ -147,6 +151,8 @@ function size() {
   if (w >= 900) camera.setViewOffset(w, h, -w * 0.17, 0, w, h); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', size); size(); climb();
+addEventListener('resize', size); size();
+{ const at = +new URLSearchParams(location.search).get('at'); if (at) { const max = document.documentElement.scrollHeight - innerHeight; scrollTo(0, max * at / (SLOTS - 1)); } }
+climb();
 function frame() { t += reduce ? target - t : (target - t) * 0.1; place(); renderer.render(scene, camera); requestAnimationFrame(frame); }
 t = target; frame();
