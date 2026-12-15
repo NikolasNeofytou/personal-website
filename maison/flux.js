@@ -85,6 +85,8 @@ const P = new Float32Array(N * 3), V = new Float32Array(N * 3), TG = new Float32
 const pos = new THREE.BufferAttribute(P, 3); pos.setUsage(THREE.DynamicDrawUsage);
 const geo = new THREE.BufferGeometry(); geo.setAttribute('position', pos);
 geo.setAttribute('seed', new THREE.BufferAttribute(SEED, 1));
+const velAttr = new THREE.BufferAttribute(V, 3); velAttr.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('vel', velAttr);
+const WT = new Float32Array(N), CYC = new Float32Array(N).map(() => Math.random());   // each bead's hold on the mark, and where it is in its turn
 const bandHalf = () => Math.max(0.55, viewH * 0.17);
 const bandY = (x, t) => 0.32 * Math.sin(x * 0.55 + t * 0.12) + 0.12 * Math.sin(x * 1.3 - t * 0.2) - 0.05 * viewH;
 for (let i = 0; i < N; i++) {
@@ -144,9 +146,17 @@ const HALF = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.L
 let rtA = new THREE.WebGLRenderTarget(4, 4, HALF), rtB = new THREE.WebGLRenderTarget(4, 4, HALF);
 const splat = new THREE.ShaderMaterial({
   uniforms: { uSize: mat.uniforms.uSize, uScale: mat.uniforms.uScale },
-  vertexShader: `uniform float uSize, uScale; attribute float seed;
-    void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = uSize*3.4*uScale/-mv.z; gl_Position = projectionMatrix*mv; }`,
-  fragmentShader: `void main(){ vec2 c = gl_PointCoord*2.0-1.0; float r2 = dot(c,c); if (r2>1.0) discard; gl_FragColor = vec4(exp(-r2*3.0)); }`,
+  // each bead is a soft blob, stretched along the way it is moving, so the glass reads as streams, not lumps
+  vertexShader: `uniform float uSize, uScale; attribute vec3 vel; varying vec2 vDir; varying float vSt;
+    void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vec4 p0 = projectionMatrix*mv;
+      vec4 p1 = projectionMatrix*(modelViewMatrix*vec4(position + vel*0.22, 1.0));
+      vec2 d = (p1.xy/p1.w - p0.xy/p0.w) * 0.5 * uScale / 0.9;     // in pixels of the splat target, roughly
+      float base = uSize*3.4*uScale/-mv.z, len = length(d);
+      vSt = clamp(1.0 + len/base*1.2, 1.0, 3.0); vDir = len > 1e-4 ? vec2(d.x, -d.y)/len : vec2(1.0,0.0);
+      gl_PointSize = base*vSt; gl_Position = p0; }`,
+  fragmentShader: `varying vec2 vDir; varying float vSt;
+    void main(){ vec2 c = gl_PointCoord*2.0-1.0; float al = dot(c,vDir), ac = dot(c,vec2(-vDir.y,vDir.x))*vSt;
+      float r2 = al*al + ac*ac; if (r2>1.0) discard; gl_FragColor = vec4(exp(-r2*3.0)*(0.55+0.45/vSt)); }`,
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false, transparent: true,
 });
 const splatPoints = new THREE.Points(geo, splat); splatPoints.frustumCulled = false;
@@ -210,7 +220,7 @@ function draw() {
   splat.uniforms.uScale.value = mat.uniforms.uScale.value * 0.5;
   renderer.setRenderTarget(rtA); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(splatScene, camera);
   for (let k = 0; k < 3; k++) {
-    const s = (1.4 + k * 1.1) * (phone ? 0.6 : 1);
+    const s = (1.4 + k * 1.1) * (phone ? 0.6 : Math.min(1, innerWidth / 1440));
     blur.uniforms.tSrc.value = rtA.texture; blur.uniforms.uDir.value.set(s / rtA.width, 0); renderer.setRenderTarget(rtB); renderer.render(blurScene, quadCam);
     blur.uniforms.tSrc.value = rtB.texture; blur.uniforms.uDir.value.set(0, s / rtA.height); renderer.setRenderTarget(rtA); renderer.render(blurScene, quadCam);
   }
@@ -268,27 +278,40 @@ function step(dt, t) {
   else if (phase === 'release-to' && phaseT > T.release) { setTargets(WORKS[idx].id); show(idx); phase = 'flow'; phaseT = 0; }
   else if (phase === 'flow' && phaseT > T.flow) { phase = 'gather'; phaseT = 0; }
   if (phase === 'hold' && phaseT > 0.2 && !ui.work.classList.contains('on')) ui.work.classList.add('on');
-  if (phase === 'release-to' && phaseT < dt * 1.5) { for (let i = 0; i < FORM; i++) { V[i * 3] += 0.6 + Math.random() * 0.9; V[i * 3 + 1] += (Math.random() - 0.5) * 0.8; } }
+  if (phase === 'release-to' && phaseT < dt * 1.5) { for (let i = 0; i < FORM; i++) if (WT[i] > 0.3) { V[i * 3] += 0.8 + Math.random() * 1.0; V[i * 3 + 1] += (Math.random() - 0.5) * 0.8; } }
   const want = phase === 'gather' ? Math.min(1, phaseT / T.gather) : phase === 'hold' ? 1 : 0;
   pull += (want - pull) * Math.min(1, dt * 3);
 
-  const half = bandHalf(), span = viewW / 2 + 1.6, drift = 0.42, k = 9 * pull * pull, damp = Math.exp(-dt * (1.6 + 4 * pull));
+  const half = bandHalf(), span = viewW / 2 + 1.6, drift = 0.78, damp0 = Math.exp(-dt * 1.6);
+  const holding = phase === 'gather' || phase === 'hold';
   const pr = 0.55, pr2 = pr * pr;
   for (let i = 0; i < N; i++) {
     const a = i * 3; let x = P[a], y = P[a + 1], z = P[a + 2], vx = V[a], vy = V[a + 1], vz = V[a + 2];
-    const s = SEED[i], former = i < FORM && pull > 0.002;
+    const s = SEED[i];
+    // the mark is never still: every bead takes a turn of about nine seconds; for the last part of it the bead lets go,
+    // is carried off downstream, and another is drawn in from the river, so glass keeps pouring in and out of the shape
+    let wt = WT[i];
+    if (i < FORM) {
+      const turn = (CYC[i] + t / 9) % 1, member = holding && turn > 0.16 ? pull : 0;
+      if (wt > 0.6 && member < 0.5 && pull > 0.9) { vx += (0.9 + s) * dt * 8; vy += (s - 0.5) * 0.6 * dt * 8; }   // let go with a push downstream
+      wt += (member - wt) * Math.min(1, dt * (member > wt ? 1.6 : 4));
+      WT[i] = wt;
+    }
+    const former = wt > 0.002, k = 9 * wt * wt, damp = former ? Math.exp(-dt * (1.6 + 4 * wt)) : damp0;
     // the current: drift downstream, curling eddies (a cheap divergence-free field from a sine stream function)
     const ph = t * 0.35 + s * 0.3;
-    const fx = drift * (0.75 + 0.5 * s) + 0.32 * Math.cos(y * 2.1 + ph) * Math.sin(x * 1.3 - ph * 0.7);
-    const fy = 0.32 * 1.3 / 2.1 * Math.sin(y * 2.1 + ph) * Math.cos(x * 1.3 - ph * 0.7) * -1 + 0.08 * Math.sin(z * 2 + x + t * 0.5);
+    const fx = drift * (0.75 + 0.5 * s) + 0.45 * Math.cos(y * 2.1 + ph) * Math.sin(x * 1.3 - ph * 0.7);
+    const fy = 0.45 * 1.3 / 2.1 * Math.sin(y * 2.1 + ph) * Math.cos(x * 1.3 - ph * 0.7) * -1 + 0.08 * Math.sin(z * 2 + x + t * 0.5);
     const fz = 0.12 * Math.sin(x * 0.9 + y * 1.7 + t * 0.4 + s * 6);
     const by = bandY(x, t), off = y - by, outside = Math.abs(off) - half * (0.7 + 0.45 * s);
     let ax = (fx - vx) * 1.4, ay = (fy - vy) * 1.4 - (outside > 0 ? Math.sign(off) * outside * 3.5 : 0), az = (fz - vz) * 1.4 - (z > 0.9 ? (z - 0.9) * 3 : z < -2 ? (z + 2) * 3 : 0);
     if (former) {
-      const w = 1 - pull;                                     // the current loosens its hold as the mark takes them
-      ax = ax * w + (TG[a] + 0.012 * Math.sin(t * 1.3 + s * 40) - x) * k;
-      ay = ay * w + (TG[a + 1] + 0.012 * Math.cos(t * 1.1 + s * 30) - y) * k;
-      az = az * w + (TG[a + 2] - z) * k;
+      const w = 1 - wt, tx = TG[a], ty = TG[a + 1];                // the current loosens its hold as the mark takes them
+      // a swell runs through the shape downstream, so its glass moves like water held in a form
+      const sw = Math.sin(tx * 5.5 - t * 3.2 + ty * 2.0), sw2 = Math.cos(ty * 6.0 - t * 2.3 + tx * 1.5);
+      ax = ax * w + (tx + 0.022 * sw2 - x) * k + 0.12 * wt * (0.6 + 0.4 * sw);
+      ay = ay * w + (ty + 0.026 * sw - y) * k;
+      az = az * w + (TG[a + 2] + 0.05 * sw - z) * k;
     }
     if (ptr.on) {
       const dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy;
@@ -300,7 +323,7 @@ function step(dt, t) {
     P[a] = x; P[a + 1] = y; P[a + 2] = z; V[a] = vx; V[a + 1] = vy; V[a + 2] = vz;
   }
   ptr.vx *= 0.85; ptr.vy *= 0.85;
-  pos.needsUpdate = true;
+  pos.needsUpdate = true; velAttr.needsUpdate = true;
 }
 
 // ---------- run ----------
