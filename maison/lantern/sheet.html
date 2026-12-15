@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>The lantern's pieces</title>
+<style>
+@font-face { font-family: 'EB Garamond'; src: url(../../assets/fonts/ebgaramond-400.woff2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; src: url(../../assets/fonts/ebgaramond-500i.woff2) format('woff2'); }
+@font-face { font-family: 'Commissioner'; src: url(../../assets/fonts/commissioner-400.woff2) format('woff2'); }
+html, body { margin: 0; background: #071629; color: #f3e6cc; font-family: 'EB Garamond', serif; }
+main { display: grid; grid-template-columns: repeat(7, 1fr); gap: 18px; padding: 28px; }
+figure { margin: 0; text-align: center; }
+canvas { width: 100%; display: block; }
+figcaption { font-size: 22px; margin-top: 10px; }
+figcaption small { display: block; font: 12px 'Commissioner', sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #b9a57f; }
+.row { grid-column: 1 / -1; font: 13px 'Commissioner', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #8fa3bf; }
+</style></head>
+<body><main id="m"></main>
+<script type="module">
+import { cut, panel } from './pieces.js';
+const IDS = [['cinna', 'Cinna', 'For riders'], ['ludi', 'Ludi', 'For players'], ['aristophanes', 'Aristophanes', 'For a theatre'], ['wiseprint', 'Wiseprint', 'For a print shop'], ['plutarch', 'Plutarch', 'For every reader'], ['augur', 'Augur', 'For an engineer'], ['gorgias', 'Gorgias', 'For my father']];
+const Wp = 420, Hp = 630, m = document.getElementById('m');
+const tint = (src, col, blur = 0) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); if (blur) x.filter = `blur(${blur}px)`; x.drawImage(src, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); return c; };
+const R = (() => { let s = 5; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+
+// the panel as seen in the dark room: hammered brass, the lamp behind it showing through every cut
+function piece(holes) {
+  const c = document.createElement('canvas'); c.width = Wp; c.height = Hp; const x = c.getContext('2d'); const P = panel(Wp, Hp);
+  x.save(); x.beginPath(); P(x); x.clip();
+  const g = x.createRadialGradient(Wp * 0.42, Hp * 0.45, 10, Wp * 0.5, Hp * 0.55, Hp * 0.7); g.addColorStop(0, '#6b4c1f'); g.addColorStop(0.6, '#3b2810'); g.addColorStop(1, '#1d1308');
+  x.fillStyle = g; x.fillRect(0, 0, Wp, Hp);
+  for (let i = 0; i < 900; i++) { const u = R() * Wp, v = R() * Hp, r = 3 + R() * 9; const h = x.createRadialGradient(u - r * 0.3, v - r * 0.3, 0, u, v, r); h.addColorStop(0, `rgba(255,214,150,${0.05 + R() * 0.05})`); h.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = h; x.fillRect(u - r, v - r, r * 2, r * 2); }
+  x.globalCompositeOperation = 'lighter';
+  x.globalAlpha = 0.55; x.drawImage(tint(holes, '#ff8a2a', 9), 0, 0);
+  x.globalAlpha = 0.8; x.drawImage(tint(holes, '#ffc46b', 2.5), 0, 0);
+  x.globalAlpha = 1; x.drawImage(tint(holes, '#fff3d6'), 0, 0);
+  x.restore();
+  x.beginPath(); P(x); x.lineWidth = 5; x.strokeStyle = '#8a6a33'; x.stroke();
+  return c;
+}
+// what it throws on the vault: the cuts cast large, softened, with the beams hanging in the air
+function thrown(holes) {
+  const c = document.createElement('canvas'); c.width = Wp; c.height = Hp; const x = c.getContext('2d');
+  const g = x.createRadialGradient(Wp / 2, Hp * 0.42, 20, Wp / 2, Hp / 2, Hp * 0.75); g.addColorStop(0, '#16304f'); g.addColorStop(1, '#06111f');
+  x.fillStyle = g; x.fillRect(0, 0, Wp, Hp);
+  const lamp = [Wp / 2, Hp * 1.25], soft = tint(holes, '#ffcf8a', 3);
+  x.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 26; i++) { const k = 1.25 - i * 0.022; x.globalAlpha = 0.045; x.setTransform(k, 0, 0, k, lamp[0] * (1 - k), lamp[1] * (1 - k)); x.drawImage(soft, 0, 0); }
+  x.setTransform(1.25, 0, 0, 1.25, lamp[0] * -0.25, lamp[1] * -0.25);
+  x.globalAlpha = 0.5; x.drawImage(tint(holes, '#ff9d45', 8), 0, 0);
+  x.globalAlpha = 0.95; x.drawImage(tint(holes, '#ffe4b3', 1.6), 0, 0);
+  return c;
+}
+const items = IDS.map(([id, name, who]) => ({ id, name, who, holes: cut(id, Wp, Hp) }));
+const add = (cv, i) => { const f = document.createElement('figure'); f.appendChild(cv); if (i) { const fc = document.createElement('figcaption'); fc.innerHTML = `<small>${i.who}</small>${i.name}`; f.appendChild(fc); } m.appendChild(f); };
+const label = (t) => { const d = document.createElement('div'); d.className = 'row'; d.textContent = t; m.appendChild(d); };
+label('The pieces, lamp lit behind them');
+items.forEach((i) => add(piece(i.holes), i));
+label('What each throws on the vault');
+items.forEach((i) => add(thrown(i.holes)));
+document.fonts.ready.then(() => (window.__done = true));
+</script></body></html>
