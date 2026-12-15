@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Light in CSS: twelve ways light can move on a page</title>
+<style>
+@font-face { font-family: 'EB Garamond'; src: url(../assets/fonts/ebgaramond-400.woff2) format('woff2'); }
+@font-face { font-family: 'EB Garamond'; font-style: italic; src: url(../assets/fonts/ebgaramond-500i.woff2) format('woff2'); }
+@font-face { font-family: 'Commissioner'; src: url(../assets/fonts/commissioner-400.woff2) format('woff2'); }
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --x { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+:root { --blue: #0D5EAF; --cream: #F7F3EA; --ink: #1b2533; --night: #081a33; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #f1ece1; color: var(--ink); font-family: 'EB Garamond', serif; }
+header { max-width: 1180px; margin: auto; padding: 34px 20px 8px; }
+h1 { font-weight: 400; font-size: clamp(32px, 5vw, 52px); margin: 0; }
+.lede { font-style: italic; font-size: 20px; color: #5b5446; margin: 6px 0 0; max-width: 46em; }
+main { max-width: 1180px; margin: auto; padding: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 22px; }
+.t { margin: 0; }
+.stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; isolation: isolate; }
+figcaption { padding: 10px 2px 0; }
+figcaption b { font: 12px 'Commissioner', sans-serif; letter-spacing: .14em; color: var(--blue); margin-right: 8px; }
+figcaption span { font-size: 22px; }
+figcaption p { margin: 2px 0 0; font-size: 17px; color: #5b5446; line-height: 1.35; }
+.foot { max-width: 1180px; margin: auto; padding: 4px 20px 60px; font: 14px 'Commissioner', sans-serif; color: #6b6455; }
+.serif { font-family: 'EB Garamond', serif; }
+
+/* C1 leaf shadows on a sunlit wall */
+.c1 { background: radial-gradient(120% 90% at 30% 20%, #fff7e4 0%, #f3e4c4 55%, #d9c6a0 100%); }
+.c1 .leaves { position: absolute; inset: -20%; filter: blur(5px); opacity: .55; mix-blend-mode: multiply; animation: sway 7s ease-in-out infinite alternate; transform-origin: 20% 0%; }
+.c1 .leaves2 { filter: blur(11px); opacity: .35; animation-duration: 11s; animation-delay: -3s; }
+.c1 .frame { position: absolute; inset: 0; background: linear-gradient(90deg, transparent 47%, rgba(80,60,30,.28) 47.5% 51%, transparent 51.5%), linear-gradient(0deg, transparent 52%, rgba(80,60,30,.25) 52.5% 55%, transparent 55.5%); transform: skewX(-18deg) scale(1.3); filter: blur(3px); mix-blend-mode: multiply; }
+.c1 .word { position: absolute; left: 8%; bottom: 10%; font-size: 40px; color: #6b5536; mix-blend-mode: multiply; }
+@keyframes sway { 0% { transform: rotate(-2.5deg) translate(0, 0); } 50% { transform: rotate(1deg) translate(2%, 1%); } 100% { transform: rotate(3deg) translate(-1%, 2%); } }
+
+/* C2 light through blinds */
+.c2 { background: #2a2620; }
+.c2 .slats { position: absolute; inset: -30%; background: repeating-linear-gradient(0deg, rgba(255,226,170,.0) 0 18px, rgba(255,226,170,.85) 18px 34px); transform: skewY(-14deg) rotate(-8deg); filter: blur(2.5px); mix-blend-mode: screen; animation: slat 14s ease-in-out infinite alternate; -webkit-mask: radial-gradient(70% 60% at 55% 50%, #000 30%, transparent 75%); mask: radial-gradient(70% 60% at 55% 50%, #000 30%, transparent 75%); }
+.c2 .word { position: absolute; left: 10%; top: 40%; font-size: 46px; color: #2a2620; z-index: 2; mix-blend-mode: multiply; }
+.c2 .wall { position: absolute; inset: 0; background: radial-gradient(80% 70% at 60% 50%, #6e6250, #2a2620); }
+@keyframes slat { from { transform: skewY(-14deg) rotate(-8deg) translateY(0); } to { transform: skewY(-10deg) rotate(-5deg) translateY(30px); } }
+
+/* C3 god rays from a high window */
+.c3 { background: linear-gradient(180deg, #0a2142, #061428); }
+.c3 .rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 100deg at 15% 5%, rgba(255,220,160,.0) 0deg 3deg, rgba(255,220,160,.8) 4deg 6deg, rgba(255,220,160,0) 7deg 11deg); filter: blur(7px); mix-blend-mode: screen; -webkit-mask: radial-gradient(90% 90% at 15% 5%, #000 10%, transparent 70%); mask: radial-gradient(90% 90% at 15% 5%, #000 10%, transparent 70%); animation: rays 9s ease-in-out infinite alternate; transform-origin: 15% 5%; }
+.c3 .rays.b { animation-duration: 13s; opacity: .6; filter: blur(14px); }
+.c3 .sun { position: absolute; left: 4%; top: -12%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(#fff6e0, rgba(255,200,120,.6) 40%, transparent 70%); filter: blur(4px); }
+@keyframes rays { from { transform: rotate(-4deg); opacity: .75; } to { transform: rotate(3deg); opacity: 1; } }
+
+/* C4 a highlight sweeping across type */
+.c4 { background: var(--cream); display: grid; place-items: center; }
+.c4 .shine { font-size: clamp(46px, 9vw, 74px); line-height: 1; background: linear-gradient(105deg, #1b2533 0 40%, #f6e7c6 47%, #fff 50%, #f6e7c6 53%, #1b2533 60% 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 4.5s cubic-bezier(.6,0,.3,1) infinite; }
+.c4 small { display: block; text-align: center; font: 12px 'Commissioner', sans-serif; letter-spacing: .2em; color: var(--blue); margin-top: 14px; }
+@keyframes shine { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+
+/* C5 a beam running round the edge of a pane */
+.c5 { background: var(--night); display: grid; place-items: center; }
+.c5 .pane { position: relative; width: 62%; aspect-ratio: 4 / 3; border-radius: 18px; padding: 2px; background: conic-gradient(from var(--a), transparent 0 70%, rgba(255,230,180,.9) 85%, #fff 88%, transparent 92%); animation: spin 5s linear infinite; }
+.c5 .pane::before { content: ''; position: absolute; inset: 2px; border-radius: 16px; background: linear-gradient(160deg, #10284a, #0a1b33); }
+.c5 .pane::after { content: ''; position: absolute; inset: -20px; border-radius: 30px; background: inherit; filter: blur(24px); opacity: .5; z-index: -1; }
+.c5 .pane span { position: absolute; inset: 0; display: grid; place-items: center; color: #f3e6cc; font-size: 30px; }
+@keyframes spin { to { --a: 360deg; } }
+
+/* C6 a torch in the dark: the light follows your finger */
+.c6 { background: #06101e; cursor: crosshair; }
+.c6 .lit { position: absolute; inset: 0; background: var(--cream); display: grid; place-items: center; text-align: center; -webkit-mask: radial-gradient(ellipse 30% 40% at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.55) 45%, transparent 100%); mask: radial-gradient(ellipse 30% 40% at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.55) 45%, transparent 100%); }
+.c6 .lit p { margin: 0; font-size: 28px; line-height: 1.2; padding: 0 10%; }
+
+/* C7 caustics: light through moving water on a floor */
+.c7 { background: #0d4f8f; }
+.c7 svg { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
+
+/* C8 a beam through a prism */
+.c8 { background: #0a0f18; }
+.c8 .beam { position: absolute; left: -5%; top: 50%; width: 47%; height: 3px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(-9deg); transform-origin: right; box-shadow: 0 0 12px 2px rgba(255,255,255,.6); }
+.c8 .prism { position: absolute; left: 38%; top: 28%; width: 22%; aspect-ratio: 1 / 0.9; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); }
+.c8 .prism::after { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); outline: none; background: linear-gradient(transparent 98%, rgba(255,255,255,.5)); }
+.c8 .fan { position: absolute; left: 54%; top: 49%; width: 55%; height: 55%; transform-origin: 0 0; background: conic-gradient(from 80deg at 0 0, transparent 0deg, #ff3b30 3deg, #ff9500 8deg, #ffd60a 12deg, #34c759 17deg, #0a84ff 22deg, #5e5ce6 26deg, #bf5af2 29deg, transparent 32deg); filter: blur(3px); mix-blend-mode: screen; animation: fan 6s ease-in-out infinite alternate; }
+@keyframes fan { from { transform: rotate(-3deg) scale(1); opacity: .85; } to { transform: rotate(2deg) scale(1.06); opacity: 1; } }
+
+/* C9 a curtain of light (aurora) */
+.c9 { background: #050d1a; }
+.c9 i { position: absolute; width: 70%; height: 90%; border-radius: 50%; filter: blur(40px); mix-blend-mode: screen; opacity: .8; }
+.c9 i:nth-child(1) { background: #1f6fd1; left: -10%; top: 10%; animation: drift1 12s ease-in-out infinite alternate; }
+.c9 i:nth-child(2) { background: #f0d79a; left: 40%; top: -20%; width: 50%; animation: drift2 15s ease-in-out infinite alternate; }
+.c9 i:nth-child(3) { background: #0D5EAF; left: 30%; top: 40%; animation: drift3 10s ease-in-out infinite alternate; }
+.c9 .word { position: absolute; inset: 0; display: grid; place-items: center; color: #f7f3ea; font-size: 38px; mix-blend-mode: overlay; }
+@keyframes drift1 { to { transform: translate(30%, -10%) scale(1.2); } }
+@keyframes drift2 { to { transform: translate(-40%, 30%) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-20%, -30%) scale(1.3); } }
+
+/* C10 dust drifting in a sunbeam */
+.c10 { background: linear-gradient(180deg, #3b342a, #1e1a15); }
+.c10 .beam { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 22%, rgba(255,232,190,.32) 30%, rgba(255,232,190,.42) 40%, rgba(255,232,190,.12) 52%, transparent 58%); filter: blur(6px); animation: breathe 8s ease-in-out infinite alternate; }
+.c10 .patch { position: absolute; left: 44%; bottom: 0; width: 46%; height: 26%; background: rgba(255,226,170,.55); transform: skewX(-40deg); filter: blur(5px); animation: breathe 8s ease-in-out infinite alternate; }
+.c10 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@keyframes breathe { from { opacity: .75; } to { opacity: 1; } }
+
+/* C11 light writes the mark */
+.c11 { background: var(--night); display: grid; place-items: center; }
+.c11 svg { width: 60%; overflow: visible; }
+.c11 path { fill: none; stroke: #ffe2ac; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 4px #ffc56b) drop-shadow(0 0 14px #ff9b3a); stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: write 6s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes write { 0% { stroke-dashoffset: var(--len); opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+
+/* C12 the sun crosses the page and the name's shadow swings */
+.c12 { background: var(--cream); display: grid; place-items: center; animation: day 10s ease-in-out infinite; }
+.c12 .name { font-size: clamp(40px, 8vw, 64px); color: var(--cream); animation: shadow 10s ease-in-out infinite; }
+@keyframes shadow {
+  0% { text-shadow: 1px 1px 0 #d8cdb6, 20px 6px 14px rgba(40,30,10,.35), 40px 12px 30px rgba(40,30,10,.2); }
+  50% { text-shadow: 1px 1px 0 #d8cdb6, 0 8px 10px rgba(40,30,10,.35), 0 14px 24px rgba(40,30,10,.18); }
+  100% { text-shadow: 1px 1px 0 #d8cdb6, -20px 6px 14px rgba(40,30,10,.35), -40px 12px 30px rgba(40,30,10,.2); } }
+@keyframes day { 0% { background: radial-gradient(120% 120% at 0% 30%, #fff8e6, #efe3c9 60%, #d8c7a4); } 50% { background: radial-gradient(120% 120% at 50% 0%, #fffdf5, #f4ecdb 60%, #e0d3b8); } 100% { background: radial-gradient(120% 120% at 100% 30%, #ffe9c8, #ecd8b4 60%, #cfb88e); } }
+
+@media (prefers-reduced-motion: reduce) { * { animation-play-state: paused !important; } }
+</style></head>
+<body>
+<header><h1>Light in CSS</h1><p class="lede">Twelve ways light can move on a web page, all written in CSS and a little code, all running live here. Touch or move over C6.</p></header>
+<main>
+  <figure class="t"><div class="stage c1"><svg class="leaves" id="lv1" viewBox="0 0 400 300"></svg><svg class="leaves leaves2" id="lv2" viewBox="0 0 400 300"></svg><div class="frame"></div><div class="word">Populares</div></div>
+    <figcaption><b>C1</b><span>Leaf shadows</span><p>Sun through a window and a tree: the shadows sway on a warm wall.</p></figcaption></figure>
+  <figure class="t"><div class="stage c2"><div class="wall"></div><div class="slats"></div><div class="word">Populares</div></div>
+    <figcaption><b>C2</b><span>Through the blinds</span><p>Bars of late light slide slowly across a dim room.</p></figcaption></figure>
+  <figure class="t"><div class="stage c3"><div class="rays"></div><div class="rays b"></div><div class="sun"></div></div>
+    <figcaption><b>C3</b><span>Rays from a high window</span><p>Beams fan down into the dark and shift as the sun moves.</p></figcaption></figure>
+  <figure class="t"><div class="stage c4"><div><div class="shine">Populares</div><small>FOR THE PEOPLE</small></div></div>
+    <figcaption><b>C4</b><span>A glint across the type</span><p>A highlight runs over the letters, as on polished metal (Apple's way).</p></figcaption></figure>
+  <figure class="t"><div class="stage c5"><div class="pane"><span>Cinna</span></div></div>
+    <figcaption><b>C5</b><span>Light round the edge</span><p>A beam travels the rim of a glass pane, always moving.</p></figcaption></figure>
+  <figure class="t"><div class="stage c6" id="c6"><div class="lit"><p>A print shop,<br>a theatre,<br>a pitch.</p></div></div>
+    <figcaption><b>C6</b><span>A torch in the dark</span><p>Only what your light falls on can be read. It wanders by itself until you touch it.</p></figcaption></figure>
+  <figure class="t"><div class="stage c7"><svg viewBox="0 0 400 300" preserveAspectRatio="none"><filter id="cau" x="0" y="0" width="100%" height="100%"><feTurbulence id="turb" type="fractalNoise" baseFrequency="0.018 0.026" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.86  1 0 0 0 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0.05 0.35 1 0.35 0.05 0 0 0"/></feComponentTransfer><feGaussianBlur stdDeviation="0.5"/></filter><rect width="400" height="300" filter="url(#cau)"/></svg></div>
+    <figcaption><b>C7</b><span>Caustics</span><p>The net of light that moving water throws on a pool floor.</p></figcaption></figure>
+  <figure class="t"><div class="stage c8"><div class="beam"></div><div class="prism"></div><div class="fan"></div></div>
+    <figcaption><b>C8</b><span>Through a prism</span><p>One white beam goes in, a fan of colour comes out (near your spectral pick).</p></figcaption></figure>
+  <figure class="t"><div class="stage c9"><i></i><i></i><i></i><div class="word">Nikolas Neofytou</div></div>
+    <figcaption><b>C9</b><span>A curtain of light</span><p>Soft clouds of blue and gold light drift and mix behind the name.</p></figcaption></figure>
+  <figure class="t"><div class="stage c10"><div class="beam"></div><div class="patch"></div><canvas id="dust"></canvas></div>
+    <figcaption><b>C10</b><span>Dust in the sunbeam</span><p>Hammershøi's room (your pick): specks drift and catch the light only inside the beam.</p></figcaption></figure>
+  <figure class="t"><div class="stage c11"><svg viewBox="-70 -150 140 160"><path id="arch" d="M-65 0 V-75 A65 65 0 0 1 65 -75 V0 Z M-23 0 V-42 A23 23 0 0 1 23 -42 V0 Z"/></svg></div>
+    <figcaption><b>C11</b><span>Light writes the mark</span><p>A line of light draws Cinna's arch, holds, and fades.</p></figcaption></figure>
+  <figure class="t"><div class="stage c12"><div class="name">Neofytou</div></div>
+    <figcaption><b>C12</b><span>The sun crosses the page</span><p>Morning to evening in ten seconds: the light warms and the letters' shadow swings.</p></figcaption></figure>
+</main>
+<p class="foot">Tell me the codes you keep (for example "keep C3, C10") and a word on why. Each one is a few lines of CSS and runs on any phone.</p>
+<script>
+// C1: leaves, drawn once as random clusters of leaf shapes
+function leaves(id, seed) {
+  let s = seed; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const svg = document.getElementById(id); let d = '';
+  for (let c = 0; c < 7; c++) {
+    const cx = r() * 400, cy = r() * 200;
+    for (let i = 0; i < 26; i++) {
+      const x = cx + (r() - .5) * 110, y = cy + (r() - .5) * 80, a = r() * Math.PI * 2, L = 10 + r() * 16, W = L * .38;
+      const ca = Math.cos(a), sa = Math.sin(a), tx = x + ca * L, ty = y + sa * L, mx = x + ca * L / 2, my = y + sa * L / 2;
+      d += `M${x.toFixed(1)} ${y.toFixed(1)}Q${(mx - sa * W).toFixed(1)} ${(my + ca * W).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}Q${(mx + sa * W).toFixed(1)} ${(my - ca * W).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}Z`;
+    }
+    d += `M${cx} ${cy - 60}L${cx + 4} ${cy + 40}`;
+  }
+  svg.innerHTML = `<path d="${d}" fill="#5c4a2e" stroke="#5c4a2e" stroke-width="1.5"/>`;
+}
+leaves('lv1', 11); leaves('lv2', 97);
+
+// C6: the torch follows the pointer, and wanders by itself when left alone
+const c6 = document.getElementById('c6'), lit = c6.querySelector('.lit'); let touched = 0;
+const at = (x, y) => { lit.style.setProperty('--mx', x + '%'); lit.style.setProperty('--my', y + '%'); };
+const move = (e) => { const b = c6.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; at((p.clientX - b.left) / b.width * 100, (p.clientY - b.top) / b.height * 100); touched = performance.now(); };
+c6.addEventListener('pointermove', move); c6.addEventListener('touchmove', move, { passive: true });
+
+// C7: the water moves, so the caustic net shifts
+const turb = document.getElementById('turb');
+
+// C10: dust motes, bright only where they cross the beam
+const cv = document.getElementById('dust'), cx = cv.getContext('2d'); let motes = [];
+function sizeDust() { const b = cv.getBoundingClientRect(); cv.width = b.width * devicePixelRatio; cv.height = b.height * devicePixelRatio; motes = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random(), r: .4 + Math.random() * 1.4, vx: (Math.random() - .5) * .006, vy: (Math.random() - .3) * .004, p: Math.random() * 6 })); }
+const inBeam = (x, y) => { const t = x - (1 - y) * 0.47; return Math.max(0, 1 - Math.abs(t - 0.2) / 0.15); };
+sizeDust(); addEventListener('resize', sizeDust);
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0 = performance.now();
+function frame(now) {
+  const t = (now - t0) / 1000;
+  if (now - touched > 2500) at(50 + Math.sin(t * .5) * 30, 50 + Math.sin(t * .37 + 1) * 25);
+  turb.setAttribute('baseFrequency', `${(0.018 + Math.sin(t * .3) * .002).toFixed(4)} ${(0.026 + Math.cos(t * .23) * .003).toFixed(4)}`);
+  const W = cv.width, H = cv.height; cx.clearRect(0, 0, W, H);
+  for (const m of motes) {
+    m.x += m.vx * .016 * 10 + Math.sin(t + m.p) * .0004; m.y += m.vy * .016 * 10 + Math.cos(t * .7 + m.p) * .0003;
+    if (m.x < 0) m.x += 1; if (m.x > 1) m.x -= 1; if (m.y < 0) m.y += 1; if (m.y > 1) m.y -= 1;
+    const b = inBeam(m.x, m.y); if (b <= 0) continue;
+    cx.globalAlpha = b * (.5 + .5 * Math.sin(t * 2 + m.p * 3)); cx.fillStyle = '#fff1d2';
+    cx.beginPath(); cx.arc(m.x * W, m.y * H, m.r * devicePixelRatio, 0, 6.283); cx.fill();
+  }
+  if (!reduced) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// C11: the arch's length for the drawing stroke
+const arch = document.getElementById('arch'); arch.style.setProperty('--len', arch.getTotalLength());
+window.__done = true;
+</script>
+</body></html>
