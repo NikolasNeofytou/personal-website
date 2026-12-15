@@ -2,7 +2,7 @@
 // pours together into that work's mark, holds while its line is read, then lets go and flows on to the next.
 // After his flowing-water board (apelles studies/2026-12-15-flowing-water-sites): he kept Symphony of Vines, OceanX,
 // Igloo, David Li's fluid and Lusion, and dropped every literal picture of water. The flow lives in the material.
-// ?work=<id> starts at a work, ?n=<particles>, ?hold=<seconds>, ?look=glass|beads, ?ground=ruled|plain.
+// ?work=<id> starts at a work, ?n=<particles>, ?hold=<seconds>, ?look=glass|beads, ?ground=ruled|plain, ?shape=stone|form.
 import * as THREE from 'three';
 
 const WORKS = [
@@ -55,7 +55,7 @@ function markPoints(id) {
   }
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   for (let k = 0; k < pts.length; k += 3) { pts[k] -= cx; pts[k + 1] -= cy; }
-  return { pts, h: y1 - y0, w: x1 - x0 };
+  return { pts, h: y1 - y0, w: x1 - x0, cx, cy };
 }
 
 // ---------- set up ----------
@@ -142,6 +142,19 @@ function paintGround() {
   mx.font = `italic 400 ${big * 0.2}px "EB Garamond", Georgia, serif`; mx.fillText('No one steps in the same river twice.', w / 2, cy + big * 0.84);
   mx.globalAlpha = 1; groundTex.needsUpdate = mottoTex.needsUpdate = true;
 }
+const stoneCv = document.createElement('canvas'), stoneTmp = document.createElement('canvas'), stoneTex = new THREE.CanvasTexture(stoneCv);
+let stoneId = null;
+function paintStone(id) {                      // the work's mark in screen space, its shoulders softened, as the stone under the water
+  stoneId = id; if (!id) return;
+  const m = cache[id] || (cache[id] = markPoints(id)), W = Math.round(innerWidth / 2), H = Math.round(innerHeight / 2);
+  const k = Math.min(viewH * 0.42 / m.h, viewW * 0.58 / m.w), cx = phone ? 0 : viewW * 0.12, cy = phone ? viewH * 0.1 : viewH * 0.04;
+  const px = H / viewH, sx = (cx / viewW + 0.5) * W, sy = (0.5 - cy / viewH) * H;
+  for (const c of [stoneCv, stoneTmp]) { c.width = W; c.height = H; }
+  const t = stoneTmp.getContext('2d'); t.fillStyle = '#000'; t.fillRect(0, 0, W, H); t.fillStyle = t.strokeStyle = '#fff';
+  t.setTransform(k * px, 0, 0, -k * px, sx - m.cx * k * px, sy + m.cy * k * px); MARKS[id](t); t.setTransform(1, 0, 0, 1, 0, 0);
+  const c = stoneCv.getContext('2d'); c.filter = `blur(${Math.max(2, H * 0.006)}px)`; c.drawImage(stoneTmp, 0, 0); c.filter = 'none';
+  stoneTex.needsUpdate = true;
+}
 const HALF = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
 let rtA = new THREE.WebGLRenderTarget(4, 4, HALF), rtB = new THREE.WebGLRenderTarget(4, 4, HALF);
 const splat = new THREE.ShaderMaterial({
@@ -151,7 +164,7 @@ const splat = new THREE.ShaderMaterial({
     void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vec4 p0 = projectionMatrix*mv;
       vec4 p1 = projectionMatrix*(modelViewMatrix*vec4(position + vel*0.22, 1.0));
       vec2 d = (p1.xy/p1.w - p0.xy/p0.w) * 0.5 * uScale / 0.9;     // in pixels of the splat target, roughly
-      float base = uSize*3.4*uScale/-mv.z, len = length(d);
+      float base = uSize*4.0*uScale/-mv.z, len = length(d);
       vSt = clamp(1.0 + len/base*1.2, 1.0, 3.0); vDir = len > 1e-4 ? vec2(d.x, -d.y)/len : vec2(1.0,0.0);
       gl_PointSize = base*vSt; gl_Position = p0; }`,
   fragmentShader: `varying vec2 vDir; varying float vSt;
@@ -171,10 +184,13 @@ const blur = new THREE.ShaderMaterial({
       gl_FragColor = vec4(s); }`,
 });
 const glass = new THREE.ShaderMaterial({
-  uniforms: { tThick: { value: null }, tGround: { value: groundTex }, tMotto: { value: mottoTex }, uMotto: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uAspect: { value: 1 } },
+  uniforms: { tThick: { value: null }, tGround: { value: groundTex }, tMotto: { value: mottoTex }, uMotto: { value: 1 }, tStone: { value: null }, uStone: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uAspect: { value: 1 } },
   vertexShader: fsVert,
-  fragmentShader: `uniform sampler2D tThick, tGround, tMotto; uniform float uMotto, uAspect; uniform vec2 uTexel; varying vec2 vUv;
-    float th(vec2 uv){ return 1.0 - exp(-texture2D(tThick,uv).r*8.0); }
+  fragmentShader: `uniform sampler2D tThick, tGround, tMotto, tStone; uniform float uMotto, uAspect, uStone; uniform vec2 uTexel; varying vec2 vUv;
+    // the water's height: its own thickness, raised where it runs over the stone, so the stone shows as a smooth
+    // standing swell in the shape of the work, rippled by the water that keeps running over it
+    float th(vec2 uv){ float w = 1.0 - exp(-texture2D(tThick,uv).r*16.0); float s = texture2D(tStone,uv).r*uStone;
+      return max(w, s*0.78) + w*s*0.22; }
     vec3 back(vec2 uv){ vec3 g = texture2D(tGround,uv).rgb; vec4 m = texture2D(tMotto,uv); return mix(g, m.rgb, m.a*uMotto); }
     void main(){
       float t = th(vUv);
@@ -208,7 +224,7 @@ const quad = new THREE.Mesh(quadGeo, glass), quadScene = new THREE.Scene(); quad
 const blurQuad = new THREE.Mesh(quadGeo, blur), blurScene = new THREE.Scene(); blurScene.add(blurQuad);
 function glassSize() {
   const dpr = renderer.getPixelRatio(), w = Math.max(2, Math.round(innerWidth * dpr / 2)), h = Math.max(2, Math.round(innerHeight * dpr / 2));
-  rtA.setSize(w, h); rtB.setSize(w, h); glass.uniforms.uTexel.value.set(1.5 / w, 1.5 / h); glass.uniforms.uAspect.value = innerWidth / innerHeight;
+  rtA.setSize(w, h); rtB.setSize(w, h); if (stoneId) paintStone(stoneId); glass.uniforms.uTexel.value.set(1.5 / w, 1.5 / h); glass.uniforms.uAspect.value = innerWidth / innerHeight;
   paintGround();
 }
 if (LOOK === 'glass') { glassSize(); addEventListener('resize', glassSize); document.fonts && document.fonts.ready.then(paintGround); ui_motto_hide(); }
@@ -217,6 +233,7 @@ function draw() {
   if (LOOK !== 'glass') { renderer.render(scene, camera); return; }
   const shown = document.getElementById('motto').style.opacity !== '0';
   glass.uniforms.uMotto.value += ((shown ? 1 : 0) - glass.uniforms.uMotto.value) * 0.04;
+  glass.uniforms.tStone.value = stoneTex; glass.uniforms.uStone.value += ((STONE && (phase === 'gather' || phase === 'hold') ? Math.min(1, pull * 1.2) : 0) - glass.uniforms.uStone.value) * 0.05;
   splat.uniforms.uScale.value = mat.uniforms.uScale.value * 0.5;
   renderer.setRenderTarget(rtA); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(splatScene, camera);
   for (let k = 0; k < 3; k++) {
@@ -242,6 +259,47 @@ function setTargets(id) {
   }
 }
 
+// ---------- the work as a stone in the river (default; ?shape=form pours the water into the mark instead) ----------
+// Water keeps no shape of its own. Here none of it is held: each work stands in the current as an unseen stone,
+// and the shape is drawn by the water parting round it, lapping at its edges and closing again behind it.
+const STONE = params.get('shape') !== 'form', STONE_PARTS = params.has('part');   // ?part: the water also parts round it
+const OB = { g: null, n: 0, x0: 0, y0: 0, cell: 1, cx: 0, cy: 0, h: 1 };
+function setStone(id) {
+  const m = cache[id] || (cache[id] = markPoints(id));
+  const k = Math.min(viewH * 0.36 / m.h, viewW * 0.55 / m.w), cx = phone ? 0 : viewW * 0.12, cy = phone ? viewH * 0.1 : viewH * 0.04;
+  const G = 160, pad = 0.18, w = m.w * k, h = m.h * k, size = Math.max(w, h) * (1 + 2 * pad), cell = size / G;
+  const x0 = cx - size / 2, y0 = cy - size / 2, g = new Float32Array(G * G);
+  for (let j = 0; j < m.pts.length; j += 3) {
+    const gi = Math.floor((cx + m.pts[j] * k - x0) / cell), gj = Math.floor((cy + m.pts[j + 1] * k - y0) / cell);
+    if (gi >= 0 && gj >= 0 && gi < G && gj < G) g[gj * G + gi] = 1;
+  }
+  // a signed distance, in world units: positive inside the stone, negative outside (two-pass chamfer each way)
+  const chamfer = (inside) => {
+    const d = new Float32Array(G * G), BIG = 1e6;
+    for (let q = 0; q < G * G; q++) d[q] = (g[q] > 0.5) === inside ? BIG : 0;
+    const A = 1, B = Math.SQRT2;
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) { const q = y * G + x; let v = d[q]; if (!v) continue;
+      if (x > 0) v = Math.min(v, d[q - 1] + A); if (y > 0) { v = Math.min(v, d[q - G] + A); if (x > 0) v = Math.min(v, d[q - G - 1] + B); if (x < G - 1) v = Math.min(v, d[q - G + 1] + B); } d[q] = v; }
+    for (let y = G - 1; y >= 0; y--) for (let x = G - 1; x >= 0; x--) { const q = y * G + x; let v = d[q]; if (!v) continue;
+      if (x < G - 1) v = Math.min(v, d[q + 1] + A); if (y < G - 1) { v = Math.min(v, d[q + G] + A); if (x < G - 1) v = Math.min(v, d[q + G + 1] + B); if (x > 0) v = Math.min(v, d[q + G - 1] + B); } d[q] = v; }
+    return d;
+  };
+  const din = chamfer(true), dout = chamfer(false), sdf = new Float32Array(G * G);
+  for (let q = 0; q < G * G; q++) sdf[q] = (g[q] > 0.5 ? din[q] - 0.5 : 0.5 - dout[q]) * cell;
+  g.set(sdf);
+  Object.assign(OB, { g, n: G, x0, y0, cell, cx, cy, h });
+}
+function stoneAt(x, y, out) {                       // the stone's field (0 outside, 1 deep inside) and its slope
+  const fx = (x - OB.x0) / OB.cell - 0.5, fy = (y - OB.y0) / OB.cell - 0.5, G = OB.n;
+  const i = Math.floor(fx), j = Math.floor(fy);
+  if (!OB.g || i < 1 || j < 1 || i >= G - 2 || j >= G - 2) { out[0] = -1; out[1] = out[2] = 0; return; }
+  const u = fx - i, v = fy - j, g = OB.g, at = (a, b) => g[b * G + a];
+  const f = (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  out[0] = f; out[1] = (at(i + 1, j) - at(i - 1, j) + at(i + 1, j + 1) - at(i - 1, j + 1)) / (4 * OB.cell);
+  out[2] = (at(i, j + 1) - at(i, j - 1) + at(i + 1, j + 1) - at(i + 1, j - 1)) / (4 * OB.cell);
+}
+const SA = [0, 0, 0];
+
 // ---------- the story ----------
 const ui = { work: document.getElementById('work'), motto: document.getElementById('motto'), nav: document.getElementById('nav') };
 WORKS.forEach((w, i) => { const b = document.createElement('button'); b.textContent = w.name; b.onclick = () => go(i); ui.nav.appendChild(b); });
@@ -254,7 +312,7 @@ function show(i) {
   [...ui.nav.children].forEach((b, k) => b.classList.toggle('on', k === i));
 }
 function go(i) { if (i === idx && (phase === 'gather' || phase === 'hold')) return; idx = i; ui.work.classList.remove('on'); phase = 'release-to'; phaseT = 0; }
-setTargets(WORKS[idx].id); show(idx);
+setTargets(WORKS[idx].id); if (STONE) { setStone(WORKS[idx].id); paintStone(WORKS[idx].id); } show(idx);
 if (phase !== 'intro') ui.motto.style.opacity = 0;
 
 // pointer stirs the matter
@@ -275,7 +333,7 @@ function step(dt, t) {
   if (phase === 'intro' && phaseT > T.flow + 1.5) { phase = 'gather'; phaseT = 0; ui.motto.style.opacity = 0; }
   else if (phase === 'gather' && phaseT > T.gather) { phase = 'hold'; phaseT = 0; }
   else if (phase === 'hold' && phaseT > T.hold) { idx = (idx + 1) % WORKS.length; phase = 'release-to'; phaseT = 0; ui.work.classList.remove('on'); }
-  else if (phase === 'release-to' && phaseT > T.release) { setTargets(WORKS[idx].id); show(idx); phase = 'flow'; phaseT = 0; }
+  else if (phase === 'release-to' && phaseT > T.release) { setTargets(WORKS[idx].id); if (STONE) { setStone(WORKS[idx].id); paintStone(WORKS[idx].id); } show(idx); phase = 'flow'; phaseT = 0; }
   else if (phase === 'flow' && phaseT > T.flow) { phase = 'gather'; phaseT = 0; }
   if (phase === 'hold' && phaseT > 0.2 && !ui.work.classList.contains('on')) ui.work.classList.add('on');
   if (phase === 'release-to' && phaseT < dt * 1.5) { for (let i = 0; i < FORM; i++) if (WT[i] > 0.3) { V[i * 3] += 0.8 + Math.random() * 1.0; V[i * 3 + 1] += (Math.random() - 0.5) * 0.8; } }
@@ -291,7 +349,7 @@ function step(dt, t) {
     // the mark is never still: every bead takes a turn of about nine seconds; for the last part of it the bead lets go,
     // is carried off downstream, and another is drawn in from the river, so glass keeps pouring in and out of the shape
     let wt = WT[i];
-    if (i < FORM) {
+    if (i < FORM && !STONE) {
       const turn = (CYC[i] + t / 9) % 1, member = holding && turn > 0.16 ? pull : 0;
       if (wt > 0.6 && member < 0.5 && pull > 0.9) { vx += (0.9 + s) * dt * 8; vy += (s - 0.5) * 0.6 * dt * 8; }   // let go with a push downstream
       wt += (member - wt) * Math.min(1, dt * (member > wt ? 1.6 : 4));
@@ -303,7 +361,10 @@ function step(dt, t) {
     const fx = drift * (0.75 + 0.5 * s) + 0.45 * Math.cos(y * 2.1 + ph) * Math.sin(x * 1.3 - ph * 0.7);
     const fy = 0.45 * 1.3 / 2.1 * Math.sin(y * 2.1 + ph) * Math.cos(x * 1.3 - ph * 0.7) * -1 + 0.08 * Math.sin(z * 2 + x + t * 0.5);
     const fz = 0.12 * Math.sin(x * 0.9 + y * 1.7 + t * 0.4 + s * 6);
-    const by = bandY(x, t), off = y - by, outside = Math.abs(off) - half * (0.7 + 0.45 * s);
+    // with a stone in it the river widens and moves over to meet it, so the stone stands in open water
+    const sp = STONE ? pull : 0;
+    const by = bandY(x, t) * (1 - sp) + (OB.cy + 0.18 * Math.sin(x * 0.5 + t * 0.15)) * sp;
+    const off = y - by, outside = Math.abs(off) - (STONE ? Math.max(half, OB.h * 0.55) : half) * (0.7 + 0.45 * s);
     let ax = (fx - vx) * 1.4, ay = (fy - vy) * 1.4 - (outside > 0 ? Math.sign(off) * outside * 3.5 : 0), az = (fz - vz) * 1.4 - (z > 0.9 ? (z - 0.9) * 3 : z < -2 ? (z + 2) * 3 : 0);
     if (former) {
       const w = 1 - wt, tx = TG[a], ty = TG[a + 1];                // the current loosens its hold as the mark takes them
@@ -312,6 +373,29 @@ function step(dt, t) {
       ax = ax * w + (tx + 0.022 * sw2 - x) * k + 0.12 * wt * (0.6 + 0.4 * sw);
       ay = ay * w + (ty + 0.026 * sw - y) * k;
       az = az * w + (TG[a + 2] + 0.05 * sw - z) * k;
+    }
+    if (STONE && STONE_PARTS && sp > 0.01) {
+      stoneAt(x, y, SA);
+      // near the stone the current turns to run along its face and quickens, as water does round a rock
+      const R = 0.4;
+      if (SA[0] > -R) {
+        const gl0 = Math.hypot(SA[1], SA[2]) + 1e-6, nx = -SA[1] / gl0, ny = -SA[2] / gl0;
+        const wgt = sp * Math.min(1, (SA[0] + R) / R) ** 2, fn = fx * nx + fy * ny;
+        if (fn < 0) {
+          let tx = -ny, ty = nx; if (fx * tx + fy * ty < 0) { tx = -tx; ty = -ty; }
+          const sp2 = Math.hypot(fx, fy) * 1.35;
+          ax += ((tx * sp2) - vx) * 2.2 * wgt - fn * nx * 1.4 * wgt; ay += ((ty * sp2) - vy) * 2.2 * wgt - fn * ny * 1.4 * wgt;
+        }
+      }
+      const edge = 0.05;                                                        // the water's lip stands off the stone by this much
+      if (SA[0] > -edge) {
+        const gl = Math.hypot(SA[1], SA[2]) + 1e-6, ox = -SA[1] / gl, oy = -SA[2] / gl;   // outward from the stone
+        const depth = SA[0] + edge, push = sp * Math.min(40, 30 * depth / edge);
+        ax += ox * push; ay += oy * push;
+        const vn = vx * ox + vy * oy;                                         // what runs into the stone slides along it
+        if (vn < 0) { ax -= vn * ox * 10 * sp; ay -= vn * oy * 10 * sp; }
+        if (SA[0] > 0) { x += ox * SA[0] * 0.5 * sp; y += oy * SA[0] * 0.5 * sp; }   // never left standing inside
+      }
     }
     if (ptr.on) {
       const dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy;
@@ -340,5 +424,5 @@ if (reduced) {                                         // a still: the mark alre
     requestAnimationFrame(frame);
   })(last);
 }
-window.__flux = { step: (dt, t) => step(dt, t), render: () => draw(), state: () => ({ phase, idx, pull }) };
+window.__flux = { P, OB, step: (dt, t) => step(dt, t), render: () => draw(), state: () => ({ phase, idx, pull }) };
 window.__flux.thick = () => { const w = rtA.width, h = rtA.height, b = new Uint16Array(w * h * 4); renderer.readRenderTargetPixels(rtA, 0, 0, w, h, b); let mx = 0, s = 0, c = 0; for (let i = 0; i < b.length; i += 4) { const v = THREE.DataUtils.fromHalfFloat(b[i]); if (v > mx) mx = v; if (v > 0.01) { s += v; c++; } } return { mx, mean: s / Math.max(1, c), cover: c / (w * h) }; };
