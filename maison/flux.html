@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Nikolas Neofytou</title>
+<link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+  @font-face{font-family:"EB Garamond";src:url(../assets/fonts/ebgaramond-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"EB Garamond";src:url(../assets/fonts/ebgaramond-500i.woff2) format("woff2");font-weight:400 500;font-style:italic;font-display:swap}
+  @font-face{font-family:"Commissioner";src:url(../assets/fonts/commissioner-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  :root{--blue:#0D5EAF;--cream:#F7F3EA;--ink:#1d2430}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink)}
+  canvas{position:fixed;inset:0;display:block;touch-action:none}
+  .name{position:fixed;top:calc(env(safe-area-inset-top) + 22px);left:28px;font:400 20px/1 "EB Garamond",serif;letter-spacing:.02em;transition:opacity .8s}
+  .motto{position:fixed;left:0;right:0;top:16vh;text-align:center;pointer-events:none;transition:opacity 1.2s}
+  .motto h1{font:400 clamp(40px,6vw,84px)/1 "EB Garamond",serif;margin:0;letter-spacing:.01em}
+  .motto p{font:italic 400 clamp(15px,1.5vw,19px)/1.5 "EB Garamond",serif;margin:16px 0 0;opacity:.75}
+  .motto p span{display:block;font-size:.85em}
+  .work{text-shadow:0 0 14px var(--cream),0 0 4px var(--cream);position:fixed;left:28px;bottom:calc(env(safe-area-inset-bottom) + 86px);max-width:min(420px,calc(100vw - 56px));opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;pointer-events:none}
+  .work.on{opacity:1;transform:none;pointer-events:auto}
+  .work .for{font:400 12px/1 "Commissioner",sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+  .work h2{font:400 clamp(36px,4.4vw,60px)/1 "EB Garamond",serif;margin:10px 0 0}
+  .work p{font:italic 400 clamp(17px,1.6vw,21px)/1.4 "EB Garamond",serif;margin:10px 0 18px;opacity:.85}
+  .work a{display:inline-block;font:400 14px/1 "Commissioner",sans-serif;letter-spacing:.06em;color:#fff;background:var(--blue);padding:12px 18px;border-radius:999px;text-decoration:none}
+  nav{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 12px}
+  nav button{font:400 15px/1 "EB Garamond",serif;background:none;border:0;color:var(--ink);opacity:.5;padding:8px 9px;cursor:pointer;transition:opacity .4s}
+  nav button:hover{opacity:.85}
+  nav button.on{opacity:1;color:var(--blue)}
+  @media (max-width:700px){.work{left:20px;bottom:calc(env(safe-area-inset-bottom) + 104px)}.name{left:20px}nav button{font-size:14px;padding:7px 6px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="name">Nikolas Neofytou</div>
+<div class="motto" id="motto"><h1>Nikolas Neofytou</h1><p>ποταμῷ οὐκ ἔστιν ἐμβῆναι δὶς τῷ αὐτῷ<span>No one steps in the same river twice.</span></p></div>
+<section class="work" id="work" aria-live="polite"><div class="for"></div><h2></h2><p></p><a href="#">Step in</a></section>
+<nav id="nav" aria-label="Works"></nav>
+<script type="module" src="flux.js"></script>
+</body>
+</html>
