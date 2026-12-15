@@ -2,7 +2,7 @@
 // pours together into that work's mark, holds while its line is read, then lets go and flows on to the next.
 // After his flowing-water board (apelles studies/2026-12-15-flowing-water-sites): he kept Symphony of Vines, OceanX,
 // Igloo, David Li's fluid and Lusion, and dropped every literal picture of water. The flow lives in the material.
-// ?work=<id> starts at a work, ?n=<particles>, ?hold=<seconds>.
+// ?work=<id> starts at a work, ?n=<particles>, ?hold=<seconds>, ?look=glass|beads, ?ground=ruled|plain.
 import * as THREE from 'three';
 
 const WORKS = [
@@ -62,8 +62,8 @@ function markPoints(id) {
 const params = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width:700px)').matches;
-const N = Math.min(60000, +params.get('n') || (phone ? 16000 : 42000));
-const FORM = Math.floor(N * 0.62);                        // how many leave the current to make the mark
+const N = Math.min(60000, +params.get('n') || (phone ? 22000 : 42000));
+const FORM = Math.floor(N * 0.5);                        // how many leave the current to make the mark
 const T = { flow: 3.2, gather: 3.0, hold: +params.get('hold') || 7.5, release: 1.6 };
 
 const canvas = document.getElementById('c');
@@ -112,8 +112,111 @@ const mat = new THREE.ShaderMaterial({
       gl_FragColor = vec4(col,1.0); }`,
 });
 const points = new THREE.Points(geo, mat); points.frustumCulled = false; scene.add(points);
-function sizeUniform() { mat.uniforms.uScale.value = renderer.getPixelRatio() * innerHeight * 0.9; mat.uniforms.uSize.value = phone ? 0.06 : 0.044; }
+function sizeUniform() { mat.uniforms.uScale.value = renderer.getPixelRatio() * innerHeight * 0.9; mat.uniforms.uSize.value = phone ? 0.05 : 0.044; }
 sizeUniform(); addEventListener('resize', sizeUniform);
+
+// ---------- liquid glass (default; ?look=beads shows the plain beads) ----------
+// The beads are splatted as soft blobs into a thickness field, blurred until they melt into one body, and that body
+// is drawn as glass: its slope bends the ground behind it (split a little by colour at the edges), it takes on
+// Athenian blue as it thickens, its rim catches white light, and it casts a blue shadow on the cream.
+const LOOK = params.get('look') || 'glass';
+const ground = document.createElement('canvas'), gx = ground.getContext('2d');
+const motto = document.createElement('canvas'), mx = motto.getContext('2d');
+const groundTex = new THREE.CanvasTexture(ground), mottoTex = new THREE.CanvasTexture(motto);
+const RULED = params.get('ground') !== 'plain';
+function paintGround() {
+  const dpr = renderer.getPixelRatio(), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  ground.width = motto.width = w; ground.height = motto.height = h;
+  gx.fillStyle = '#F7F3EA'; gx.fillRect(0, 0, w, h);
+  if (RULED) {                                   // a fine ruling, so the glass has something to bend
+    gx.strokeStyle = 'rgba(13,94,175,0.075)'; gx.lineWidth = Math.max(1, dpr);
+    const step = Math.round(22 * dpr); for (let y = step / 2; y < h; y += step) { gx.beginPath(); gx.moveTo(0, y); gx.lineTo(w, y); gx.stroke(); }
+  }
+  mx.clearRect(0, 0, w, h); mx.fillStyle = '#1d2430'; mx.textAlign = 'center'; mx.textBaseline = 'alphabetic';
+  const big = Math.min(w * 0.11, 120 * dpr, h * 0.12), cy = h * 0.5;
+  mx.font = `400 ${big}px "EB Garamond", Georgia, serif`; mx.fillText('Nikolas Neofytou', w / 2, cy);
+  mx.globalAlpha = 0.72; mx.font = `italic 400 ${big * 0.24}px "EB Garamond", Georgia, serif`;
+  mx.fillText('ποταμῷ οὐκ ἔστιν ἐμβῆναι δὶς τῷ αὐτῷ', w / 2, cy + big * 0.55);
+  mx.font = `italic 400 ${big * 0.2}px "EB Garamond", Georgia, serif`; mx.fillText('No one steps in the same river twice.', w / 2, cy + big * 0.84);
+  mx.globalAlpha = 1; groundTex.needsUpdate = mottoTex.needsUpdate = true;
+}
+const HALF = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+let rtA = new THREE.WebGLRenderTarget(4, 4, HALF), rtB = new THREE.WebGLRenderTarget(4, 4, HALF);
+const splat = new THREE.ShaderMaterial({
+  uniforms: { uSize: mat.uniforms.uSize, uScale: mat.uniforms.uScale },
+  vertexShader: `uniform float uSize, uScale; attribute float seed;
+    void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = uSize*3.4*uScale/-mv.z; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `void main(){ vec2 c = gl_PointCoord*2.0-1.0; float r2 = dot(c,c); if (r2>1.0) discard; gl_FragColor = vec4(exp(-r2*3.0)); }`,
+  blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false, transparent: true,
+});
+const splatPoints = new THREE.Points(geo, splat); splatPoints.frustumCulled = false;
+const splatScene = new THREE.Scene(); splatScene.add(splatPoints);
+const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quadGeo = new THREE.PlaneGeometry(2, 2);
+const fsVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.0,1.0); }`;
+const blur = new THREE.ShaderMaterial({
+  uniforms: { tSrc: { value: null }, uDir: { value: new THREE.Vector2() } }, vertexShader: fsVert,
+  fragmentShader: `uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+    void main(){ float w[5]; w[0]=0.2270; w[1]=0.1946; w[2]=0.1216; w[3]=0.0541; w[4]=0.0162;
+      float s = texture2D(tSrc,vUv).r*w[0]; for(int i=1;i<5;i++){ s += texture2D(tSrc,vUv+uDir*float(i)).r*w[i] + texture2D(tSrc,vUv-uDir*float(i)).r*w[i]; }
+      gl_FragColor = vec4(s); }`,
+});
+const glass = new THREE.ShaderMaterial({
+  uniforms: { tThick: { value: null }, tGround: { value: groundTex }, tMotto: { value: mottoTex }, uMotto: { value: 1 }, uTexel: { value: new THREE.Vector2() }, uAspect: { value: 1 } },
+  vertexShader: fsVert,
+  fragmentShader: `uniform sampler2D tThick, tGround, tMotto; uniform float uMotto, uAspect; uniform vec2 uTexel; varying vec2 vUv;
+    float th(vec2 uv){ return 1.0 - exp(-texture2D(tThick,uv).r*8.0); }
+    vec3 back(vec2 uv){ vec3 g = texture2D(tGround,uv).rgb; vec4 m = texture2D(tMotto,uv); return mix(g, m.rgb, m.a*uMotto); }
+    void main(){
+      float t = th(vUv);
+      float dx = th(vUv+vec2(uTexel.x,0.0)) - th(vUv-vec2(uTexel.x,0.0));
+      float dy = th(vUv+vec2(0.0,uTexel.y)) - th(vUv-vec2(0.0,uTexel.y));
+      vec3 n = normalize(vec3(-dx*13.0, -dy*13.0, 1.0));
+      float a = smoothstep(0.42, 0.5, t);
+      // the ground, with the body's shadow falling down and to the right, tinted by the blue it passed through
+      float sh = th(vUv + vec2(-0.010/uAspect, 0.016));
+      vec3 bg = back(vUv) * mix(vec3(1.0), vec3(0.80,0.87,0.97), smoothstep(0.25,0.75,sh)*0.55*(1.0-a));
+      // light gathered by the lens onto the ground just inside the shadow: a soft caustic
+      float ca = smoothstep(0.35,0.6,th(vUv + vec2(-0.006/uAspect, 0.010))) * (1.0-smoothstep(0.25,0.5,t));
+      bg -= vec3(0.10,0.05,0.0)*ca*0.25;   // a faint blue cast where the light came through
+      // through the glass: bent ground, split by colour, absorbed towards Athenian blue as it thickens
+      vec2 off = n.xy * (0.05 + 0.03*t) * vec2(1.0/uAspect, 1.0);
+      vec3 col = vec3(back(vUv - off*1.00).r, back(vUv - off*1.06).g, back(vUv - off*1.13).b);
+      vec3 absorb = exp(-vec3(0.85,0.36,0.08) * smoothstep(0.5,1.0,t));
+      col *= absorb; col = mix(col, vec3(0.051,0.369,0.686), 0.04 + 0.08*smoothstep(0.6,1.0,t));
+      float fres = pow(1.0 - n.z, 1.6);
+      vec3 L = normalize(vec3(-0.45,0.6,0.66)); vec3 H = normalize(L + vec3(0,0,1));
+      float spec = pow(max(dot(n,H),0.0), 90.0)*1.4 + pow(max(dot(n,H),0.0), 12.0)*0.12;
+      float rim = smoothstep(0.42,0.46,t) * (1.0 - smoothstep(0.46,0.56,t));
+      float band = smoothstep(0.5,0.6,t) * (1.0 - smoothstep(0.62,0.8,t));   // the darker band just inside the lip, where the edge bends the most     // the bright lip at the edge
+      col *= 1.0 - band*0.22*vec3(1.0,0.8,0.5);
+      col = mix(col, vec3(0.98,0.99,1.0), clamp(fres*0.28 + rim*0.75, 0.0, 0.9));
+      col += vec3(1.0)*spec;
+      gl_FragColor = vec4(mix(bg, col, a), 1.0);
+    }`,
+});
+const quad = new THREE.Mesh(quadGeo, glass), quadScene = new THREE.Scene(); quadScene.add(quad);
+const blurQuad = new THREE.Mesh(quadGeo, blur), blurScene = new THREE.Scene(); blurScene.add(blurQuad);
+function glassSize() {
+  const dpr = renderer.getPixelRatio(), w = Math.max(2, Math.round(innerWidth * dpr / 2)), h = Math.max(2, Math.round(innerHeight * dpr / 2));
+  rtA.setSize(w, h); rtB.setSize(w, h); glass.uniforms.uTexel.value.set(1.5 / w, 1.5 / h); glass.uniforms.uAspect.value = innerWidth / innerHeight;
+  paintGround();
+}
+if (LOOK === 'glass') { glassSize(); addEventListener('resize', glassSize); document.fonts && document.fonts.ready.then(paintGround); ui_motto_hide(); }
+function ui_motto_hide() { const m = document.getElementById('motto'); m.style.color = 'transparent'; m.dataset.glass = '1'; }
+function draw() {
+  if (LOOK !== 'glass') { renderer.render(scene, camera); return; }
+  const shown = document.getElementById('motto').style.opacity !== '0';
+  glass.uniforms.uMotto.value += ((shown ? 1 : 0) - glass.uniforms.uMotto.value) * 0.04;
+  splat.uniforms.uScale.value = mat.uniforms.uScale.value * 0.5;
+  renderer.setRenderTarget(rtA); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(splatScene, camera);
+  for (let k = 0; k < 3; k++) {
+    const s = (1.4 + k * 1.1) * (phone ? 0.6 : 1);
+    blur.uniforms.tSrc.value = rtA.texture; blur.uniforms.uDir.value.set(s / rtA.width, 0); renderer.setRenderTarget(rtB); renderer.render(blurScene, quadCam);
+    blur.uniforms.tSrc.value = rtB.texture; blur.uniforms.uDir.value.set(0, s / rtA.height); renderer.setRenderTarget(rtA); renderer.render(blurScene, quadCam);
+  }
+  renderer.setRenderTarget(null); renderer.setClearColor(0xF7F3EA, 1);
+  glass.uniforms.tThick.value = rtA.texture; renderer.render(quadScene, quadCam);
+}
 
 // ---------- the marks as targets ----------
 const cache = {};
@@ -205,13 +308,14 @@ let last = performance.now(), clock = 0;
 if (reduced) {                                         // a still: the mark already made, the current at rest
   phase = 'hold'; pull = 1; ui.motto.style.opacity = 0; ui.work.classList.add('on');
   for (let n = 0; n < 400; n++) step(1 / 60, n / 60);
-  renderer.render(scene, camera);
-  ui.nav.addEventListener('click', () => requestAnimationFrame(() => { phase = 'hold'; setTargets(WORKS[idx].id); show(idx); pull = 1; for (let n = 0; n < 300; n++) step(1 / 60, n / 60); phase = 'hold'; ui.work.classList.add('on'); renderer.render(scene, camera); }));
+  draw();
+  ui.nav.addEventListener('click', () => requestAnimationFrame(() => { phase = 'hold'; setTargets(WORKS[idx].id); show(idx); pull = 1; for (let n = 0; n < 300; n++) step(1 / 60, n / 60); phase = 'hold'; ui.work.classList.add('on'); draw(); }));
 } else {
   (function frame(now) {
     const dt = Math.min(0.033, (now - last) / 1000); last = now; clock += dt;
-    if (!document.hidden) { step(dt, clock); renderer.render(scene, camera); }
+    if (!document.hidden) { step(dt, clock); draw(); }
     requestAnimationFrame(frame);
   })(last);
 }
-window.__flux = { step: (dt, t) => step(dt, t), render: () => renderer.render(scene, camera), state: () => ({ phase, idx, pull }) };
+window.__flux = { step: (dt, t) => step(dt, t), render: () => draw(), state: () => ({ phase, idx, pull }) };
+window.__flux.thick = () => { const w = rtA.width, h = rtA.height, b = new Uint16Array(w * h * 4); renderer.readRenderTargetPixels(rtA, 0, 0, w, h, b); let mx = 0, s = 0, c = 0; for (let i = 0; i < b.length; i += 4) { const v = THREE.DataUtils.fromHalfFloat(b[i]); if (v > mx) mx = v; if (v > 0.01) { s += v; c++; } } return { mx, mean: s / Math.max(1, c), cover: c / (w * h) }; };
