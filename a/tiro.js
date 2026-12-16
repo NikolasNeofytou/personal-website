@@ -7,10 +7,45 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const NS = 'http://www.w3.org/2000/svg';
 
-  // the phone rings in the kitchen, three times, then Tiro answers
+  // the opening: the stylus mark carried out to the edges (as on the home screen); the phone rings at its point
+  // three times, then the bands light from the core outward and Tiro answers
   const film = document.querySelector('.ti-film');
-  if (still) film.classList.add('done');
-  else { requestAnimationFrame(() => film.classList.add('play')); setTimeout(() => film.classList.add('done'), 3600); }
+  (async () => {
+    const g = film.querySelector('.world'), svg = film.querySelector('.art');
+    const mk = (p, n, a) => { const e = p.appendChild(document.createElementNS(NS, n)); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
+    const src = await fetch('art-tiro.svg').then((r) => r.text());
+    const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+    const U = 1024 / 288, pts = [...doc.querySelectorAll('polygon')].map((p) => ({ fill: p.getAttribute('fill'), P: p.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number)) }));
+    const ax = [250, -433], len = Math.hypot(...ax), dir = [ax[0] / len, ax[1] / len];
+    const far = (P) => P.map(([x, y], i) => (i === 0 || i === 4 ? [x + dir[0] * 6000, y + dir[1] * 6000] : [x, y]));
+    const poly = (P, fill, cls, i) => mk(g, 'polygon', { points: far(P).map(([x, y]) => `${(x * U).toFixed(1)},${(y * U).toFixed(1)}`).join(' '), fill, class: cls, style: `--i:${i}` });
+    mk(g, 'rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#0F1B28' });
+    const A = pts[0].P, B = pts[1].P, OUT = 9;
+    for (let k = OUT; k >= 1; k--) {
+      const f = k * (1 + k * 0.18), u = k / OUT;
+      poly(A.map(([x, y], i) => [x + (x - B[i][0]) * f * 1.6, y + (y - B[i][1]) * f * 1.6]), k % 2 ? mix('#163454', '#0f1b28', u) : mix('#132c47', '#0f1b28', u), 'out', k);
+    }
+    pts.forEach(({ P, fill }, i) => poly(P, fill, 'band', pts.length - 1 - i));
+    const line = doc.querySelector('path'), d = line.getAttribute('d').match(/[-\d.]+/g).map(Number);
+    mk(g, 'path', { d: `M${d[0] * U} ${d[1] * U}L${(d[2] + dir[0] * 6000) * U} ${(d[3] + dir[1] * 6000) * U}`, stroke: line.getAttribute('stroke'), 'stroke-width': 8 * U, class: 'band', style: '--i:5' });
+    // the point, where the call comes in
+    const [tx, ty] = [96 * U, 236 * U];
+    for (let i = 0; i < 3; i++) mk(g, 'circle', { cx: tx, cy: ty, r: 110, class: 'ring', style: `--i:${i}` });
+    const pill = mk(g, 'g', { class: 'answered', transform: `translate(${tx + 60} ${ty + 70})` });
+    mk(pill, 'rect', { x: 0, y: -46, width: 330, height: 92, rx: 46 });
+    mk(pill, 'text', { x: 165, y: 14 }).textContent = 'Tiro answered';
+    // place the icon square: right of the words on a wide screen, high on a phone
+    const fit = () => {
+      const W = svg.clientWidth, H = svg.clientHeight, phone = W < 820;
+      const s = phone ? Math.min(W * 0.78, H * 0.42) : Math.min(H * 0.66, W * 0.42);
+      const cx = phone ? W * 0.56 : W * 0.66, cy = phone ? H * 0.34 : H * 0.46;
+      g.setAttribute('transform', `translate(${cx - s / 2} ${cy - s / 2}) scale(${s / 1024})`);
+    };
+    fit(); addEventListener('resize', fit);
+    if (still) { film.classList.add('play', 'done'); return; }
+    requestAnimationFrame(() => film.classList.add('play')); setTimeout(() => film.classList.add('done'), 3300);
+  })();
 
   // the stylus: the brand's bands, cut to a hand's length, with a flat end for smoothing
   const BANDS = [

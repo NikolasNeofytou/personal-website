@@ -168,16 +168,25 @@
       g.append(el('path', { d: `M${d[0] * U} ${d[1] * U}L${(d[2] + dir[0] * 6000) * U} ${(d[3] + dir[1] * 6000) * U}`, stroke: line.getAttribute('stroke'), 'stroke-width': 8 * U, 'data-k': 0 }));
     },
 
-    // Gorgias: the cross in its laurel. Outward the wreath rings again and again, like a bell's sound.
-    async gorgias(g) {
-      const D = await art('gorgias');
-      const defs = el('defs', {}), wreath = el('path', { id: 'go-w', d: D.layers[0].d }); defs.append(wreath); g.append(defs);
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: D.bg, 'data-k': 99 }));
-      for (let k = 7; k >= 1; k--) {
-        const s = Math.pow(1.62, k), u = k / 7;
-        g.append(el('use', { href: '#go-w', fill: mix('#33655a', '#101b23', u), transform: `translate(512 493) scale(${s}) translate(-512 -493)`, 'data-k': k }));
+    // Gorgias: the nested Greek cross from the brand study (art-gorgias.svg, 288 grid): five bands, lapis to a warm
+    // core, round a gold door. Its arms already run off all four edges; outward the bands keep widening, each a step
+    // darker, until the night of the church closes the corners.
+    gorgias(g) {
+      const U = 1024 / 288, C = 144 * U, FAR = 40000;
+      const cross = (hw, fill, k) => {
+        const w = hw * U;
+        g.append(el('rect', { x: C - w, y: -FAR, width: 2 * w, height: 2 * FAR, fill, 'data-k': k }),
+          el('rect', { x: -FAR, y: C - w, width: 2 * FAR, height: 2 * w, fill, 'data-k': k }));
+      };
+      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: '#0E1420', 'data-k': 99 }));
+      // past the outermost band (62) each step is wider than the last, as the icon's own steps grow outward
+      const OUT = 11;
+      for (let k = OUT; k >= 1; k--) {
+        const hw = 62 + 12 * k * (1 + 0.16 * k), u = k / OUT;
+        cross(hw, k % 2 ? mix('#1b2a4c', '#0e1420', u) : mix('#172440', '#0e1420', u), k);
       }
-      D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
+      [[62, '#1F2F55'], [50, '#2F477C'], [38, '#5470A6'], [27, '#9AAED0'], [17, '#EFE4C6']].forEach(([hw, f]) => cross(hw, f, 0));
+      g.append(el('rect', { x: 133 * U, y: 133 * U, width: 22 * U, height: 22 * U, fill: '#D0AC58', 'data-k': 0 }));
     },
   };
 
