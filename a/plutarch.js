@@ -1,26 +1,24 @@
-/* Plutarch's page. The film builds the mark, direction C of plutarch-logo (Parallel lives): on Prussian ink, the faint
-   lines of Plutarch's own Life of Alexander; two columns rise, the lintel comes down on them, the one warm note lands
-   between, and more pairs stand outward under the lintel, each fainter. The scenes below use the dictionary's real
+/* Plutarch's page. The film builds the mark from the Apelles study (2026-12-13, the nested Π, his pick B): the door
+   first, then each band of the Π from the inside out, on past the icon's edges. The scenes below use the dictionary's real
    behaviour and data (plutarch README, lib/readings.ts, lib/cypriot-rules.ts, data/seed-words.json, ADR 002). */
 (() => {
   const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (p, n, a = {}, txt) => { const e = p.appendChild(document.createElementNS(NS, n)); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; return e; };
   const PAPER = '#F5F7F9', WARM = '#E8967A';
 
-  // the film, in the icon's 96-unit grid: lintel y 26 (8 thick, x 20–76), columns at x 34 and 62 from y 30 to 74, dot (48, 54)
-  const film = document.querySelector('.pl-film'), svg = film.querySelector('.stage');
-  const T = 'Τὸν Ἀλεξάνδρου τοῦ βασιλέως βίον καὶ τὸν Καίσαρος, ὑφ᾽ οὗ κατελύθη Πομπήιος, ἐν τούτῳ τῷ βιβλίῳ γράφοντες, διὰ τὸ πλῆθος τῶν ὑποκειμένων πράξεων οὐδὲν ἄλλο προεροῦμεν ἢ παραιτησόμεθα τοὺς ἀναγινώσκοντας, ἐὰν μὴ πάντα μηδὲ καθ᾽ ἕκαστον ἐξειργασμένως τι τῶν περιβοήτων ἀπαγγέλλωμεν. ';
-  const text = el(svg, 'g', { class: 'lines' });
-  for (let i = -9; i < 18; i++) { const off = ((i * 53) % T.length + T.length) % T.length; el(text, 'text', { x: -520, y: i * 15, style: `--i:${i + 9}` }, (T.slice(off) + T + T).slice(0, 230)); }
-  const W = 8, beam = el(svg, 'g', { class: 'beam' });
-  el(beam, 'rect', { x: -480, y: 22, width: 1056, height: W, class: 'run' });
-  const pairs = el(svg, 'g', { class: 'pairs' });
-  for (let k = 1; k <= 7; k++) for (const side of [-1, 1]) for (const x of [34, 62]) el(pairs, 'rect', { x: x + side * k * 84 - W / 2, y: 30, width: W, height: 44, style: `--k:${k};--a:${(0.42 * Math.pow(0.7, k - 1)).toFixed(3)}` });
-  const mark = el(svg, 'g', { class: 'mark' });
-  el(mark, 'rect', { x: 30, y: 30, width: W, height: 44, class: 'col c1' });
-  el(mark, 'rect', { x: 58, y: 30, width: W, height: 44, class: 'col c2' });
-  el(mark, 'rect', { x: 20, y: 22, width: 56, height: W, class: 'lintel' });
-  el(mark, 'circle', { cx: 48, cy: 54, r: 4.5, class: 'dot', fill: WARM });
+  // the film: the nested Π of the Apelles study (his pick B), built band by band from the door outward, then
+  // carried on past the icon's edges, each band a shade nearer the ink
+  const film = document.querySelector('.pl-film'), svg = film.querySelector('.stage'), INK = '#0F1E2C';
+  const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
+  const world = el(svg, 'g', { class: 'world' });
+  const OUT = 9, BANDS = [[25, 116.3, '#C9D6E2'], [51, 94.2, '#8FA9C0'], [77, 72.1, '#557592'], [103, 50, '#2B5478']];
+  for (let k = 1; k <= OUT; k++) BANDS.push([103 + 26 * k, 50 - 22.1 * k, k % 2 ? mix('#22466a', INK, k / OUT) : mix('#1b3a58', INK, k / OUT)]);
+  for (let i = BANDS.length - 1; i >= 0; i--) {
+    const [hw, t, f] = BANDS[i];
+    el(world, 'path', { d: `M${144 - hw - 13} ${t}H${144 + hw + 13}V${t + 22.1}H${144 + hw}V4000H${144 - hw}V${t + 22.1}H${144 - hw - 13}Z`, fill: f, class: 'b', style: `--i:${i}` });
+  }
+  el(world, 'rect', { x: 119, y: 138.4, width: 50, height: 4000, fill: '#EEF2F6', class: 'b', style: '--i:-1' });
+  el(world, 'rect', { x: 132, y: 154, width: 24, height: 4000, fill: INK, class: 'door' });
   let tm = [];
   const play = () => {
     tm.forEach(clearTimeout); tm = [];

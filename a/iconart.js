@@ -9,6 +9,29 @@
   const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
 
   const ART = {
+    // Apelles: no app icon, so its mark is its palette: Pliny's four colours laid as brush strokes. Inside the icon
+    // square they are whole; outward the same strokes run on across the screen and fade.
+    apelles(g) {
+      const defs = el('defs', {}), f = el('filter', { id: 'ap-brush', filterUnits: 'userSpaceOnUse', x: -8000, y: -3000, width: 17000, height: 7000 });
+      f.append(el('feTurbulence', { type: 'fractalNoise', baseFrequency: '.006 .05', numOctaves: 3, seed: 7 }), el('feDisplacementMap', { in: 'SourceGraphic', scale: 34 }));
+      const fx = el('linearGradient', { id: 'ap-mx', x1: -1500, x2: 2524, y1: 0, y2: 0, gradientUnits: 'userSpaceOnUse' });
+      [[0, 0], [0.36, 1], [0.64, 1], [1, 0]].forEach(([o, a]) => fx.append(el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a })));
+      const m = el('mask', { id: 'ap-m', maskUnits: 'userSpaceOnUse', x: -8000, y: -8000, width: 17000, height: 17000 });
+      m.append(el('rect', { x: -8000, y: -8000, width: 17000, height: 17000, fill: 'url(#ap-mx)' }));
+      defs.append(f, fx, m); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#1C1B1A', 'data-k': 99 }));
+      const S = [ // white earth, yellow ochre, red ochre across; carbon black cuts down through them
+        ['M-6000 330 C -3000 230, -1200 420, 200 300 S 900 250, 1300 320 S 4000 420, 7000 300', '#E9E2D0', 170],
+        ['M-6000 520 C -2600 600, -900 420, 300 520 S 1000 580, 1400 500 S 4200 430, 7000 540', '#C79A3B', 160],
+        ['M-6000 740 C -3200 680, -1000 820, 250 720 S 900 690, 1350 760 S 4300 820, 7000 700', '#9E4A2F', 170],
+        ['M2600 -900 C 1800 -200, 1300 200, 900 420 S 300 800, -200 1150 S -1400 1900, -2200 2600', '#1C1B1A', 90]];
+      S.forEach(([d, c, w], i) => g.append(el('path', { d, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', filter: 'url(#ap-brush)', mask: 'url(#ap-m)', 'data-k': i + 1 })));
+      const own = el('g', { 'clip-path': 'url(#ap-own)', 'data-k': 0 }), cp = el('clipPath', { id: 'ap-own' });
+      cp.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, rx: 230 })); defs.append(cp);
+      own.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, fill: '#1C1B1A' }));
+      S.forEach(([d, c, w]) => own.append(el('path', { d, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', filter: 'url(#ap-brush)' })));
+      g.append(own);
+    },
     // Cinna: an arch inside an arch, down to a door. Outward, each arch is a fifth wider and a shade darker, and the
     // legs run on down past the icon's floor.
     cinna(g) {
@@ -80,37 +103,20 @@
     // Plutarch: the Π as the first letter of a page. Around it, Plutarch's own opening to Alexander:
     // "we are not writing histories, but lives".
     plutarch(g) {
-      // Plutarch's mark, Parallel lives: Π as two columns under one lintel, Prussian ink on cool paper, the one warm
-      // note between them. Outward the lintel runs on across the screen and more pairs of columns stand under it,
-      // fading into the ink, over the faint lines of the Life of Alexander.
-      const INK = '#0F1E2C', PAPER = '#F5F7F9', WARM = '#E8967A', S = 1024 / 96;
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: INK, 'data-k': 99 }));
-      const T = 'Τὸν Ἀλεξάνδρου τοῦ βασιλέως βίον καὶ τὸν Καίσαρος, ὑφ᾽ οὗ κατελύθη Πομπήιος, ἐν τούτῳ τῷ βιβλίῳ γράφοντες, διὰ τὸ πλῆθος τῶν ὑποκειμένων πράξεων οὐδὲν ἄλλο προεροῦμεν ἢ παραιτησόμεθα τοὺς ἀναγινώσκοντας, ἐὰν μὴ πάντα μηδὲ καθ᾽ ἕκαστον ἐξειργασμένως τι τῶν περιβοήτων ἀπαγγέλλωμεν, ἀλλὰ τὰ πλεῖστα ἐπιτέμνοντες, μὴ συκοφαντεῖν. οὔτε γὰρ ἱστορίας γράφομεν, ἀλλὰ βίους, οὔτε ταῖς ἐπιφανεστάταις πράξεσι πάντως ἔνεστι δήλωσις ἀρετῆς ἢ κακίας, ἀλλὰ πρᾶγμα βραχὺ πολλάκις καὶ ῥῆμα καὶ παιδιά τις ἔμφασιν ἤθους ἐποίησε μᾶλλον ἢ μάχαι μυριόνεκροι καὶ παρατάξεις αἱ μέγισται καὶ πολιορκίαι πόλεων. ';
-      for (let i = -14; i < 22; i++) {
-        const y = 512 + i * 150, off = ((i * 97) % T.length + T.length) % T.length;
-        const t = el('text', { x: -6000, y, 'font-size': 104, 'font-family': "'EB Garamond', Georgia, serif", fill: PAPER, 'fill-opacity': 0.05, 'data-k': 1 + Math.min(10, Math.abs(i)) });
-        t.textContent = (T.slice(off) + T + T + T).slice(0, 640); g.append(t);
-      }
-      const W = 8 * S, LY = 26 * S, TOP = 30 * S, FOOT = 74 * S, L = 34 * S, R = 62 * S, GAP = R - L;
-      // the lintel, carried on to both edges, brightest over the icon
-      const beam = el('linearGradient', { id: 'pl-beam', x1: -6000, y1: 0, x2: 7024, y2: 0, gradientUnits: 'userSpaceOnUse' });
-      [[0, 0], [0.4, 0.18], [0.47, 0.5], [0.53, 0.5], [0.6, 0.18], [1, 0]].forEach(([o, a]) => beam.append(el('stop', { offset: o, 'stop-color': PAPER, 'stop-opacity': a })));
-      const defs = el('defs', {}); defs.append(beam); g.append(defs);
-      g.append(el('rect', { x: -6000, y: LY - W / 2, width: 13024, height: W, fill: 'url(#pl-beam)', 'data-k': 2 }));
-      // pairs of columns outward, each a step fainter
-      for (let k = 12; k >= 1; k--) {
-        const a = (0.42 * Math.pow(0.7, k - 1)).toFixed(3);
-        for (const side of [-1, 1]) {
-          for (const x of [L, R]) {
-            const cx = x + side * k * 3 * GAP;
-            g.append(el('rect', { x: cx - W / 2, y: TOP, width: W, height: FOOT - TOP, fill: PAPER, 'fill-opacity': a, 'data-k': k }));
-          }
-        }
-      }
-      // the icon itself
-      g.append(el('rect', { x: 20 * S, y: LY - W / 2, width: 56 * S, height: W, fill: PAPER, 'data-k': 0 }));
-      for (const x of [L, R]) g.append(el('rect', { x: x - W / 2, y: TOP, width: W, height: FOOT - TOP, fill: PAPER, 'data-k': 0 }));
-      g.append(el('circle', { cx: 48 * S, cy: 54 * S, r: 4.5 * S, fill: WARM, 'data-k': 0 }));
+      // Plutarch's mark from the Apelles study (2026-12-13, his pick B): a Π nested in four bands, each capital
+      // overhanging its column, dark to light inward, a dark door at the foot. Outward the same Π keeps nesting, each
+      // band wider by the same step and a shade nearer the ink, its columns running on down past the icon.
+      const INK = '#0F1E2C', U = 1024 / 288, FAR = 40000;
+      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: INK, 'data-k': 99 }));
+      const band = (hw, top, fill, k) => {
+        const p = el('path', { d: `M${(144 - hw - 13) * U} ${top * U}H${(144 + hw + 13) * U}V${(top + 22.1) * U}H${(144 + hw) * U}V${FAR}H${(144 - hw) * U}V${(top + 22.1) * U}H${(144 - hw - 13) * U}Z`, fill, 'data-k': k });
+        g.append(p);
+      };
+      const OUT = 11;
+      for (let k = OUT; k >= 1; k--) band(103 + 26 * k, 50 - 22.1 * k, k % 2 ? mix('#22466a', INK, k / OUT) : mix('#1b3a58', INK, k / OUT), k);
+      [[103, 50, '#2B5478'], [77, 72.1, '#557592'], [51, 94.2, '#8FA9C0'], [25, 116.3, '#C9D6E2']].forEach(([hw, t, f]) => band(hw, t, f, 0));
+      g.append(el('rect', { x: 119 * U, y: 138.4 * U, width: 50 * U, height: FAR, fill: '#EEF2F6', 'data-k': 0 }));
+      g.append(el('rect', { x: 132 * U, y: 154 * U, width: 24 * U, height: FAR, fill: INK, 'data-k': 0 }));
     },
 
     // fons: the fountain's jet climbs, turns over and falls into its pool. Outward the pool's rings keep spreading
