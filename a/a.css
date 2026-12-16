@@ -461,3 +461,28 @@ details.curious dd { margin: 0; }
   .island .guides { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .arch .pst, .arch .mk, .window .notes li, .night .beats li { transition: none; } }
+
+/* Home: each work opens like an app (launch.js): the film fills the screen, then crops into the icon */
+.launch { position: relative; overflow: hidden; isolation: isolate; }
+.launch .slot { display: block; width: min(260px, 52vw); aspect-ratio: 1; border-radius: 22.5%; overflow: hidden; box-shadow: 0 30px 80px -24px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.06); }
+.launch .slot svg { display: block; width: 100%; height: 100%; }
+.launch .stage { position: absolute; inset: 0; z-index: 2; background: #0f3b40; pointer-events: none; clip-path: inset(0 0 0 0 round 0px);
+  transition: clip-path 1.15s cubic-bezier(.7,0,.2,1), opacity .45s ease 1.05s; }
+.launch .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transform: scale(1.18); transform-origin: 50% 30%;
+}
+.launch .pw { position: absolute; inset: 0; transform-origin: var(--ax, 50%) var(--ay, 50%); transition: transform 1.15s cubic-bezier(.7,0,.2,1); }
+.launch .arches { position: absolute; left: 50%; top: 50%; width: min(64svh, 78vw); height: min(64svh, 78vw); transform: translate(-50%, -50%); overflow: visible; }
+.launch .arches g { transform-origin: 512px 930px; transform-box: view-box; }
+.launch .arches path { transform-origin: 512px 1024px; transform-box: view-box; opacity: 0; }
+.launch .words { opacity: 0; transform: translateY(20px); transition: opacity .8s ease .5s, transform .8s cubic-bezier(.2,.8,.2,1) .5s; }
+.launch.play .arches path { animation: arch-in .7s cubic-bezier(.2,.8,.2,1) forwards; }
+.launch.play .arches .a1 { animation-delay: .12s } .launch.play .arches .a2 { animation-delay: .24s } .launch.play .arches .a3 { animation-delay: .36s }
+.launch.play .arches .a4 { animation-delay: .48s } .launch.play .arches .a5 { animation-delay: .6s }
+.launch.play .arches { animation: fade .35s ease 3.05s forwards; }
+.launch.play .arches g { animation: through 1.7s cubic-bezier(.7,0,.2,1) 1.75s forwards; }
+.launch.play .poster { opacity: 1; animation: settle 2.3s cubic-bezier(.2,.6,.2,1) 1.9s forwards; }
+/* the crop: the whole frame closes onto the icon while the picture moves so its first arch lands in it, then the icon takes over */
+.launch.crop .stage { clip-path: var(--clip); opacity: 0; }
+.launch.crop .pw { transform: var(--land); }
+.launch.crop .words, .launch.done .words { opacity: 1; transform: none; }
+.launch.done .stage { display: none; }
