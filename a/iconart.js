@@ -145,17 +145,27 @@
       g.append(own);
     },
 
-    // Tiro (placeholder until the brand study picks a mark): Tiro's own shorthand sign for "and", ⁊, on a night
-    // tile. Outward the tile rings again and again, like a phone heard across the room.
-    tiro(g) {
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#070d1c', 'data-k': 99 }));
-      for (let k = 12; k >= 1; k--) {
-        const s = 1024 * Math.pow(1.3, k), u = k / 12;
-        g.append(el('rect', { x: 512 - s / 2, y: 512 - s / 2, width: s, height: s, rx: s * 0.225, fill: k % 2 ? mix('#16264a', '#08101f', u) : mix('#122041', '#0a1324', u), 'data-k': k }));
+    // Tiro: the stylus from the brand study (art-tiro.svg, 288 grid): bands of the blue-hour sea, dark to light,
+    // round the deep line down the shaft. Outward the bands keep widening and darkening, and the shaft runs on up
+    // off the screen.
+    async tiro(g) {
+      const src = await fetch('art-tiro.svg').then((r) => r.text());
+      const svg = new DOMParser().parseFromString(src, 'image/svg+xml');
+      const U = 1024 / 288, pts = [...svg.querySelectorAll('polygon')].map((p) => ({ fill: p.getAttribute('fill'), P: p.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number)) }));
+      const ax = [250, -433], len = Math.hypot(...ax), dir = [ax[0] / len, ax[1] / len];
+      // carry each band's two far points on up the shaft, far past the screen
+      const far = (P) => P.map(([x, y], i) => (i === 0 || i === 4 ? [x + dir[0] * 6000, y + dir[1] * 6000] : [x, y]));
+      const poly = (P, fill, k) => g.append(el('polygon', { points: far(P).map(([x, y]) => `${(x * U).toFixed(1)},${(y * U).toFixed(1)}`).join(' '), fill, 'data-k': k }));
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#0F1B28', 'data-k': 99 }));
+      // outward bands: each step as far again beyond the outermost as it lies beyond the next, growing a little
+      const A = pts[0].P, B = pts[1].P, OUT = 9;
+      for (let k = OUT; k >= 1; k--) {
+        const f = k * (1 + k * 0.18), u = k / OUT;
+        poly(A.map(([x, y], i) => [x + (x - B[i][0]) * f * 1.6, y + (y - B[i][1]) * f * 1.6]), k % 2 ? mix('#163454', '#0f1b28', u) : mix('#132c47', '#0f1b28', u), k);
       }
-      g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, rx: 230, fill: '#0F1B36', 'data-k': 0 }));
-      g.append(el('rect', { x: 300, y: 296, width: 424, height: 92, rx: 10, fill: '#F4EEE3', 'data-k': 0 }));
-      g.append(el('path', { d: 'M632 388H724L566 770H474Z', fill: '#E8A33D', 'data-k': 0 }));
+      pts.forEach(({ P, fill }) => poly(P, fill, 0));
+      const line = svg.querySelector('path'), d = line.getAttribute('d').match(/[-\d.]+/g).map(Number);
+      g.append(el('path', { d: `M${d[0] * U} ${d[1] * U}L${(d[2] + dir[0] * 6000) * U} ${(d[3] + dir[1] * 6000) * U}`, stroke: line.getAttribute('stroke'), 'stroke-width': 8 * U, 'data-k': 0 }));
     },
 
     // Gorgias: the cross in its laurel. Outward the wreath rings again and again, like a bell's sound.
