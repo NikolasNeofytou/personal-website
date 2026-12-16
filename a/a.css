@@ -1646,7 +1646,7 @@ details.curious dd { margin: 0; }
 .close .build { margin: 0; font: 400 clamp(24px, 2.8vw, 36px)/1.2 var(--display); color: var(--mute); }
 .close .you { margin: var(--s1) 0 0; font: 400 clamp(56px, 9vw, 120px)/1 var(--display); letter-spacing: -0.01em; }
 .close .bio { max-width: 46ch; margin: var(--s6) auto 0; text-align: center; font: 400 clamp(18px, 1.7vw, 21px)/1.55 var(--display); color: var(--mute); }
-.close .acts { margin: var(--s5) 0 0; display: flex; gap: var(--s4); justify-content: center; align-items: center; flex-wrap: wrap; }
+.close .acts { margin: var(--s4) 0 0; display: flex; gap: var(--s4); justify-content: center; align-items: center; flex-wrap: wrap; }
 .close .pill { display: inline-block; padding: 14px 28px; border-radius: 999px; background: var(--blue, #0D5EAF); color: #fff; font: 600 16px var(--ui); text-decoration: none; }
 .close .pill:hover { filter: brightness(1.08); }
 .close .quiet { font: 500 16px var(--ui); color: var(--blue, #0D5EAF); text-decoration: none; }
@@ -1658,7 +1658,7 @@ footer.foot h3 { margin: 0 0 4px; font: 600 11px var(--ui); letter-spacing: .12e
 footer.foot a { color: var(--ink); text-decoration: none; } footer.foot a:hover { color: var(--blue, #0D5EAF); }
 footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
 @media (max-width: 820px) { footer.foot > .wrap { grid-template-columns: 1fr 1fr; } footer.foot .sig { grid-column: 1 / -1; } }
-.close p.acts { margin-top: var(--s5); }
+.close p.acts { margin-top: var(--s4); }
 
 /* ── VANA: the violin's scroll (night #1C0B0E, oxblood #97404A, rose #C98A88, chalk #F1E8DE), the app's primary
    #6B2129 and paper #F6F1E4; pearls are its φίλντισι (shell #F1EDE3, rim #82744F) on the oxblood string */
@@ -1788,3 +1788,21 @@ footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
   .va-film::after { background: linear-gradient(0deg, rgba(28,11,14,.9) 0%, rgba(28,11,14,0) 55%); }
 }
 @media (prefers-reduced-motion: reduce) { .va-page .row, .va-page .note, .va-page .rn, .va-page .tab { animation: none !important; } .va-hymn .hn { opacity: 1; } }
+
+/* About: who he is, what he works with, what he writes */
+.about-me { background: var(--paper); }
+.about-me .wrap { width: 100%; }
+.about-me h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: var(--s1) 0 0; }
+.about-me .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s8); margin-top: var(--s6); align-items: start; }
+.about-me .prose p { font: 400 clamp(19px, 1.6vw, 22px)/1.55 var(--display); margin: 0 0 var(--s3); }
+.about-me .essay { display: block; margin-top: var(--s4); padding: var(--s3); border-radius: 20px; background: var(--cream); text-decoration: none; border: 1px solid var(--line); }
+.about-me .essay:hover { border-color: rgba(13,94,175,.35); }
+.about-me .essay .k { display: block; font: 600 12px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.about-me .essay b { display: block; font: 400 26px/1.15 var(--display); margin: var(--s1) 0; }
+.about-me .essay .x { color: var(--mute); font-size: 15px; }
+.about-me .more { font: 500 16px var(--ui) !important; margin-top: var(--s2) !important; } .about-me .more a { color: var(--blue); text-decoration: none; }
+.about-me .kit { margin: 0; }
+.about-me .kit dt { font: 600 12px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin: 0 0 6px; }
+.about-me .kit dd { margin: 0 0 var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); color: var(--ink); font-size: 16px; line-height: 1.55; }
+.about-me .kit dd:last-child { border: 0; }
+@media (max-width: 820px) { .about-me .cols { grid-template-columns: 1fr; gap: var(--s4); margin-top: var(--s4); } }
