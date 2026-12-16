@@ -64,6 +64,15 @@
         const u = Math.min(1, r / 5900), sc = 0.7 + rnd() * 1.1 + u * 0.8;
         g.append(el('use', { href: '#ar-l', fill: mix('#5c1a1f', '#26100f', u), transform: `translate(${x} ${y}) rotate(${rnd() * 360}) scale(${sc}) translate(-800 -760)`, 'data-k': 1 + Math.floor(u * 10) }));
       }
+      // the staff runs on out of the icon: one turn of it (its fluting and a ribbon wrap) repeated down its own axis
+      const turn = el('clipPath', { id: 'ar-turn' }); turn.append(el('polygon', { points: '264,673 622,873 510,1074 152,874' }));
+      const outside = el('clipPath', { id: 'ar-out' }); outside.append(el('path', { d: 'M-40000 -40000H40000V40000H-40000ZM0 0V1024H1024V0Z', 'clip-rule': 'evenodd' }));
+      const one = el('g', { id: 'ar-t', 'clip-path': 'url(#ar-turn)' });
+      D.layers.forEach((l) => one.append(el('path', { d: l.d, fill: l.fill })));
+      defs.append(turn, outside, one);
+      const staff = el('g', { 'clip-path': 'url(#ar-out)', 'data-k': 1 });
+      for (let k = 1; k <= 14; k++) staff.append(el('use', { href: '#ar-t', transform: `translate(${-112 * k} ${201 * k})` }));
+      g.append(staff);
       g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, fill: D.bg, 'data-k': 0 }));
       D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
     },
