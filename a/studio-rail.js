@@ -25,3 +25,30 @@
   }, { rootMargin: '-45% 0px -45% 0px' });
   beats.forEach((b) => io.observe(b));
 })();
+
+/* The book: how far you are through the track picks the step; the camera, the boxes and the loops follow. */
+(() => {
+  const sec = document.querySelector('.books'); if (!sec) return;
+  const track = sec.querySelector('.track'), frame = document.getElementById('bframe'), view = document.getElementById('bview');
+  const caps = [...sec.querySelectorAll('.caps li')], ch = frame.querySelector('.loop.ch'), whole = frame.querySelector('.loop.whole');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FOCUS = [73, 45, 2.4]; // Book XXI, as on the shelf
+  const edge = (v, z) => Math.min(0, Math.max(100 - 100 * z, v));
+  let step = -1;
+  const set = (k) => {
+    if (k === step) return; step = k; frame.dataset.step = k;
+    caps.forEach((c, i) => c.classList.toggle('on', i === k));
+    const [fx, fy, z] = FOCUS;
+    view.style.transform = k === 3 || k === 4 ? `translate(${edge(50 - z * fx, z)}%, ${edge(50 - z * fy, z)}%) scale(${z})` : '';
+    if (still) return;
+    if (k === 4) { ch.preload = 'auto'; ch.play().catch(() => {}); } else ch.pause();
+    if (k === 5) { whole.preload = 'auto'; whole.play().catch(() => {}); } else whole.pause();
+    if (k === 3) ch.preload = 'auto';
+  };
+  const tick = () => {
+    const r = track.getBoundingClientRect(), span = r.height - innerHeight;
+    const p = Math.min(0.999, Math.max(0, -r.top / span));
+    set(Math.floor(p * caps.length));
+  };
+  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+})();
