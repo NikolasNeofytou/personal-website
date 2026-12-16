@@ -508,3 +508,86 @@ details.curious dd { margin: 0; }
 @media (min-width: 821px) { .iconart[data-art="cinna"] .slot { margin-top: 24svh; } }
 .iconart[data-art="plutarch"] .for { color: rgba(247,243,234,.78); }
 .iconart[data-art="plutarch"] .act a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+
+/* fons' page */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fo-film { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #32678B; color: var(--cream); }
+.fo-film .clip { position: absolute; left: 50%; top: 50%; height: 150svh; width: auto; aspect-ratio: 9 / 16; transform: translate(-50%, -50%); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.fo-film.done .clip { transform: translate(-50%, calc(-50% - 9svh)); }
+.fo-film .title { position: absolute; left: 0; right: 0; bottom: 11svh; text-align: center; opacity: 0; transform: translateY(16px); transition: opacity .9s ease .5s, transform .9s cubic-bezier(.2,.8,.2,1) .5s; }
+.fo-film .title .for { color: rgba(247,243,234,.78); }
+.fo-film .title .promise { font: 400 clamp(30px, 4vw, 48px)/1.1 var(--display); margin: var(--s1) 0 0; }
+.fo-film.done .title { opacity: 1; transform: none; }
+.fo-film .replay { position: absolute; left: var(--s3); bottom: var(--s3); border: 0; border-radius: 999px; padding: 10px 16px; font: 600 13px var(--ui); color: var(--cream); background: rgba(255,255,255,.14); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; opacity: 0; transition: opacity .6s ease 1s; }
+.fo-film .ai { position: absolute; right: var(--s3); bottom: var(--s3); font: 600 11px var(--ui); color: rgba(247,243,234,.8); opacity: 0; transition: opacity .6s ease 1s; }
+.fo-film.done .replay, .fo-film.done .ai { opacity: 1; }
+
+.fo-price, .fo-till { --ink: #22303B; }
+.fo-price { background: #F6F3EE; color: #1B2A2F; }
+.fo-price .for { color: #7C8689; }
+.fo-price .track { height: 360svh; } .fo-till .track { height: 420svh; }
+.fo-price .sticky, .fo-till .sticky { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s8); padding: 0 8vw; box-sizing: border-box; }
+.fo-price .caps, .fo-till .caps { height: 5em; margin-top: var(--s3); max-width: 26ch; }
+.fo-price .caps li, .fo-till .caps li { position: absolute; inset: 0; font-size: 21px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.fo-price .caps li.on, .fo-till .caps li.on { opacity: 1; transform: none; }
+.fo-price .stage { width: min(480px, 40vw); display: grid; gap: var(--s2); }
+.fo-price .clock { margin: 0; display: flex; align-items: baseline; gap: var(--s2); }
+.fo-price .clock b { font: 400 clamp(56px, 6vw, 84px)/1 var(--display); font-variant-numeric: tabular-nums; color: color-mix(in srgb, #33698C calc((1 - var(--day, 0)) * 100%), #22303B); }
+.fo-price .clock span { color: #7C8689; font: 600 14px var(--ui); }
+.fo-price .coupon { background: #fff; border-radius: 16px; padding: 22px 24px 20px; box-shadow: 0 1px 2px rgba(27,42,47,.06), 0 18px 40px -12px rgba(27,42,47,.18); }
+.fo-price .eyebrow, .fo-till .eyebrow { margin: 0; font: 600 12px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: #7C8689; }
+.fo-price .coupon h3 { font: 600 34px/1.1 var(--display); margin: 6px 0 8px; }
+.fo-price .price { margin: 0 0 16px; font: 400 17px var(--ui); color: #7C8689; display: flex; align-items: baseline; gap: 10px; }
+.fo-price .price b { font: 600 30px var(--ui); color: #1B2A2F; font-variant-numeric: tabular-nums; }
+.fo-price .price em { font-style: normal; font-weight: 700; color: #33698C; font-variant-numeric: tabular-nums; }
+.fo-price.at-floor .price em { color: #A8552F; }
+.fo-price .avail p { margin: 0 0 8px; display: flex; justify-content: space-between; font: 500 15px var(--ui); }
+.fo-price .avail .until { color: #A8552F; }
+.fo-price .bar { display: block; height: 6px; border-radius: 3px; background: #EFEAE2; overflow: hidden; }
+.fo-price .bar i { display: block; height: 100%; width: 65%; background: #33698C; }
+.fo-price .why { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.fo-price .why div { border-top: 1px solid #DDD6CB; padding-top: 10px; }
+.fo-price .why dt { font: 600 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: #7C8689; }
+.fo-price .why dd { margin: 4px 0 0; font: 500 15px var(--ui); font-variant-numeric: tabular-nums; }
+.fo-price.at-floor .why .floor { border-top-color: #A8552F; } .fo-price.at-floor .why .floor dd { color: #A8552F; }
+.fo-price .src { margin: 0; font: 400 12px var(--ui); color: #7C8689; }
+
+.fo-reason { background: #22303B; color: var(--cream); text-align: center; }
+.fo-reason .for { color: rgba(247,243,234,.6); }
+.fo-reason .gr { font: 400 clamp(44px, 7vw, 96px)/1.05 var(--display); margin: var(--s3) 0 var(--s4); color: #9FC2DA; }
+.fo-reason h2 { font: 400 clamp(32px, 4vw, 52px)/1.1 var(--display); margin: 0 0 var(--s2); }
+.fo-reason .line { max-width: 40ch; margin: 0 auto; color: rgba(247,243,234,.72); }
+
+.fo-till { background: #1B2A2F; }
+.fo-till .stage { width: min(420px, 36vw); }
+.fo-till .ticket { background: #22303B; border-radius: 28px; padding: 30px 26px; text-align: center; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 40px 90px -30px rgba(0,0,0,.7); }
+.fo-till .eyebrow { color: rgba(247,243,234,.6); }
+.fo-till .ticket h3 { font: 600 28px/1.2 var(--display); margin: 8px 0 22px; color: var(--cream); }
+.fo-till .hold { position: relative; width: 150px; margin: 0 auto 22px; display: grid; place-items: center; }
+.fo-till .hold svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+.fo-till .hold circle { fill: none; stroke: rgba(247,243,234,.12); stroke-width: 6; }
+.fo-till .hold .run { stroke: #9FC2DA; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--hold, 1)); }
+.fo-till .hold b { position: absolute; top: 46px; font: 600 30px var(--ui); color: var(--cream); font-variant-numeric: tabular-nums; }
+.fo-till .hold span { position: absolute; top: 84px; font: 500 12px var(--ui); color: rgba(247,243,234,.6); }
+.fo-till .code { display: flex; gap: 10px; justify-content: center; margin: 0; opacity: .25; transition: opacity .5s; }
+.fo-till .code span { width: 54px; height: 66px; display: grid; place-items: center; border-radius: 10px; background: #F6F3EE; color: #1B2A2F; font: 600 34px var(--display); position: relative; }
+.fo-till[data-step="1"] .code, .fo-till[data-step="2"] .code, .fo-till[data-step="3"] .code { opacity: 1; }
+.fo-till[data-step="2"] .code span::after { content: attr(data-gr); position: absolute; top: -30px; font: 400 22px var(--display); color: #9FC2DA; }
+.fo-till .came { margin: 22px 0 0; font: 600 18px var(--ui); color: #9FC2DA; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.fo-till .came i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #33698C; color: var(--cream); margin-right: 6px; }
+.fo-till[data-step="3"] .came { opacity: 1; transform: none; }
+.fo-till[data-step="3"] .code span { background: #9FC2DA; }
+
+@media (max-width: 820px) {
+  .fo-film .clip { height: 128svh; }
+  .fo-film .title { bottom: 15svh; padding: 0 var(--s3); }
+  .fo-price .sticky, .fo-till .sticky { grid-template-columns: 1fr; align-content: center; gap: var(--s3); padding: 64px var(--s3) var(--s3); }
+  .fo-price .caps, .fo-till .caps { height: 6.2em; margin-top: var(--s1); }
+  .fo-price .caps li, .fo-till .caps li { font-size: 17px; }
+  .fo-price .stage, .fo-till .stage { width: 100%; max-width: 420px; justify-self: center; }
+  .fo-price .clock b { font-size: 44px; }
+  .fo-price .coupon { padding: 16px 18px 14px; } .fo-price .coupon h3 { font-size: 26px; } .fo-price .price b { font-size: 24px; }
+  .fo-till .ticket { padding: 20px 18px; } .fo-till .hold, .fo-till .hold svg { width: 110px; height: 110px; } .fo-till .hold b { top: 30px; font-size: 24px; } .fo-till .hold span { top: 62px; }
+  .fo-till .ticket h3 { font-size: 22px; margin-bottom: 14px; } .fo-till .code span { width: 46px; height: 56px; font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .fo-film .clip, .fo-film .title, .fo-price .caps li, .fo-till .caps li, .fo-till .came { transition: none; } }
