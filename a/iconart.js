@@ -80,18 +80,37 @@
     // Plutarch: the Π as the first letter of a page. Around it, Plutarch's own opening to Alexander:
     // "we are not writing histories, but lives".
     plutarch(g) {
-      const grad = el('linearGradient', { id: 'pl-g', x1: 0, y1: 0, x2: 0, y2: 1024, gradientUnits: 'userSpaceOnUse' });
-      grad.append(el('stop', { offset: 0, 'stop-color': '#d2623a' }), el('stop', { offset: 1, 'stop-color': '#a9471f' }));
-      const defs = el('defs', {}); defs.append(grad); g.append(defs);
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: 'url(#pl-g)', 'data-k': 99 }));
+      // Plutarch's mark, Parallel lives: Π as two columns under one lintel, Prussian ink on cool paper, the one warm
+      // note between them. Outward the lintel runs on across the screen and more pairs of columns stand under it,
+      // fading into the ink, over the faint lines of the Life of Alexander.
+      const INK = '#0F1E2C', PAPER = '#F5F7F9', WARM = '#E8967A', S = 1024 / 96;
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: INK, 'data-k': 99 }));
       const T = 'Τὸν Ἀλεξάνδρου τοῦ βασιλέως βίον καὶ τὸν Καίσαρος, ὑφ᾽ οὗ κατελύθη Πομπήιος, ἐν τούτῳ τῷ βιβλίῳ γράφοντες, διὰ τὸ πλῆθος τῶν ὑποκειμένων πράξεων οὐδὲν ἄλλο προεροῦμεν ἢ παραιτησόμεθα τοὺς ἀναγινώσκοντας, ἐὰν μὴ πάντα μηδὲ καθ᾽ ἕκαστον ἐξειργασμένως τι τῶν περιβοήτων ἀπαγγέλλωμεν, ἀλλὰ τὰ πλεῖστα ἐπιτέμνοντες, μὴ συκοφαντεῖν. οὔτε γὰρ ἱστορίας γράφομεν, ἀλλὰ βίους, οὔτε ταῖς ἐπιφανεστάταις πράξεσι πάντως ἔνεστι δήλωσις ἀρετῆς ἢ κακίας, ἀλλὰ πρᾶγμα βραχὺ πολλάκις καὶ ῥῆμα καὶ παιδιά τις ἔμφασιν ἤθους ἐποίησε μᾶλλον ἢ μάχαι μυριόνεκροι καὶ παρατάξεις αἱ μέγισται καὶ πολιορκίαι πόλεων. ';
       for (let i = -14; i < 22; i++) {
         const y = 512 + i * 150, off = ((i * 97) % T.length + T.length) % T.length;
-        const t = el('text', { x: -6000, y, 'font-size': 104, 'font-family': "'EB Garamond', Georgia, serif", fill: '#f7f3ea', 'fill-opacity': 0.11, 'data-k': 1 + Math.min(10, Math.abs(i)) });
+        const t = el('text', { x: -6000, y, 'font-size': 104, 'font-family': "'EB Garamond', Georgia, serif", fill: PAPER, 'fill-opacity': 0.05, 'data-k': 1 + Math.min(10, Math.abs(i)) });
         t.textContent = (T.slice(off) + T + T + T).slice(0, 640); g.append(t);
       }
-      const P = el('text', { x: 512, y: 760, 'text-anchor': 'middle', 'font-size': 700, 'font-family': "'EB Garamond', Georgia, serif", fill: '#f7f3ea', 'data-k': 0 });
-      P.textContent = 'Π'; g.append(P);
+      const W = 8 * S, LY = 26 * S, TOP = 30 * S, FOOT = 74 * S, L = 34 * S, R = 62 * S, GAP = R - L;
+      // the lintel, carried on to both edges, brightest over the icon
+      const beam = el('linearGradient', { id: 'pl-beam', x1: -6000, y1: 0, x2: 7024, y2: 0, gradientUnits: 'userSpaceOnUse' });
+      [[0, 0], [0.4, 0.18], [0.47, 0.5], [0.53, 0.5], [0.6, 0.18], [1, 0]].forEach(([o, a]) => beam.append(el('stop', { offset: o, 'stop-color': PAPER, 'stop-opacity': a })));
+      const defs = el('defs', {}); defs.append(beam); g.append(defs);
+      g.append(el('rect', { x: -6000, y: LY - W / 2, width: 13024, height: W, fill: 'url(#pl-beam)', 'data-k': 2 }));
+      // pairs of columns outward, each a step fainter
+      for (let k = 12; k >= 1; k--) {
+        const a = (0.42 * Math.pow(0.7, k - 1)).toFixed(3);
+        for (const side of [-1, 1]) {
+          for (const x of [L, R]) {
+            const cx = x + side * k * 3 * GAP;
+            g.append(el('rect', { x: cx - W / 2, y: TOP, width: W, height: FOOT - TOP, fill: PAPER, 'fill-opacity': a, 'data-k': k }));
+          }
+        }
+      }
+      // the icon itself
+      g.append(el('rect', { x: 20 * S, y: LY - W / 2, width: 56 * S, height: W, fill: PAPER, 'data-k': 0 }));
+      for (const x of [L, R]) g.append(el('rect', { x: x - W / 2, y: TOP, width: W, height: FOOT - TOP, fill: PAPER, 'data-k': 0 }));
+      g.append(el('circle', { cx: 48 * S, cy: 54 * S, r: 4.5 * S, fill: WARM, 'data-k': 0 }));
     },
 
     // Augur: the lituus, the augur's staff. Outward its curl keeps unwinding, round and round past the staff.
