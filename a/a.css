@@ -144,4 +144,8 @@ details.curious dd { margin: 0; }
 
 .peek { padding: var(--s12) var(--s3) var(--s8); text-align: center; background: var(--cream); }
 
+/* with the character field running, it paints the bands itself (ascii-bg.js) */
+.ascii .screen.dark, .ascii .screen.paper, .ascii .moment { background: transparent; }
+.ascii .card { background: rgba(255,255,255,.86); }
+
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

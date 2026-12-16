@@ -8,14 +8,14 @@
   <ul><li><a href="index.html#work" aria-current="page">Work</a></li><li><a href="index.html#studio">Studio</a></li><li><a href="index.html#about">About</a></li></ul></nav>
 
 <main>
-<section class="screen dark" aria-labelledby="t"><div class="wrap work">
+<section class="screen dark" data-band="dark" aria-labelledby="t"><div class="wrap work">
   <div class="words"><p class="for">For riders</p><h1 class="name" id="t">Cinna</h1>
     <p class="promise">Riders see the bus.</p>
     <p class="line">A live map of every bus in Cyprus, and arrival times you can trust. When it can’t vouch for a bus, it says so.</p></div>
   <div class="figure"><div class="phone"><img src="../assets/apps/cinna/leave-dark.webp" alt="Cinna: Leave 18:32, 19 minutes, with the walk to the stop and the 425 coming in." width="600" height="1333"></div></div>
 </div></section>
 
-<section class="moment" aria-labelledby="m">
+<section class="moment" data-band="dark" aria-labelledby="m">
   <div class="head"><h2 id="m">One evening at the stop.</h2><p>A rider in Larnaca on a Saturday. The times are an example.</p></div>
   <div class="stage">
     <div class="pin"><div class="phone" id="ph">
@@ -44,7 +44,7 @@
   </div>
 </div></section>
 
-<section class="screen paper" aria-labelledby="w"><div class="wrap">
+<section class="screen paper" data-band="paper" aria-labelledby="w"><div class="wrap">
   <div class="head"><h2 id="w">Who it’s for.</h2></div>
   <div class="who">
     <div><h3>The rider</h3><p>Standing at a stop, wanting to know if the bus is two minutes away or already gone.</p></div>
@@ -61,7 +61,7 @@
   </div>
 </div></section>
 
-<section class="screen paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
+<section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
   <details class="curious"><summary>For the curious</summary><div class="body">
     <dl><dt>Made by</dt><dd>Nikolas Neofytou, alone, since December 2025</dd>
       <dt>App</dt><dd>Flutter for iOS and Android, Riverpod</dd>
@@ -90,4 +90,5 @@ const io = new IntersectionObserver((es) => {
 }, { rootMargin: '-45% 0px -45% 0px' });
 beats.forEach((b) => io.observe(b));
 </script>
+<script src="ascii-bg.js" defer></script>
 </body></html>
