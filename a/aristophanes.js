@@ -3,7 +3,7 @@
    light word by word as if read aloud, and hers wait; the frieze slides the nineteen scene pictures past. */
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = '../assets/apps/aristophanes/';
+  const A = '/assets/apps/aristophanes/';
 
   const film = document.querySelector('.ar-film'), draw = film.querySelector('.draw');
   let timer = 0;
@@ -58,7 +58,7 @@
     // the tondo: one actor, the thyrsus, her part's name painted beside it as on a vase
     ring(116, 124, INK, 0); world.append(mk('circle', { cx: C, cy: C, r: 116, fill: CLAY, class: 'band', 'data-r': 0 }));
     words(96, 'ΛΥΣΙΣΤΡΑΤΗ', INK, 0, 17, 'ar-w0', false);
-    fetch('art-thyrsus.svg').then((r) => r.text()).then((src) => {
+    fetch('/a/art-thyrsus.svg').then((r) => r.text()).then((src) => {
       const doc = new DOMParser().parseFromString(src, 'image/svg+xml'), g = mk('g', { transform: `translate(${C - 32} ${C - 85}) scale(${170 / 1815})`, class: 'band', 'data-r': 0 });
       [...doc.documentElement.childNodes].forEach((n) => { if (n.nodeType === 1) g.append(document.importNode(n, true)); });
       world.append(g);

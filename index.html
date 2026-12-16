@@ -1,1441 +1,250 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Nikolas Neofytou builds software for real places: embedded systems and the full-stack apps around them, for businesses and teams in Cyprus. Flutter, Django REST, Next.js, PostGIS. Available for freelance.">
-    <meta name="author" content="Nikolas Neofytou">
-    <meta name="theme-color" content="#F5F4EF">
-    <link rel="canonical" href="https://nikolasneofytou.com/">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Nikolas Neofytou — Electrical & Computer Engineer">
-    <meta property="og:description" content="I build software for real places — a bus line, a pitch, a theatre, a print shop, a library and a relay board on a hill. Embedded systems and the full-stack apps around them.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://nikolasneofytou.com/">
-    <meta property="og:site_name" content="Nikolas Neofytou">
-    <meta property="og:image" content="https://nikolasneofytou.com/assets/og-town.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Nikolas Neofytou — Electrical &amp; Computer Engineer. I build software for real places. A painted Mediterranean town at golden hour: a stadium, a theatre, and a round temple on a hill where an augur watches a flock of birds.">
-
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Nikolas Neofytou — Electrical & Computer Engineer">
-    <meta name="twitter:description" content="I build software for real places — embedded systems and the full-stack apps around them.">
-    <meta name="twitter:image" content="https://nikolasneofytou.com/assets/og-town.jpg">
-
-    <title>Nikolas Neofytou — Electrical & Computer Engineer</title>
-
-    <!-- Structured data -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Nikolas Neofytou",
-      "url": "https://nikolasneofytou.com/",
-      "image": "https://nikolasneofytou.com/assets/PROFILE.JPEG",
-      "jobTitle": "Electrical & Computer Engineer",
-      "affiliation": { "@type": "CollegeOrUniversity", "name": "University of Nicosia" },
-      "knowsAbout": ["Embedded Systems", "Electronics", "Control Systems", "Full-Stack Development", "Flutter", "Django", "Next.js", "PostgreSQL", "PostGIS"],
-      "sameAs": [
-        "https://github.com/NikolasNeofytou",
-        "https://www.linkedin.com/in/nikolasneofytou/",
-        "https://substack.com/@nikolasneofytou",
-        "https://unsplash.com/@nikolasneofytou"
-      ]
-    }
-    </script>
-
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <link rel="stylesheet" href="css/styles.css?v=20261112b">
-    <link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-</head>
+<html lang="en"><head><meta charset="utf-8"><link rel="canonical" href="https://nikolasneofytou.com/"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nikolas Neofytou</title>
+<meta name="author" content="Nikolas Neofytou"><meta property="og:title" content="Nikolas Neofytou"><meta property="og:description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary."><meta property="og:type" content="website"><meta property="og:url" content="https://nikolasneofytou.com/"><meta property="og:site_name" content="Nikolas Neofytou"><meta name="twitter:card" content="summary">
+<meta name="description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary.">
+<link rel="stylesheet" href="/a/a.css?v=20261216j"></head>
 <body>
-    <!-- Icon sprite — Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc. -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
-        <symbol id="i-github" viewBox="0 0 496 512"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></symbol>
-        <symbol id="i-linkedin" viewBox="0 0 448 512"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></symbol>
-        <symbol id="i-newspaper" viewBox="0 0 512 512"><path d="M96 96c0-35.3 28.7-64 64-64H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H80c-44.2 0-80-35.8-80-80V128c0-17.7 14.3-32 32-32s32 14.3 32 32V400c0 8.8 7.2 16 16 16s16-7.2 16-16V96zm64 24v80c0 13.3 10.7 24 24 24H296c13.3 0 24-10.7 24-24V120c0-13.3-10.7-24-24-24H184c-13.3 0-24 10.7-24 24zm208-8c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16s-7.2-16-16-16H384c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16h48c8.8 0 16-7.2 16-16s-7.2-16-16-16H384c-8.8 0-16 7.2-16 16zM160 304c0 8.8 7.2 16 16 16H432c8.8 0 16-7.2 16-16s-7.2-16-16-16H176c-8.8 0-16 7.2-16 16zm0 96c0 8.8 7.2 16 16 16H432c8.8 0 16-7.2 16-16s-7.2-16-16-16H176c-8.8 0-16 7.2-16 16z"/></symbol>
-        <symbol id="i-camera" viewBox="0 0 512 512"><path d="M149.1 64.8L138.7 96H64C28.7 96 0 124.7 0 160V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V160c0-35.3-28.7-64-64-64H373.3L362.9 64.8C356.4 45.2 338.1 32 317.4 32H194.6c-20.7 0-39 13.2-45.5 32.8zM256 192a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"/></symbol>
-        <symbol id="i-arrow-down" viewBox="0 0 384 512"><path d="M169.4 470.6c12.5 12.5 32.8 12.5 45.3 0l160-160c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 370.8 224 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 306.7L54.6 265.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l160 160z"/></symbol>
-        <symbol id="i-lock" viewBox="0 0 448 512"><path d="M144 144v48H304V144c0-44.2-35.8-80-80-80s-80 35.8-80 80zM80 192V144C80 64.5 144.5 0 224 0s144 64.5 144 144v48h16c35.3 0 64 28.7 64 64V448c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V256c0-35.3 28.7-64 64-64H80z"/></symbol>
-        <symbol id="i-unlock" viewBox="0 0 448 512"><path d="M144 144c0-44.2 35.8-80 80-80c31.9 0 59.4 18.6 72.3 45.7c7.6 16 26.7 22.8 42.6 15.2s22.8-26.7 15.2-42.6C331 33.7 281.5 0 224 0C144.5 0 80 64.5 80 144v48H64c-35.3 0-64 28.7-64 64V448c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V256c0-35.3-28.7-64-64-64H144V144z"/></symbol>
-        <symbol id="i-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
-        <symbol id="i-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
-        <symbol id="i-arrow-right" viewBox="0 0 448 512"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></symbol>
-        <symbol id="i-arrow-up" viewBox="0 0 384 512"><path d="M214.6 41.4c-12.5-12.5-32.8-12.5-45.3 0l-160 160c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L160 141.2V448c0 17.7 14.3 32 32 32s32-14.3 32-32V141.2L329.4 246.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3l-160-160z"/></symbol>
-        <symbol id="i-spinner" viewBox="0 0 512 512"><path d="M304 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zm0 416a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM48 304a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm464-48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM142.9 437A48 48 0 1 0 75 369.1 48 48 0 1 0 142.9 437zm0-294.2A48 48 0 1 0 75 75a48 48 0 1 0 67.9 67.9zM369.1 437A48 48 0 1 0 437 369.1 48 48 0 1 0 369.1 437z"/></symbol>
-        <symbol id="i-expand" viewBox="0 0 448 512"><path d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zM64 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64V352zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32H320zM448 352c0-17.7-14.3-32-32-32s-32 14.3-32 32v64H320c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32V352z"/></symbol>
-        <symbol id="i-envelope" viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></symbol>
-        <symbol id="i-times" viewBox="0 0 384 512"><path d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"/></symbol>
-    </svg>
-    <a class="skip-link" href="#work">Skip to the work</a>
+<nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
+  <ul><li><a href="#work">Work</a></li><li><a href="#studio">Studio</a></li><li><a href="#about">About</a></li></ul></nav>
 
-    <!-- ============================================================
-         WORK, ICONS FIRST — the first screen is the six app icons; below,
-         an App Store-style card per project (icon and one line, a strip of
-         true numbers, the real screens). A bar of the same icons follows you
-         through the cards. Generated from the `app` block in
-         content/work/projects.json by scripts/build-case-studies.py.
-         ============================================================ -->
-    <div class="ap" id="top">
-        <header class="ap-nav">
-            <a class="ap-me" href="#top">Nikolas&nbsp;Neofytou</a>
-            <nav class="ap-links" aria-label="Jump to">
-                <a href="#work">Work</a>
-                <a href="#how">How I work</a>
-                <a href="#experience">Experience</a>
-                <a href="#contact">Contact</a>
-                <a href="assets/cv.pdf" download="Nikolas_Neofytou_CV.pdf">Résumé <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg></a>
-            </nav>
-        </header>
+<main>
+<section class="screen hero" aria-label="Introduction"><div class="wrap">
+  <p class="for">Software for real places</p>
+  <h1 class="name">Nikolas Neofytou</h1>
+  <p class="motto">A bus stop, a theatre, a pitch.</p>
+  <p class="next-cue">Seven works, each for someone</p>
+</div></section>
 
-        <section class="ap-hero" aria-labelledby="ap-h">
-            <h1 class="ap-hero-h" id="ap-h">Software for real places.</h1>
-            <p class="ap-sub">Seven things I&#x27;ve designed and built in Cyprus, from a live bus map to the Sunday Liturgy on a phone.</p>
-        <!-- APPS:START (generated by scripts/build-case-studies.py from content/work/projects.json) -->
-        <ul class="ap-icons">
-            <li class="ap-app"><a href="#app-cinna">
-                <img class="ap-icon" src="assets/apps/cinna/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Cinna</span>
-                <span class="ap-app-kind">Live bus map</span>
-                <span class="ap-st">Live</span>
-            </a></li>
-            <li class="ap-app"><a href="#app-ludi">
-                <img class="ap-icon" src="assets/apps/ludi/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Ludi</span>
-                <span class="ap-app-kind">Pitch booking</span>
-                <span class="ap-st">Beta</span>
-            </a></li>
-            <li class="ap-app"><a href="work/augur.html">
-                <img class="ap-icon" src="assets/apps/augur/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Augur</span>
-                <span class="ap-app-kind">Relay board</span>
-                <span class="ap-st ap-st--bench">On the bench</span>
-            </a></li>
-            <li class="ap-app"><a href="work/aristophanes.html">
-                <img class="ap-icon" src="assets/apps/aristophanes/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Aristophanes</span>
-                <span class="ap-app-kind">Theatre company</span>
-                <span class="ap-st">In use</span>
-            </a></li>
-            <li class="ap-app"><a href="work/wiseprint.html">
-                <img class="ap-icon" src="assets/apps/wiseprint/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Wiseprint</span>
-                <span class="ap-app-kind">Print shop pricing</span>
-                <span class="ap-st">In use</span>
-            </a></li>
-            <li class="ap-app"><a href="work/plutarch.html">
-                <img class="ap-icon" src="assets/apps/plutarch/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Plutarch</span>
-                <span class="ap-app-kind">Greek dictionary</span>
-                <span class="ap-st">Live</span>
-            </a></li>
-            <li class="ap-app"><a href="#app-gorgias">
-                <img class="ap-icon" src="assets/apps/gorgias/icon.webp" width="288" height="288" alt="" decoding="async">
-                <span class="ap-app-name">Gorgias</span>
-                <span class="ap-app-kind">Sunday Liturgy</span>
-                <span class="ap-st ap-st--bench">In build</span>
-            </a></li>
-        </ul>
-        <!-- APPS:END -->
-        </section>
+<div id="work">
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="cinna" aria-labelledby="w-cinna">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
+  <div class="words"><p class="for">For riders</p><h2 class="name" id="w-cinna">Cinna</h2>
+    <p class="promise">Riders see the bus.</p>
+    <p class="line">A live map of every bus in Cyprus, and arrival times you can trust, or an honest “I don’t know”.</p>
+    <p class="act"><a href="/work/cinna.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/cinna.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
 
-        <nav class="ap-bar" aria-label="Projects" data-ap-bar>
-            <div class="ap-bar-in">
-                <a class="ap-me" href="#top">Nikolas&nbsp;Neofytou</a>
-                <div class="ap-chips">
-        <!-- APPBAR:START (generated by scripts/build-case-studies.py from content/work/projects.json) -->
-            <a class="ap-chip" href="#app-cinna"><img src="assets/apps/cinna/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Cinna</a>
-            <a class="ap-chip" href="#app-ludi"><img src="assets/apps/ludi/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Ludi</a>
-            <a class="ap-chip" href="work/augur.html"><img src="assets/apps/augur/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Augur</a>
-            <a class="ap-chip" href="work/aristophanes.html"><img src="assets/apps/aristophanes/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Aristophanes</a>
-            <a class="ap-chip" href="work/wiseprint.html"><img src="assets/apps/wiseprint/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Wiseprint</a>
-            <a class="ap-chip" href="work/plutarch.html"><img src="assets/apps/plutarch/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Plutarch</a>
-            <a class="ap-chip" href="#app-gorgias"><img src="assets/apps/gorgias/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">Gorgias</a>
-        <!-- APPBAR:END -->
-                </div>
-                <a class="ap-bar-cta" href="#contact">Contact</a>
-            </div>
-        </nav>
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="ludi" aria-labelledby="w-ludi">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work flip">
+  <div class="words"><p class="for">For players</p><h2 class="name" id="w-ludi">Ludi</h2>
+    <p class="promise">A pitch, booked tonight.</p>
+    <p class="line">Players find a pitch near them and book it in a minute. Owners get a calendar that fills itself.</p>
+    <p class="act"><a href="/work/ludi.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/ludi.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
 
-        <div class="ap-work" id="work">
-        <!-- APPCARDS:START (generated by scripts/build-case-studies.py from content/work/projects.json) -->
-        <!-- Cinna -->
-        <article class="ap-card" id="app-cinna" aria-labelledby="app-cinna-h">
-            <div class="ap-head">
-                <img class="ap-icon" src="assets/apps/cinna/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">
-                <div class="ap-title">
-                    <p class="ap-k">1 of 7 · Live bus map</p>
-                    <h2 class="ap-h" id="app-cinna-h">Cinna</h2>
-                    <p class="ap-line">Where the bus actually is.</p>
-                </div>
-                <a class="ap-how" href="work/cinna.html">How it&#x27;s built</a>
-            </div>
-            <ul class="ap-facts" aria-label="Cinna in numbers">
-                <li><span class="ap-fact-k">Status</span><b>Live</b><span class="ap-fact-v">backend in production</span></li>
-                <li><span class="ap-fact-k">Coverage</span><b>7</b><span class="ap-fact-v">Cyprus bus operators</span></li>
-                <li><span class="ap-fact-k">Refresh</span><b>15 s</b><span class="ap-fact-v">national live feed</span></li>
-                <li><span class="ap-fact-k">Tests</span><b>1,400+</b><span class="ap-fact-v">automated</span></li>
-                <li><span class="ap-fact-k">App</span><b>iOS</b><span class="ap-fact-v">on TestFlight</span></li>
-            </ul>
-            <div class="ap-shots">
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/cinna/map.webp" width="600" height="1305" alt="Cinna&#x27;s live map of Larnaca at 07:42 on a Tuesday: the buses with their route numbers along Makariou Avenue." loading="lazy" decoding="async">
-                        <video class="ap-loop" muted loop playsinline preload="none" data-webm="assets/work/cinna/loop.webm" data-mp4="assets/work/cinna/loop.mp4" aria-hidden="true" tabindex="-1"></video>
-                    </div>
-                    <span class="ap-rec">Real recording · ×8</span>
-                    <figcaption><b>Every bus, live.</b> The whole island&#x27;s fleet on one map, refreshed every 15 seconds.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/cinna/today.webp" width="600" height="1305" alt="Cinna&#x27;s guide to Larnaca today: the day&#x27;s pick, a beach, with the bus that gets you there." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>A day out, planned.</b> A visitor&#x27;s guide to one town, with the bus to each place.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/cinna/explore.webp" width="600" height="1305" alt="Cinna&#x27;s map of beaches and sights around Larnaca." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Beaches and sights.</b> Each pin knows which bus gets you there.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/cinna/plan.webp" width="600" height="1305" alt="Cinna&#x27;s trip planner, starting from your stop." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Where to?</b> From your stop to anywhere, now or later.</figcaption>
-                </figure>
-            </div>
-            <a class="ap-how ap-how--foot" href="work/cinna.html">How it&#x27;s built</a>
-        </article>
-        <!-- Ludi -->
-        <article class="ap-card" id="app-ludi" aria-labelledby="app-ludi-h">
-            <div class="ap-head">
-                <img class="ap-icon" src="assets/apps/ludi/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">
-                <div class="ap-title">
-                    <p class="ap-k">2 of 7 · Pitch booking</p>
-                    <h2 class="ap-h" id="app-ludi-h">Ludi</h2>
-                    <p class="ap-line">The pitch, booked tonight.</p>
-                </div>
-                <a class="ap-how" href="work/ludi.html">How it&#x27;s built</a>
-            </div>
-            <ul class="ap-facts" aria-label="Ludi in numbers">
-                <li><span class="ap-fact-k">Status</span><b>Beta</b><span class="ap-fact-v">iOS approved</span></li>
-                <li><span class="ap-fact-k">Venues</span><b>2</b><span class="ap-fact-v">partners enrolled</span></li>
-                <li><span class="ap-fact-k">Race test</span><b>1 of 100</b><span class="ap-fact-v">same-slot bookings wins</span></li>
-                <li><span class="ap-fact-k">Database tests</span><b>426</b><span class="ap-fact-v">pgTAP</span></li>
-                <li><span class="ap-fact-k">Payments</span><b>Stripe</b><span class="ap-fact-v">Connect, test mode</span></li>
-            </ul>
-            <div class="ap-shots">
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/ludi/discover.webp" width="600" height="1305" alt="Ludi&#x27;s discover screen in Larnaca: today&#x27;s pitches on a map." loading="lazy" decoding="async">
-                        <video class="ap-loop" muted loop playsinline preload="none" data-webm="assets/work/ludi/loop.webm" data-mp4="assets/work/ludi/loop.mp4" aria-hidden="true" tabindex="-1"></video>
-                    </div>
-                    <span class="ap-rec">Real recording · ×3</span>
-                    <figcaption><b>Tonight, nearby.</b> Pitches in your town with their price per hour.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/ludi/pitch.webp" width="600" height="1305" alt="Pitch 2 at Larnaca Sportsplex: amenities and the free hours this week." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Pick a time.</b> Every free hour of the week, live from the venue&#x27;s calendar.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/ludi/pay.webp" width="600" height="1305" alt="Stripe&#x27;s payment sheet in test mode, €35." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Pay in the app.</b> Card payments and venue payouts through Stripe, in test mode for now.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/ludi/booked.webp" width="600" height="1305" alt="Ludi&#x27;s confirmation: Booked, with the booking code LAR-2026-0004." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Booked.</b> A code for the desk, and a button to bring your team.</figcaption>
-                </figure>
-            </div>
-            <a class="ap-how ap-how--foot" href="work/ludi.html">How it&#x27;s built</a>
-        </article>
-        <!-- Gorgias -->
-        <article class="ap-card" id="app-gorgias" aria-labelledby="app-gorgias-h">
-            <div class="ap-head">
-                <img class="ap-icon" src="assets/apps/gorgias/icon.webp" width="288" height="288" alt="" loading="lazy" decoding="async">
-                <div class="ap-title">
-                    <p class="ap-k">7 of 7 · Sunday Liturgy</p>
-                    <h2 class="ap-h" id="app-gorgias-h">Gorgias</h2>
-                    <p class="ap-line">The Liturgy, one paragraph at a time.</p>
-                </div>
-                <a class="ap-how" href="work/gorgias.html">How it&#x27;s built</a>
-            </div>
-            <ul class="ap-facts" aria-label="Gorgias in numbers">
-                <li><span class="ap-fact-k">Status</span><b>In build</b><span class="ap-fact-v">handover 6 Dec 2026</span></li>
-                <li><span class="ap-fact-k">Taps</span><b>141</b><span class="ap-fact-v">one Sunday, a paragraph each</span></li>
-                <li><span class="ap-fact-k">Ordo</span><b>39</b><span class="ap-fact-v">slots, computed per Sunday</span></li>
-                <li><span class="ap-fact-k">Tests</span><b>503</b><span class="ap-fact-v">automated</span></li>
-                <li><span class="ap-fact-k">Price</span><b>Free</b><span class="ap-fact-v">donations, never sold</span></li>
-            </ul>
-            <div class="ap-shots">
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/gorgias/hymn.webp" width="600" height="1305" alt="Gorgias by night: the resurrectional apolytikion in the fourth tone, large in polytonic Greek with a cinnabar initial, under a mosaic arch with two peacocks and a hanging lamp." loading="lazy" decoding="async">
-                        <video class="ap-loop" muted loop playsinline preload="none" data-webm="assets/work/gorgias/loop.webm" data-mp4="assets/work/gorgias/loop.mp4" aria-hidden="true" tabindex="-1"></video>
-                    </div>
-                    <span class="ap-rec">Rendered by the app · night to day</span>
-                    <figcaption><b>One paragraph, large.</b> The words being chanted, in polytonic Greek. A tap brings the next.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/gorgias/title.webp" width="600" height="1305" alt="Gorgias&#x27;s title page for Sunday 25 October 2026: the church miniature with two peacocks, the day&#x27;s name and commemorations, the tone, and when to tap." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Sunday, resolved.</b> The day&#x27;s service computed from the Church of Cyprus Τυπικόν. No date to pick.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/gorgias/list.webp" width="600" height="1305" alt="Gorgias&#x27;s list of the service as a sheet: the slots in order with their first words, his own row marked." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>The whole service.</b> A long press opens the order of the day, with his place marked.</figcaption>
-                </figure>
-                <figure class="ap-shot">
-                    <div class="ap-screen">
-                        <img src="assets/apps/gorgias/end.webp" width="600" height="1305" alt="Gorgias&#x27;s end screen by day: &#x27;End of the Divine Liturgy&#x27; on parchment, the day&#x27;s name, and the church miniature with two doves." loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><b>Parchment by day.</b> Lapis and gold in the dark; the palette follows the light.</figcaption>
-                </figure>
-            </div>
-            <a class="ap-how ap-how--foot" href="work/gorgias.html">How it&#x27;s built</a>
-        </article>
-        <!-- APPCARDS:END -->
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="aristophanes" aria-labelledby="w-aristophanes">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
+  <div class="words"><p class="for">For a theatre</p><h2 class="name" id="w-aristophanes">Aristophanes</h2>
+    <p class="promise">The whole production, in one place.</p>
+    <p class="line">A theatre company runs its production in it.</p>
+    <p class="act"><a href="/work/aristophanes.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/aristophanes.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="plutarch" aria-labelledby="w-plutarch">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work flip">
+  <div class="words"><p class="for">For every reader</p><h2 class="name" id="w-plutarch">Plutarch</h2>
+    <p class="promise">Every Greek word, free.</p>
+    <p class="line">A Greek dictionary for anyone looking up a word, free.</p>
+    <p class="act"><a href="/work/plutarch.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/plutarch.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="fons" aria-labelledby="w-fons">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
+  <div class="words"><p class="for">For a kitchen at closing time</p><h2 class="name" id="w-fons">fons</h2>
+    <p class="promise">Tonight’s dishes, not the bin.</p>
+    <p class="line">A restaurant says what’s left and until when. fons prices it and shows it to people nearby. Starting in Kozani.</p>
+    <p class="act"><a href="/work/fons.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/fons.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="tiro" aria-labelledby="w-tiro">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
+  <div class="words"><p class="for">For a restaurant at the dinner rush</p><h2 class="name" id="w-tiro">Tiro</h2>
+    <p class="promise">The phone, answered.</p>
+    <p class="line">Tiro answers a restaurant’s phone in Greek and English, takes the booking, and reads it back before anything is written down. Starting at Blue Pine.</p>
+    <p class="act"><a href="/work/tiro.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/tiro.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="gorgias" aria-labelledby="w-gorgias">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work flip">
+  <div class="words"><p class="for">For my father</p><h2 class="name" id="w-gorgias">Gorgias</h2>
+    <p class="promise">Sunday, word by word.</p>
+    <p class="line">For my father, to follow the Sunday Liturgy.</p>
+    <p class="act"><a href="/work/gorgias.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/gorgias.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="apelles" aria-labelledby="w-apelles">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
+  <div class="words"><p class="for">For the studio</p><h2 class="name" id="w-apelles">Apelles</h2>
+    <p class="promise">History’s styles, blended.</p>
+    <p class="line">The studio’s painter: a style people know at home, with a few parts from far away.</p>
+    <p class="act"><a href="/work/apelles.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/apelles.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+</div>
+
+<section class="process" data-band="paper" id="studio" aria-labelledby="h-studio">
+  <div class="head"><p class="for">The studio</p><h2 id="h-studio">How a poster gets made.</h2><p>Cinna's launch poster for Larnaca, from the brief to the bus stop. Every piece from the studio goes the same way.</p><p class="act"><a href="/work/apelles.html">Meet Apelles, the studio’s painter</a></p></div>
+  <div class="stage">
+    <div class="pin"><div class="plate" id="plate">
+      <div class="vis brief on" data-k="0"><div class="sheet">
+        <p class="for">Brief · Cinna launch poster</p>
+        <dl><dt>For</dt><dd>Riders in Larnaca, in Greek, with a line in English for visitors.</dd>
+        <dt>One message</dt><dd>You know when your bus is coming.</dd>
+        <dt>Must keep</dt><dd>The app's arches, one Aegean teal, Cypriot places in flat gouache. Never Santorini.</dd></dl>
+        <p class="prop">“Cinna's arches open onto your street, and the bus is already on its way.”</p>
+      </div></div>
+      <div class="vis board" data-k="1">
+        <img class="icon" src="/assets/studio/process/board-icon.webp" alt="Cinna's icon: seven nested arches on a teal ramp" loading="lazy">
+        <img src="/assets/studio/process/board-kamares_aqueduct.webp" alt="Cinna's own gouache panel of the Kamares aqueduct" loading="lazy">
+        <img src="/assets/studio/process/board-finikoudes.webp" alt="Cinna's gouache panel of Finikoudes" loading="lazy">
+        <img src="/assets/studio/process/board-ermou_street.webp" alt="Cinna's gouache panel of Ermou Street" loading="lazy">
+        <img src="/assets/studio/process/board-bus_station.webp" alt="Cinna's gouache panel of the bus station" loading="lazy">
+        <img src="/assets/studio/process/board-phinikoudes_promenade.webp" alt="Cinna's gouache panel of the promenade" loading="lazy">
+      </div>
+      <div class="vis routes" data-k="2">
+        <figure><img src="/assets/studio/process/route-vault.webp" alt="Route one: the icon's arches as a vault, a seafront stop through the door" loading="lazy"><figcaption>Safe</figcaption></figure>
+        <figure class="kept"><img src="/assets/studio/process/route-aqueduct.webp" alt="Route two: the aqueduct, Cinna's arches inside each of its arches" loading="lazy"><figcaption>Bold · kept</figcaption></figure>
+        <figure><img src="/assets/studio/process/route-through.webp" alt="Route three: the bus coming through a tunnel of arches" loading="lazy"><figcaption>Scary</figcaption></figure>
+      </div>
+      <div class="vis notes" data-k="3">
+        <figure><img src="/assets/studio/process/note-1-building.webp" alt="The building in front taken out" loading="lazy"><figcaption>1 · the building out</figcaption></figure>
+        <figure><img src="/assets/studio/process/note-2-piers.webp" alt="The piers in cut stone" loading="lazy"><figcaption>2 · the piers in stone</figcaption></figure>
+        <figure><img src="/assets/studio/process/note-3-fullarch.webp" alt="The mark filling each arch" loading="lazy"><figcaption>3 · the mark fills the arch</figcaption></figure>
+        <figure><img src="/assets/studio/process/note-4-final.webp" alt="Drawn again, true to the icon" loading="lazy"><figcaption>4 · true to the icon</figcaption></figure>
+      </div>
+      <div class="vis final" data-k="4"><img src="/assets/studio/cinna-larnaca-final-1200.webp" alt="The finished Cinna poster: the Kamares aqueduct, every arch holding Cinna's arches, a teal bus on the road" loading="lazy"><span class="ai">Made with Apelles</span></div>
+    </div></div>
+    <div class="beats">
+      <div class="beat on" data-k="0"><time>01 · The brief</time><h3>One message, one sentence.</h3><p>Who it is for, the one thing it says, and what it must keep. Written from the app's own files before any picture.</p></div>
+      <div class="beat" data-k="1"><time>02 · The board</time><h3>Study before drawing.</h3><p>The app's own icon and panels first. Then the aqueduct, the seafront, and the poster masters: McKnight Kauffer, Cassandre, the railway posters.</p></div>
+      <div class="beat" data-k="2"><time>03 · Three routes</time><h3>Safe, bold, scary.</h3><p>The icon as a vault. One arch for every stop. The bus coming straight through. The aqueduct was kept: Larnaca already owns those arches.</p></div>
+      <div class="beat" data-k="3"><time>04 · The notes</time><h3>One change at a time.</h3><p>The building in front came out. The piers took the arches' stone. The mark filled each arch. Then it was drawn again, true to the icon.</p></div>
+      <div class="beat" data-k="4"><time>05 · Done</time><h3>Ready for the stop.</h3><p>The words go on in real type, never drawn by the model, for the post, the story and an A3 at the bus stops.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="books" data-band="dark" aria-labelledby="h-books">
+  <div class="bhead"><p class="for">The studio · Animation</p><h2 id="h-books">A painting for every book.</h2><p>How the Odyssey on my shelf went from a cover to a painting that moves.</p></div>
+  <div class="track">
+    <div class="sticky">
+      <div class="frame" id="bframe" data-step="0">
+        <div class="view" id="bview">
+          <img class="pano" src="/assets/books/plates/odyssey-pano-2560.webp" srcset="/assets/books/plates/odyssey-pano-1344.webp 1344w, /assets/books/plates/odyssey-pano-2560.webp 2560w, /assets/books/plates/odyssey-pano-3840.webp 3840w" sizes="100vw" alt="Painting: an Aegean morning. A boulder across a cave mouth with sheep, a rocky island in the surf, a bow beside twelve axe-heads, and a bed built around an olive tree." loading="lazy">
+          <div class="boxes" aria-hidden="true"><span class="box" style="left:0.00%;top:30.00%;width:50.00%;height:50.00%"><b>IX</b> The Cyclops</span><span class="box" style="left:32.33%;top:27.33%;width:33.33%;height:33.33%"><b>XII</b> The Sirens</span><span class="box" style="left:52.17%;top:24.17%;width:41.67%;height:41.67%"><b>XXI</b> The bow and the axes</span><span class="box" style="left:58.33%;top:58.33%;width:41.67%;height:41.67%"><b>XXIII</b> The olive-tree bed</span></div>
         </div>
+        <video class="loop ch" src="/assets/books/plates/odyssey-ch2-loop-2x.mp4" data-orig="/assets/books/plates/odyssey-ch2-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <video class="loop whole" src="/assets/books/plates/odyssey-pano-loop-2x.mp4" data-orig="/assets/books/plates/odyssey-pano-loop.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <img class="cover" src="/assets/books/homer-odyssey.jpg" alt="The Odyssey, Penguin Classics cover" width="315" height="475" loading="lazy">
+        <span class="ai">Made with Apelles</span>
+      </div>
+      <ol class="caps" aria-live="polite">
+        <li class="on"><span>01 · The book</span>Homer's Odyssey. Ten years to get home.</li>
+        <li><span>02 · One painting</span>The whole book as one Aegean morning, painted in the manner of the neoclassical capriccio.</li>
+        <li><span>03 · A place for every chapter</span>Four scenes from twenty-four books, each given its own corner of the picture.</li>
+        <li><span>04 · The camera walks in</span>Book XXI: Penelope's test, the bow and the twelve axe-heads.</li>
+        <li><span>05 · Then it breathes</span>Each scene is animated on its own and looped without a seam.</li>
+        <li><span>The whole shelf</span><em>26 books. 103 chapters. Every one painted and moving.</em></li>
+      </ol>
     </div>
+  </div>
+</section>
 
-    <!-- MINI NAV — phones and tablets have no sidebar: once the landing scrolls
-         away, a slim bar keeps the work and the contact one tap away (js/script.js) -->
-    <nav class="mini-nav" aria-label="Sections" data-mini-nav>
-        <a class="mini-nav-name" href="#top">Nikolas&nbsp;Neofytou</a>
-        <a href="#work">Work</a>
-        <a href="#how">How I work</a>
-        <a class="mini-nav-cta" href="#contact">Contact</a>
-    </nav>
+<section class="makes" data-band="paper" aria-labelledby="h-makes"><div class="wrap">
+  <div class="head"><h2 id="h-makes">What the studio makes.</h2><p>The same way every time, in four crafts.</p></div>
+  <div class="bento">
+    <article class="tile posters"><div class="txt"><p class="for">Posters</p><h3>For a club, for a city.</h3></div>
+      <div class="media"><img src="/assets/studio/eagles-a-story-600.webp" alt="UNIC Eagles matchday poster" width="600" height="1067" loading="lazy"><img src="/assets/studio/cinna-gate-600.webp" alt="Cinna poster for Nicosia: the Famagusta Gate" width="600" height="894" loading="lazy"></div></article>
+    <article class="tile logos"><div class="txt"><p class="for">Logos</p><h3>Seven marks, each doing its app's job.</h3></div>
+      <div class="media"><img src="/assets/apps/cinna/icon.webp" alt="Cinna" width="288" height="288" loading="lazy"><img src="/assets/apps/ludi/icon.webp" alt="Ludi" width="288" height="288" loading="lazy"><img src="/assets/apps/aristophanes/icon.webp" alt="Aristophanes" width="288" height="288" loading="lazy"><img src="/assets/apps/plutarch/icon-nested.webp" alt="Plutarch: a Π nested in blue bands with a dark door" width="288" height="288" loading="lazy"><img src="/assets/apps/fons/icon.webp" alt="fons" width="288" height="288" loading="lazy"><img src="/assets/apps/tiro/icon.webp" alt="Tiro" width="288" height="288" loading="lazy"><img src="/assets/apps/gorgias/icon-cross.webp" alt="Gorgias" width="288" height="288" loading="lazy"></div></article>
+    <article class="tile anim"><div class="txt"><p class="for">Animation</p><h3>Paintings that breathe.</h3><p>A living plate for the Odyssey: the bow and the twelve axes.</p></div>
+      <div class="media"><video src="/assets/books/plates/odyssey-ch2-loop.mp4" poster="/assets/studio/process/anim-odyssey.webp" muted loop playsinline autoplay preload="none" aria-label="A painted terrace by the sea, the great bow against a column and twelve axes in a row, the light moving"></video><span class="ai">Made with Apelles</span></div></article>
+    <article class="tile edits"><div class="txt"><p class="for">Edits</p><h3>Cut to the beat.</h3><p>Match stories, cut so the biggest moment lands on the drop.</p></div>
+      <div class="media" id="edit-slot"><img src="/assets/studio/eagles-c-story-600.webp" alt="" width="600" height="1067" loading="lazy"><span class="ai">Clip coming</span></div></article>
+  </div>
+</div></section>
 
-    <div class="layout">
-        <!-- ============================================================
-             SIDEBAR — fixed identity + nav (the persistent hero)
-             ============================================================ -->
-        <header class="sidebar" role="banner">
-            <div class="sidebar-inner">
-                <div class="sidebar-top">
-                    <a href="#top" class="side-name">Nikolas&nbsp;Neofytou</a>
-                    <p class="side-tagline">I build software for real&nbsp;places.</p>
-                    <p class="side-blurb">
-                        Computer Engineering at the University of Nicosia after NTUA, shipping
-                        embedded systems and the full-stack apps around them.
-                    </p>
-                    <p class="side-status"><span class="status-pulse" aria-hidden="true"></span> Available for freelance</p>
+<section class="studio paper" data-band="paper" aria-labelledby="h-more">
+  <div class="wrap shead">
+    <div><h2 id="h-more">More from the studio.</h2></div>
+    <p class="sub">Matchday posters, city posters and paintings. Each one from a brief and a board.</p>
+  </div>
+  <ol class="rail" tabindex="0" aria-label="Pieces from the studio">
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/eagles-a-story-1080.webp" alt="UNIC Eagles matchday poster: a player under the floodlights" width="1080" height="1920" loading="lazy" decoding="async"></div>
+      <figcaption><span class="for">For UNIC Eagles</span><span class="t">Under the lights</span><span class="l">My own training shot. The player cut out by hand, edge by edge, and lit in the club's burgundy.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/eagles-c-story-1080.webp" alt="UNIC Eagles matchday poster set in type alone, the kick-off time largest" width="1080" height="1920" loading="lazy" decoding="async"></div>
+      <figcaption><span class="for">For UNIC Eagles</span><span class="t">Twenty-one hundred</span><span class="l">The same fixture with no picture at all. The kick-off is the poster.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/cinna-larnaca-final-1200.webp" alt="Cinna poster: the Larnaca aqueduct, its arches carrying Cinna's arch" width="1200" height="1789" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">For Cinna</span><span class="t">Larnaca</span><span class="l">Every arch of the aqueduct at Kamares, filled with the app's own.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/cinna-gate-1200.webp" alt="Cinna poster: the Famagusta Gate in Nicosia with Cinna's mark in the doorway" width="1200" height="1789" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">For Cinna</span><span class="t">Nicosia</span><span class="l">The Famagusta Gate, with the mark standing in its doorway.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/lion-raphael-1200.webp" alt="Painting: a lion at bay in clear daylight" width="1200" height="2122" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">For a story on Nietzsche</span><span class="t">The lion at bay</span><span class="l">After Raphael's clear daylight.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/the-stay-1200.webp" alt="Painting: the knife stayed, after Caravaggio" width="1200" height="2122" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">Genesis 22</span><span class="t">The stay</span><span class="l">The knife stayed. After Caravaggio.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/rim-1200.webp" alt="Painting: a rider halted at a canyon's edge at dusk" width="1200" height="2122" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">A study in dusk</span><span class="t">The rim</span><span class="l">A rider halted at a canyon's edge.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/fresco-1200.webp" alt="Painting in fresco: an olive branch and a bronze strigil on a stone sill" width="1200" height="1807" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">A still life</span><span class="t">Fresco</span><span class="l">An olive branch and a bronze strigil on a stone sill.</span></figcaption>
+    </figure></a></li>
+    <li class="slide"><a href="/glass/studio.html"><figure>
+      <div class="art"><img src="/assets/studio/olive-1200.webp" alt="Study plate of an olive twig" width="1200" height="1500" loading="lazy" decoding="async"><span class="ai">Made with Apelles</span></div>
+      <figcaption><span class="for">After Ruskin</span><span class="t">Olive twig</span><span class="l">The real tree studied first, then the leaves in tone.</span></figcaption>
+    </figure></a></li>
+  </ol>
+  <div class="wrap sfoot">
+    <p class="note">Pieces marked "Made with Apelles" are AI-generated from my brief and direction, and labelled as such.</p>
+    <div class="paddles"><button type="button" class="pad" data-dir="-1" aria-label="Previous">&lsaquo;</button><button type="button" class="pad" data-dir="1" aria-label="Next">&rsaquo;</button></div>
+  </div>
+  <p class="act" style="display:flex;justify-content:center"><a href="/glass/studio.html">See the studio</a></p>
+</section>
 
-                    <nav class="side-nav" aria-label="Section navigation">
-                        <ul>
-                            <li><a href="#work" class="nav-link"><span class="nav-rule"></span><span class="nav-text">Selected work</span></a></li>
-                            <li><a href="#how" class="nav-link"><span class="nav-rule"></span><span class="nav-text">How I work</span></a></li>
-                            <li><a href="#experience" class="nav-link"><span class="nav-rule"></span><span class="nav-text">Experience</span></a></li>
-                            <li><a href="#about" class="nav-link"><span class="nav-rule"></span><span class="nav-text">About</span></a></li>
-                            <li><a href="#beyond" class="nav-link"><span class="nav-rule"></span><span class="nav-text">Beyond engineering</span></a></li>
-                            <li><a href="#contact" class="nav-link"><span class="nav-rule"></span><span class="nav-text">Contact</span></a></li>
-                        </ul>
-                    </nav>
-                </div>
+<section class="screen" id="about" aria-labelledby="h-about"><div class="wrap about">
+  <h2 class="for" id="h-about">About</h2>
+  <p>I build software for real places. Computer Engineering at the University of Nicosia after NTUA, shipping embedded systems and the apps around them.</p>
+  <p class="act" style="justify-content:center"><a href="mailto:nikolas@nikolasneofytou.com">Write to me</a><a href="/assets/cv.pdf">Résumé</a></p>
+</div></section>
+</main>
 
-                <div class="sidebar-bottom">
-                    <div class="side-socials">
-                        <a href="https://github.com/NikolasNeofytou" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg></a>
-                        <a href="https://www.linkedin.com/in/nikolasneofytou/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg></a>
-                        <a href="https://substack.com/@nikolasneofytou" target="_blank" rel="noopener noreferrer" aria-label="Substack"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-newspaper"></use></svg></a>
-                        <a href="https://unsplash.com/@nikolasneofytou" target="_blank" rel="noopener noreferrer" aria-label="Unsplash"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"></use></svg></a>
-                    </div>
-                    <a href="assets/cv.pdf" download="Nikolas_Neofytou_CV.pdf" class="side-cv"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg> Résumé</a>
-                </div>
-            </div>
-        </header>
-
-        <!-- ============================================================
-             MAIN — scrolling content
-             ============================================================ -->
-        <main class="main" id="main">
-
-            <!-- SELECTED WORK -->
-            <section id="work-cards" class="section" aria-labelledby="work-h">
-                <h2 class="section-head" id="work-h"><span class="section-num">01</span> More projects</h2>
-                <p class="more-lede">Smaller builds, mostly for one person or one business.</p>
-                <!-- MORE:START — generated by scripts/build-case-studies.py from content/work/more.json -->
-                <ul class="more-projects">
-                    <li class="more-item">
-                        <h3 class="more-name"><a href="https://aedile-table-b.vercel.app" target="_blank" rel="noopener noreferrer">Aedile Table B <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></h3>
-                        <p class="more-line">Works out each owner’s share of communal fees in Cypriot apartment buildings, using the legal Table B formula.</p>
-                        <p class="more-meta">Next.js · Prisma · Postgres <span class="more-status">Live</span></p>
-                    </li>
-                    <li class="more-item">
-                        <h3 class="more-name">Practice scheduling</h3>
-                        <p class="more-line">Booking and intake for a solo psychologist in Cyprus. Double-booking is impossible at the database level, and bookings mirror to Google Calendar.</p>
-                        <p class="more-meta">Next.js · Postgres · Google Calendar API <span class="more-status">In use</span></p>
-                    </li>
-                    <li class="more-item">
-                        <h3 class="more-name">Fons</h3>
-                        <p class="more-line">Prices a business’s leftover stock to sell before a deadline, such as tonight’s dishes, and shows it to people nearby. Starting with restaurants in Kozani.</p>
-                        <p class="more-meta">Expo · Next.js · TypeScript pricing engine <span class="more-status">Prototype · TestFlight</span></p>
-                    </li>
-                    <li class="more-item">
-                        <h3 class="more-name">Virgil</h3>
-                        <p class="more-line">Score-keeping for a regular card night: Estimation, Pilotta, Tichu, Biriba and Tavli, synced across phones, with a history of past games.</p>
-                        <p class="more-meta">Flutter · Supabase Realtime <span class="more-status">TestFlight</span></p>
-                    </li>
-                    <li class="more-item">
-                        <h3 class="more-name">Γράκχοι</h3>
-                        <p class="more-line">An offline practice companion for a beginner bouzouki player: songs, slowed-down loops, a metronome, setlists and gig recordings.</p>
-                        <p class="more-meta">Expo · SQLite · Drizzle <span class="more-status">TestFlight</span></p>
-                    </li>
-                </ul>
-                <!-- MORE:END -->
-
-                <a class="more-link" href="https://github.com/NikolasNeofytou?tab=repositories" target="_blank" rel="noopener noreferrer">All projects on GitHub <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>
-            </section>
-
-            <!-- HOW I WORK -->
-            <section id="how" class="section" aria-labelledby="how-h">
-                <h2 class="section-head" id="how-h"><span class="section-num">02</span> How I work</h2>
-                <div class="prose">
-                    <p>
-                        I take on a few projects at a time. Most start the same way: something runs on paper, a group
-                        chat or one person's memory, and it should run on software instead.
-                    </p>
-                </div>
-                <ul class="offers">
-                    <li class="offer">
-                        <h3 class="offer-title">Tools for a business</h3>
-                        <p>Booking, pricing, scheduling and the job board: the software your staff use at the counter and on their phones.</p>
-                        <p class="offer-proof">Like <a href="work/ludi.html">Ludi</a> and <a href="work/wiseprint.html">Wiseprint</a></p>
-                    </li>
-                    <li class="offer">
-                        <h3 class="offer-title">Apps people carry</h3>
-                        <p>iOS and Android apps over a backend you own, with maps, payments and roles when the job needs them.</p>
-                        <p class="offer-proof">Like <a href="work/cinna.html">Cinna</a> and <a href="work/aristophanes.html">Aristophanes</a></p>
-                    </li>
-                    <li class="offer">
-                        <h3 class="offer-title">Hardware that talks to software</h3>
-                        <p>Firmware, board bring-up and test tooling, and the app or dashboard on top of the device.</p>
-                        <p class="offer-proof">Like <a href="work/augur.html">Augur</a></p>
-                    </li>
-                </ul>
-                <ol class="steps">
-                    <li class="step"><span class="step-n" aria-hidden="true">I</span><div><h3 class="step-title">A first call</h3><p>What it's for, who will use it, and what has to work on day one.</p></div></li>
-                    <li class="step"><span class="step-n" aria-hidden="true">II</span><div><h3 class="step-title">A written plan</h3><p>Requirements and the data model on paper, and the riskiest part tried first, so we agree before I build.</p></div></li>
-                    <li class="step"><span class="step-n" aria-hidden="true">III</span><div><h3 class="step-title">A working version every week</h3><p>Something you can use, not a demo, with each decision written down as it's made.</p></div></li>
-                    <li class="step"><span class="step-n" aria-hidden="true">IV</span><div><h3 class="step-title">Handover</h3><p>Tests and documentation come with the code, and I stay on for fixes and the next version.</p></div></li>
-                </ol>
-                <a class="contact-cta" href="mailto:nikolas@nikolasneofytou.com?subject=Project%20enquiry&amp;body=Hi%20Nikolas%2C%0A%0AWhat%20it%27s%20for%3A%0A%0AWho%20will%20use%20it%3A%0A%0AWhen%20you%20need%20it%3A%0A%0ABudget%20%28a%20rough%20range%20is%20fine%29%3A%0A"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope"></use></svg> Start a project</a>
-            </section>
-
-            <!-- EXPERIENCE -->
-            <section id="experience" class="section" aria-labelledby="exp-h">
-                <h2 class="section-head" id="exp-h"><span class="section-num">03</span> Experience</h2>
-                <ol class="xp">
-                    <li class="xp-item">
-                        <div class="xp-date">Sep 2026 — Now</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Digital Governor, part-time <span class="xp-org">· WisePrint</span></h3>
-                            <p>Software, firmware and design across WisePrint and Wiseshop. The print shop's pricing engine, job board and press queue run at the counter (<a href="work/wiseprint.html">case study</a>).</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">2026 — Now</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Computer Engineering <span class="xp-org">· University of Nicosia</span></h3>
-                            <p>Started in autumn 2026.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">2022 — 2026</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Electrical &amp; Computer Engineering <span class="xp-org">· NTUA</span></h3>
-                            <p>Electronics, Systems &amp; Embedded Computers: DSP, control-systems design, microcomputer systems, operating systems, VLSI.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">Jul — Aug 2026</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Electrical Engineering Intern <span class="xp-org">· SignalGeneriX</span></h3>
-                            <p>A second summer, on a Research &amp; Innovation Foundation (ΙΔΕΚ) scholarship: RF assembly and characterisation on a VNA and spectrum analyser, instrument control over SCPI, and <a href="work/augur.html">Augur</a>, a bring-up toolkit for a GNSS-guided relay controller.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">Jul — Aug 2025</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Electrical Engineering Intern <span class="xp-org">· SignalGeneriX</span></h3>
-                            <p>Designed test plans for AI edge boards (Ethernet, RS-485, CAN, USB, CSI, GPIO, PCIe) and automated verification in Linux/Bash/Python, with documentation templates for the lab team.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">Jul — Oct 2024</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Software Engineering Intern <span class="xp-org">· PHOEBE</span></h3>
-                            <p>Built a web app that pulls official fuel prices and ranks stations by price and distance — API integration, responsive UI, full dev documentation.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">2021 — 2022</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">Leadership role <span class="xp-org">· Cyprus National Guard</span></h3>
-                            <p>Honorary promotion for ethics and leadership; trained and guided a team of 10 through daily operations and safety protocols.</p>
-                        </div>
-                    </li>
-                    <li class="xp-item">
-                        <div class="xp-date">2014 — 2020</div>
-                        <div class="xp-body">
-                            <h3 class="xp-role">High School Diploma <span class="xp-org">· Pascal English School</span></h3>
-                            <p>GPA 19.8/20 (2nd of 80). A-Levels: Physics (A), Mathematics (A), Greek (A*).</p>
-                        </div>
-                    </li>
-                </ol>
-                <a class="more-link" href="assets/cv.pdf" download="Nikolas_Neofytou_CV.pdf">Download full résumé <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-down"></use></svg></a>
-            </section>
-
-            <!-- ABOUT -->
-            <section id="about" class="section" aria-labelledby="about-h">
-                <h2 class="section-head" id="about-h"><span class="section-num">04</span> About</h2>
-                <div class="prose">
-                    <p>
-                        I studied electronics, control systems and embedded design at NTUA, and I'm now studying
-                        Computer Engineering at the University of Nicosia. Alongside, I build the full-stack software
-                        that brings hardware to life: I run a home lab, ship production apps, and care about the
-                        <em>decisions</em> behind the code as much as the code itself.
-                    </p>
-                    <p>
-                        Away from the bench I read and write history and philosophy (essays and books under
-                        <a href="#beyond">Beyond</a>), and photograph with a Sony A7 III.
-                    </p>
-                </div>
-
-                <div class="toolbox">
-                    <div class="toolbox-col">
-                        <h3 class="toolbox-label">Embedded &amp; hardware</h3>
-                        <p>STM32 · AVR · FPGA · Arduino · Jetson Orin Nano · PCB design (Altium) · oscilloscope · logic analyzer</p>
-                    </div>
-                    <div class="toolbox-col">
-                        <h3 class="toolbox-label">Control &amp; robotics</h3>
-                        <p>PID · root locus · Bode/Nyquist · state-space · observers · LQR · kinematics · Denavit–Hartenberg</p>
-                    </div>
-                    <div class="toolbox-col">
-                        <h3 class="toolbox-label">Languages</h3>
-                        <p>C · C++ · Python · TypeScript · JavaScript · Dart · MATLAB/Simulink · Bash</p>
-                    </div>
-                    <div class="toolbox-col">
-                        <h3 class="toolbox-label">Full-stack &amp; data</h3>
-                        <p>Flutter · Riverpod · Next.js · React · Django REST · PostgreSQL · PostGIS · Redis · Docker · Linux</p>
-                    </div>
-                </div>
-
-                <p class="bench"><span class="bench-label">Home lab</span> STM32 Nucleo · ESP32 · Raspberry Pi 4 · Jetson Orin Nano · oscilloscope · function generator · logic analyzer · soldering station · CAN / RS-485 / Ethernet modules</p>
-            </section>
-
-            <!-- BEYOND ENGINEERING -->
-            <section id="beyond" class="section" aria-labelledby="beyond-h">
-                <h2 class="section-head" id="beyond-h"><span class="section-num">05</span> Beyond engineering</h2>
-
-                <h3 class="sub-head">Writing <span class="sub-note">— an essay here, and philosophy &amp; history on Substack</span></h3>
-                <!-- ESSAYS:START (generated by scripts/build-writing.py from content/writing/essays.json; edit there) -->
-                <div class="writing-list writing-list--here">
-                    <a class="writing-card" href="writing/memory-palace.html">
-                        <div class="writing-date">27 Oct 2026 · 17 min read</div>
-                        <h3 class="writing-title">The memory palace was the first page table</h3>
-                        <p class="writing-excerpt">What computers call virtual memory is a bundle of five things. Outside the computer, the whole bundle is found in warehouses; the index and the fault are found in the brain; and the oldest designed version is Roman.</p>
-                    </a>
-                </div>
-                <!-- ESSAYS:END -->
-                <div class="writing-list" id="substackPosts">
-                    <div class="writing-placeholder"><svg class="icon icon-spin" aria-hidden="true" focusable="false"><use href="#i-spinner"></use></svg> Loading latest posts…</div>
-                </div>
-                <a class="more-link" href="https://substack.com/@nikolasneofytou" target="_blank" rel="noopener noreferrer">Read on Substack <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>
-
-                <h3 class="sub-head sub-head--gap">Bookshelf <span class="sub-note">— what's shaping how I think · pick a spine</span></h3>
-                <!-- Generated from content/books.json by scripts/build-shelf.py: spines are tabs (js/script.js); each book is one
-                     Higgsfield panorama with a region per chapter, its living loop, the cover and a line. -->
-                <!-- SHELF:START (generated by scripts/build-shelf.py from content/books.json; edit there) -->
-                <div class="shelf" data-shelf>
-                    <div class="shelf-case" role="tablist" aria-label="Books on my shelves">
-                        <div class="shelf-rail" role="none">
-                            <button class="spine" type="button" role="tab" id="spine-bge" aria-controls="book-bge" aria-selected="true" style="--w: 40px; --h: 170px"><span class="spine-num" aria-hidden="true">I</span><span class="spine-title">Beyond Good and Evil</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-twilight" aria-controls="book-twilight" aria-selected="false" style="--w: 38px; --h: 172px"><span class="spine-num" aria-hidden="true">II</span><span class="spine-title">Twilight of the Idols</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-schopenhauer" aria-controls="book-schopenhauer" aria-selected="false" style="--w: 40px; --h: 174px"><span class="spine-num" aria-hidden="true">III</span><span class="spine-title">Essays and Aphorisms</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-seneca" aria-controls="book-seneca" aria-selected="false" style="--w: 44px; --h: 168px"><span class="spine-num" aria-hidden="true">IV</span><span class="spine-title">Letters from a Stoic</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-republic" aria-controls="book-republic" aria-selected="false" style="--w: 48px; --h: 166px"><span class="spine-num" aria-hidden="true">V</span><span class="spine-title">Republic</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-ethics" aria-controls="book-ethics" aria-selected="false" style="--w: 46px; --h: 176px"><span class="spine-num" aria-hidden="true">VI</span><span class="spine-title">Nicomachean Ethics</span></button>
-                            <span class="shelf-label" aria-hidden="true">Philosophy · 06</span>
-                        </div>
-                        <div class="shelf-rail" role="none">
-                            <button class="spine" type="button" role="tab" id="spine-odyssey" aria-controls="book-odyssey" aria-selected="false" style="--w: 52px; --h: 174px"><span class="spine-num" aria-hidden="true">VII</span><span class="spine-title">The Odyssey</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-aeneid" aria-controls="book-aeneid" aria-selected="false" style="--w: 50px; --h: 178px"><span class="spine-num" aria-hidden="true">VIII</span><span class="spine-title">The Aeneid</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-theban" aria-controls="book-theban" aria-selected="false" style="--w: 46px; --h: 172px"><span class="spine-num" aria-hidden="true">IX</span><span class="spine-title">Theban Plays</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-plutarch" aria-controls="book-plutarch" aria-selected="false" style="--w: 58px; --h: 180px"><span class="spine-num" aria-hidden="true">X</span><span class="spine-title">Parallel Lives</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-gibbon" aria-controls="book-gibbon" aria-selected="false" style="--w: 56px; --h: 184px"><span class="spine-num" aria-hidden="true">XI</span><span class="spine-title">Decline and Fall</span></button>
-                            <span class="shelf-label" aria-hidden="true">Epic, drama &amp; history · 05</span>
-                        </div>
-                        <div class="shelf-rail" role="none">
-                            <button class="spine" type="button" role="tab" id="spine-circuits" aria-controls="book-circuits" aria-selected="false" style="--w: 52px; --h: 160px"><span class="spine-num" aria-hidden="true">XII</span><span class="spine-title">Electric Circuits</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-microelectronics" aria-controls="book-microelectronics" aria-selected="false" style="--w: 62px; --h: 196px"><span class="spine-num" aria-hidden="true">XIII</span><span class="spine-title">Microelectronic Circuits</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-digital-design" aria-controls="book-digital-design" aria-selected="false" style="--w: 50px; --h: 152px"><span class="spine-num" aria-hidden="true">XIV</span><span class="spine-title">Digital Design</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-digital-ics" aria-controls="book-digital-ics" aria-selected="false" style="--w: 56px; --h: 150px"><span class="spine-num" aria-hidden="true">XV</span><span class="spine-title">Digital ICs</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-cortex-m" aria-controls="book-cortex-m" aria-selected="false" style="--w: 54px; --h: 150px"><span class="spine-num" aria-hidden="true">XVI</span><span class="spine-title">ARM Cortex-M</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-electromagnetics" aria-controls="book-electromagnetics" aria-selected="false" style="--w: 54px; --h: 160px"><span class="spine-num" aria-hidden="true">XVII</span><span class="spine-title">Electromagnetics</span></button>
-                            <span class="shelf-label" aria-hidden="true">Circuits &amp; devices · 06</span>
-                        </div>
-                        <div class="shelf-rail" role="none">
-                            <button class="spine" type="button" role="tab" id="spine-signals" aria-controls="book-signals" aria-selected="false" style="--w: 56px; --h: 168px"><span class="spine-num" aria-hidden="true">XVIII</span><span class="spine-title">Signals and Systems</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-dsp" aria-controls="book-dsp" aria-selected="false" style="--w: 56px; --h: 164px"><span class="spine-num" aria-hidden="true">XIX</span><span class="spine-title">Signal Processing</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-communications" aria-controls="book-communications" aria-selected="false" style="--w: 54px; --h: 204px"><span class="spine-num" aria-hidden="true">XX</span><span class="spine-title">Communication Systems</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-control" aria-controls="book-control" aria-selected="false" style="--w: 54px; --h: 156px"><span class="spine-num" aria-hidden="true">XXI</span><span class="spine-title">Modern Control</span></button>
-                            <span class="shelf-label" aria-hidden="true">Signals &amp; systems · 04</span>
-                        </div>
-                        <div class="shelf-rail" role="none">
-                            <button class="spine" type="button" role="tab" id="spine-physics" aria-controls="book-physics" aria-selected="false" style="--w: 58px; --h: 166px"><span class="spine-num" aria-hidden="true">XXII</span><span class="spine-title">University Physics</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-linear-algebra" aria-controls="book-linear-algebra" aria-selected="false" style="--w: 52px; --h: 156px"><span class="spine-num" aria-hidden="true">XXIII</span><span class="spine-title">Linear Algebra</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-discrete-math" aria-controls="book-discrete-math" aria-selected="false" style="--w: 56px; --h: 172px"><span class="spine-num" aria-hidden="true">XXIV</span><span class="spine-title">Discrete Mathematics</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-odes" aria-controls="book-odes" aria-selected="false" style="--w: 56px; --h: 184px"><span class="spine-num" aria-hidden="true">XXV</span><span class="spine-title">Differential Equations</span></button>
-                            <button class="spine" type="button" role="tab" id="spine-probability" aria-controls="book-probability" aria-selected="false" style="--w: 56px; --h: 150px"><span class="spine-num" aria-hidden="true">XXVI</span><span class="spine-title">Probability</span></button>
-                            <span class="shelf-label" aria-hidden="true">Mathematics &amp; physics · 05</span>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-bge" role="tabpanel" aria-labelledby="spine-bge">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/bge-pano-1344.webp"
-                                     srcset="assets/books/plates/bge-pano-1344.webp 1344w, assets/books/plates/bge-pano-2560.webp 2560w, assets/books/plates/bge-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: Beyond Good and Evil as one alpine landscape at dusk. A toppled marble bust, a misty chasm, a rose-lit summit above a lake, and a white mask with ultramarine ribbons.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/bge-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/bge-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/nietzsche-bge.jpg" width="292" height="450" loading="lazy" decoding="async" alt="Cover of Beyond Good and Evil, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate I</span> <span class="book-fig-name">Four scenes from nine parts</span></p>
-                            <h4 class="book-title">Beyond Good and Evil</h4>
-                            <p class="book-by">Friedrich Nietzsche · 1886</p>
-                            <p class="book-idea">Every philosophy as a hidden confession. Nietzsche asks what each value is for, and whom it serves.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Beyond Good and Evil">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="14 52 2.6" data-label="Part 1" data-loop="assets/books/plates/bge-ch0-loop" data-note="Every great philosophy, Nietzsche suspects, is a confession of its author: a defence of a prejudice, dressed up as a proof."><span class="chapter-no">1</span>The prejudices of philosophers</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 76 2.6" data-label="Part 2" data-loop="assets/books/plates/bge-ch1-loop" data-note="Whatever is deep wears a mask. The free spirit keeps its distance, its secrets and its laughter."><span class="chapter-no">2</span>The free spirit</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="45 72 2.2" data-label="Part 4" data-loop="assets/books/plates/bge-ch2-loop" data-note="Aphorisms, among them the famous warning: gaze long into an abyss, and the abyss gazes back into you."><span class="chapter-no">4</span>Epigrams and interludes</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="53 22 2.6" data-label="Part 9" data-loop="assets/books/plates/bge-ch3-loop" data-note="Nobility as a rank of the soul: the reverence a person has for themselves, and the distance they keep from the crowd."><span class="chapter-no">9</span>What is noble?</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-twilight" role="tabpanel" aria-labelledby="spine-twilight">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/twilight-pano-1344.webp"
-                                     srcset="assets/books/plates/twilight-pano-1344.webp 1344w, assets/books/plates/twilight-pano-2560.webp 2560w, assets/books/plates/twilight-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a blazing noon. Hollow stone idols with a hammer, a clay cup beside a sprig of hemlock, a sundial with almost no shadow, and a vine-grown temple with an ivy staff tied with an ultramarine ribbon.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/twilight-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/twilight-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/nietzsche-twilight.jpg" width="304" height="500" loading="lazy" decoding="async" alt="Cover of Twilight of the Idols, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate II</span> <span class="book-fig-name">Four sections at one noon</span></p>
-                            <h4 class="book-title">Twilight of the Idols</h4>
-                            <p class="book-by">Friedrich Nietzsche · 1889</p>
-                            <p class="book-idea">Nietzsche&#x27;s philosophy in miniature, written in about a week: idols sounded out with a hammer and found hollow.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Twilight of the Idols">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 60 2.2" data-loop="assets/books/plates/twilight-ch0-loop" data-note="Sounding out idols with a hammer, as with a tuning fork: the hollow ones give themselves away.">Foreword</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="52 80 2.6" data-loop="assets/books/plates/twilight-ch1-loop" data-note="The wisest of every age judged life worthless, and Socrates, dying, called it a sickness. Nietzsche asks what that verdict says about the judges.">The problem of Socrates</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="66 64 2.8" data-loop="assets/books/plates/twilight-ch2-loop" data-note="The history of an error in six short steps, ending at noon, the moment of the shortest shadow.">How the true world became a fable</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 45 1.9" data-loop="assets/books/plates/twilight-ch3-loop" data-note="Not the Greeks of the philosophers but of Thucydides and Dionysus: realism, and a yes to life.">What I owe to the ancients</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-schopenhauer" role="tabpanel" aria-labelledby="spine-schopenhauer">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/schopenhauer-pano-1344.webp"
-                                     srcset="assets/books/plates/schopenhauer-pano-1344.webp 1344w, assets/books/plates/schopenhauer-pano-2560.webp 2560w, assets/books/plates/schopenhauer-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a winter dusk. An hourglass on ultramarine silk, a storm-bent tree on a hill, porcupines huddled in the snow, and the lamplit window of a study.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/schopenhauer-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/schopenhauer-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/schopenhauer-ea.jpg" width="324" height="500" loading="lazy" decoding="async" alt="Cover of Essays and Aphorisms, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate III</span> <span class="book-fig-name">Four essays in one landscape</span></p>
-                            <h4 class="book-title">Essays and Aphorisms</h4>
-                            <p class="book-by">Arthur Schopenhauer · 1851</p>
-                            <p class="book-idea">The readable Schopenhauer. Life swings between want and boredom, and the short essays on reading, thinking and noise show how to live with it.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Essays and Aphorisms">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="26 27 2.4" data-label="Essay" data-loop="assets/books/plates/schopenhauer-ch0-loop" data-note="Pain is the positive thing in life, Schopenhauer argues, and happiness only its brief absence.">On the suffering of the world</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="14 66 2.2" data-label="Essay" data-loop="assets/books/plates/schopenhauer-ch1-loop" data-note="Time takes everything we hold. The present keeps slipping into the past, which is why nothing in life quite satisfies.">On the vanity of existence</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="85 42 2.3" data-label="Essay" data-loop="assets/books/plates/schopenhauer-ch2-loop" data-note="Reading is thinking with someone else&#x27;s head. A little you have thought through beats a library you have only read.">On thinking for oneself</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="46 66 2.6" data-label="Essay" data-loop="assets/books/plates/schopenhauer-ch3-loop" data-note="The porcupines on a cold day: they huddle for warmth, prick each other, and settle at a polite distance.">Similes, parables and fables</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-seneca" role="tabpanel" aria-labelledby="spine-seneca">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/seneca-pano-1344.webp"
-                                     srcset="assets/books/plates/seneca-pano-1344.webp 1344w, assets/books/plates/seneca-pano-2560.webp 2560w, assets/books/plates/seneca-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a villa terrace above the Bay of Naples. A bronze water clock, a few scrolls on ultramarine cloth, an amphitheatre in a haze of dust, and a ship leaving harbour.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/seneca-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/seneca-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/seneca-letters.jpg" width="327" height="500" loading="lazy" decoding="async" alt="Cover of Letters from a Stoic, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate IV</span> <span class="book-fig-name">Four letters from one terrace</span></p>
-                            <h4 class="book-title">Letters from a Stoic</h4>
-                            <p class="book-by">Seneca · c. AD 65</p>
-                            <p class="book-idea">Letters to a friend on how to live: time, reading, crowds, fear and friendship, from a statesman who knew power from the inside.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Letters from a Stoic">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="11 52 2.2" data-label="Letter 1" data-loop="assets/books/plates/seneca-ch0-loop" data-note="Hold every hour in your grasp. Of all we have, only time is truly ours, and we let it slip away."><span class="chapter-no">1</span>On saving time</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="40 82 2.6" data-label="Letter 2" data-loop="assets/books/plates/seneca-ch1-loop" data-note="Stay with a few great writers and digest them. To be everywhere is to be nowhere."><span class="chapter-no">2</span>On reading</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="42 52 3.0" data-label="Letter 7" data-loop="assets/books/plates/seneca-ch2-loop" data-note="Avoid the crowd. Seneca comes home from the midday games more cruel and less human for having watched."><span class="chapter-no">7</span>On crowds</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="82 60 2.6" data-label="Letter 28" data-loop="assets/books/plates/seneca-ch3-loop" data-note="Travel cures nothing, because you take yourself along. You need a change of soul, not of sky."><span class="chapter-no">28</span>On travel</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-republic" role="tabpanel" aria-labelledby="spine-republic">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/republic-pano-1344.webp"
-                                     srcset="assets/books/plates/republic-pano-1344.webp 1344w, assets/books/plates/republic-pano-2560.webp 2560w, assets/books/plates/republic-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: the Republic as one landscape. A firelit cave with shadows on its wall, a ship in the bay, a pillar of rainbow light in the sky, and a gold ring on ultramarine silk.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/republic-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/republic-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/plato-republic.jpg" width="293" height="450" loading="lazy" decoding="async" alt="Cover of Republic, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate V</span> <span class="book-fig-name">Four scenes from ten books</span></p>
-                            <h4 class="book-title">Republic</h4>
-                            <p class="book-by">Plato · c. 375 BC</p>
-                            <p class="book-idea">What justice is, worked out by building a city in words. And the cave: prisoners who take the shadows on the wall for the world.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Republic">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="84 78 2.6" data-label="Book II" data-loop="assets/books/plates/republic-ch0-loop" data-note="A shepherd finds a ring that makes him invisible. Would anyone stay just if no one could see?"><span class="chapter-no">II</span>The ring of Gyges</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="56 52 2.6" data-label="Book VI" data-loop="assets/books/plates/republic-ch1-loop" data-note="Sailors fight over the helm and mock the one who studies the stars and the winds. Who should steer a city?"><span class="chapter-no">VI</span>The ship of state</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="14 52 2.3" data-label="Book VII" data-loop="assets/books/plates/republic-ch2-loop" data-note="Prisoners take the shadows on the wall for the world. One is led up into the sun, and comes back to be laughed at."><span class="chapter-no">VII</span>The cave</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="77 26 2.2" data-label="Book X" data-loop="assets/books/plates/republic-ch3-loop" data-note="A soldier comes back from death and tells how souls choose their next lives beneath a pillar of light, like a rainbow."><span class="chapter-no">X</span>The myth of Er</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-ethics" role="tabpanel" aria-labelledby="spine-ethics">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/ethics-pano-1344.webp"
-                                     srcset="assets/books/plates/ethics-pano-1344.webp 1344w, assets/books/plates/ethics-pano-2560.webp 2560w, assets/books/plates/ethics-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: an Aegean morning. An archery target with an arrow in its centre, a level brass balance, two cups on a table under a pergola, and an armillary sphere on a hill.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/ethics-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/ethics-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/aristotle-ethics.jpg" width="289" height="450" loading="lazy" decoding="async" alt="Cover of The Nicomachean Ethics, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate VI</span> <span class="book-fig-name">Four scenes from ten books</span></p>
-                            <h4 class="book-title">The Nicomachean Ethics</h4>
-                            <p class="book-by">Aristotle · c. 340 BC</p>
-                            <p class="book-idea">Virtue as a habit rather than a rule: the mean between too much and too little, found by practice and judgement.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Nicomachean Ethics">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="10 66 2.4" data-label="Book I" data-loop="assets/books/plates/ethics-ch0-loop" data-note="Every action aims at some good. The highest is living well, and like archers we do better with a target to aim at."><span class="chapter-no">I</span>The good</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="47 76 2.8" data-label="Book II" data-loop="assets/books/plates/ethics-ch1-loop" data-note="Virtue is a habit of choosing the mean between too much and too little, found by practice, not by rule."><span class="chapter-no">II</span>The mean</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="82 68 2.6" data-label="Book VIII" data-loop="assets/books/plates/ethics-ch2-loop" data-note="Friends of use and pleasure come and go. Friends who love each other for who they are wish each other good for its own sake."><span class="chapter-no">VIII</span>Friendship</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 14 3.0" data-label="Book X" data-loop="assets/books/plates/ethics-ch3-loop" data-note="The happiest life is the life of the mind: contemplation, the most self-sufficient thing we do."><span class="chapter-no">X</span>Contemplation</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-odyssey" role="tabpanel" aria-labelledby="spine-odyssey">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/odyssey-pano-1344.webp"
-                                     srcset="assets/books/plates/odyssey-pano-1344.webp 1344w, assets/books/plates/odyssey-pano-2560.webp 2560w, assets/books/plates/odyssey-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: an Aegean morning. A boulder across a cave mouth with sheep grazing, a small rocky island in the surf, a bow beside a row of twelve axe-heads, and a bed built around an olive tree.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/odyssey-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/odyssey-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/homer-odyssey.jpg" width="315" height="475" loading="lazy" decoding="async" alt="Cover of The Odyssey, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate VII</span> <span class="book-fig-name">Four scenes from twenty-four books</span></p>
-                            <h4 class="book-title">The Odyssey</h4>
-                            <p class="book-by">Homer · c. 8th century BC</p>
-                            <p class="book-idea">Ten years to get home: a man of many turns, a household holding out for him, and the long road back to who he was.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Odyssey">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="15 55 2.0" data-label="Book IX" data-loop="assets/books/plates/odyssey-ch0-loop" data-note="Trapped in the Cyclops&#x27; cave behind a boulder, Odysseus calls himself Nobody, blinds the giant and escapes beneath the sheep."><span class="chapter-no">IX</span>The Cyclops</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="49 44 3.0" data-label="Book XII" data-loop="assets/books/plates/odyssey-ch1-loop" data-note="Odysseus has himself bound to the mast to hear the Sirens sing, while his crew row on with wax in their ears."><span class="chapter-no">XII</span>The Sirens</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="73 45 2.4" data-label="Book XXI" data-loop="assets/books/plates/odyssey-ch2-loop" data-note="Penelope&#x27;s test: string Odysseus&#x27;s bow and shoot through twelve axe-heads. Only the beggar in the hall can."><span class="chapter-no">XXI</span>The bow and the axes</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="80 80 2.4" data-label="Book XXIII" data-loop="assets/books/plates/odyssey-ch3-loop" data-note="Penelope&#x27;s last test: their bed cannot be moved, because Odysseus built it around a living olive tree."><span class="chapter-no">XXIII</span>The olive-tree bed</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-aeneid" role="tabpanel" aria-labelledby="spine-aeneid">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/aeneid-pano-1344.webp"
-                                     srcset="assets/books/plates/aeneid-pano-1344.webp 1344w, assets/books/plates/aeneid-pano-2560.webp 2560w, assets/books/plates/aeneid-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a city burning across the sea with a wooden horse before it, a new harbour city under scaffolding, a golden bough above a dark cave, and huts on a green hill by a river.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/aeneid-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/aeneid-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/virgil-aeneid.jpg" width="303" height="475" loading="lazy" decoding="async" alt="Cover of The Aeneid, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate VIII</span> <span class="book-fig-name">Four scenes from twelve books</span></p>
-                            <h4 class="book-title">The Aeneid</h4>
-                            <p class="book-by">Virgil · 19 BC</p>
-                            <p class="book-idea">The founding poem of Rome: a refugee from burning Troy carries his father and his gods to a new country, at great cost.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Aeneid">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="40 62 2.4" data-label="Book I" data-loop="assets/books/plates/aeneid-ch0-loop" data-note="Shipwrecked, Aeneas watches the Carthaginians building their city and envies them: their walls are already rising."><span class="chapter-no">I</span>Carthage rising</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="10 45 2.6" data-label="Book II" data-loop="assets/books/plates/aeneid-ch1-loop" data-note="The wooden horse, the night attack, the city in flames: Aeneas tells Dido how Troy fell."><span class="chapter-no">II</span>The fall of Troy</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="82 52 1.35" data-label="Book VI" data-loop="assets/books/plates/aeneid-ch2-loop" data-note="To enter the underworld and meet his father, Aeneas must first break a golden bough from a dark tree."><span class="chapter-no">VI</span>The golden bough</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="68 42 2.8" data-label="Book VIII" data-loop="assets/books/plates/aeneid-ch3-loop" data-note="Aeneas walks with King Evander over the hills where Rome will stand, still a place of huts and cattle."><span class="chapter-no">VIII</span>The site of Rome</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-theban" role="tabpanel" aria-labelledby="spine-theban">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/theban-pano-1344.webp"
-                                     srcset="assets/books/plates/theban-pano-1344.webp 1344w, assets/books/plates/theban-pano-2560.webp 2560w, assets/books/plates/theban-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: Thebes at evening. A burial mound outside the city walls, a winged sphinx above a plain where three roads meet, and a sacred grove of olive and laurel.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/theban-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/theban-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/sophocles-theban.jpg" width="375" height="500" loading="lazy" decoding="async" alt="Cover of The Three Theban Plays, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate IX</span> <span class="book-fig-name">Three plays in one landscape</span></p>
-                            <h4 class="book-title">The Three Theban Plays</h4>
-                            <p class="book-by">Sophocles · c. 441–401 BC</p>
-                            <p class="book-idea">Oedipus answers the Sphinx and still cannot see himself. Antigone sets the city’s law against an older one.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Three Theban Plays">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="14 62 2.0" data-loop="assets/books/plates/theban-ch0-loop" data-note="Antigone buries her brother against the king&#x27;s decree, setting the city&#x27;s law against an older, unwritten one."><span class="chapter-no">I</span>Antigone</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="46 44 1.6" data-loop="assets/books/plates/theban-ch1-loop" data-note="Oedipus solved the Sphinx&#x27;s riddle. Now he hunts a killer back to the place where three roads meet, and finds himself."><span class="chapter-no">II</span>Oedipus the King</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="87 62 2.3" data-loop="assets/books/plates/theban-ch2-loop" data-note="Old, blind and exiled, Oedipus reaches the sacred grove at Colonus, near Athens, where at last he is taken in."><span class="chapter-no">III</span>Oedipus at Colonus</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-plutarch" role="tabpanel" aria-labelledby="spine-plutarch">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/plutarch-pano-1344.webp"
-                                     srcset="assets/books/plates/plutarch-pano-1344.webp 1344w, assets/books/plates/plutarch-pano-2560.webp 2560w, assets/books/plates/plutarch-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a temple on a citadel wrapped in scaffolding, a yoke tied with a great knot, a river bridge with an eagle standard, and fresh figs on ultramarine cloth.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/plutarch-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/plutarch-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/plutarch-lives.jpg" width="301" height="475" loading="lazy" decoding="async" alt="Cover of Makers of Rome, a Penguin Classics selection of Plutarch&#x27;s Lives"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate X</span> <span class="book-fig-name">Four lives in one landscape</span></p>
-                            <h4 class="book-title">Parallel Lives</h4>
-                            <p class="book-by">Plutarch · c. AD 100</p>
-                            <p class="book-idea">Paired lives of Greeks and Romans, written to show character in small things: a jest, a gesture, a single decision.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Parallel Lives">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="20 22 2.6" data-loop="assets/books/plates/plutarch-ch0-loop" data-note="Pericles turns Athens into a building site, and Plutarch marvels that work done so quickly has lasted so long.">Pericles</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="33 74 2.4" data-loop="assets/books/plates/plutarch-ch1-loop" data-note="At Gordium, Alexander is shown a knot no one can untie, and undoes it his own way.">Alexander</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 82 2.6" data-loop="assets/books/plates/plutarch-ch2-loop" data-note="Cato drops fresh figs from Carthage in the Senate, grown three days&#x27; sail from Rome. Carthage, he says, must be destroyed.">Cato the Elder</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="66 50 2.2" data-loop="assets/books/plates/plutarch-ch3-loop" data-note="Caesar halts at the Rubicon and weighs the cost for a long while, then says, ‘Let the die be cast’, and crosses.">Caesar</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-gibbon" role="tabpanel" aria-labelledby="spine-gibbon">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/gibbon-pano-1344.webp"
-                                     srcset="assets/books/plates/gibbon-pano-1344.webp 1344w, assets/books/plates/gibbon-pano-2560.webp 2560w, assets/books/plates/gibbon-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: Rome&#x27;s history in one view. A golden forum, smoke rising beyond the walls, a domed city across a strait, and a fallen column among ruins.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/gibbon-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/gibbon-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/gibbon-decline.jpg" width="315" height="472" loading="lazy" decoding="async" alt="Cover of The Decline and Fall of the Roman Empire, Penguin Classics"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XI</span> <span class="book-fig-name">Four scenes from seventy-one chapters</span></p>
-                            <h4 class="book-title">The Decline and Fall of the Roman Empire</h4>
-                            <p class="book-by">Edward Gibbon · 1776–89</p>
-                            <p class="book-idea">Thirteen centuries of how a vast, working system comes apart: slowly, from within, in famously measured prose.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Decline and Fall of the Roman Empire">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="16 55 2.2" data-label="Chapters 1–3" data-loop="assets/books/plates/gibbon-ch0-loop" data-note="The empire at its height in the second century: peace, law and prosperity, the happiest age, Gibbon thought, in human history."><span class="chapter-no">1–3</span>The age of the Antonines</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="79 49 2.8" data-label="Chapter 17" data-loop="assets/books/plates/gibbon-ch1-loop" data-note="Constantine builds a new capital on the Bosphorus, and the empire&#x27;s centre of gravity moves east."><span class="chapter-no">17</span>Constantinople founded</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="37 33 2.4" data-label="Chapter 31" data-loop="assets/books/plates/gibbon-ch2-loop" data-note="In 410 the Goths under Alaric enter Rome, the first time in eight centuries the city has fallen to a foreign enemy."><span class="chapter-no">31</span>Alaric sacks Rome</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="78 84 2.2" data-label="Chapter 71" data-loop="assets/books/plates/gibbon-ch3-loop" data-note="The last chapter: Rome in the fifteenth century, its monuments quarried and overgrown, seen from the Capitol."><span class="chapter-no">71</span>The ruins of Rome</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-circuits" role="tabpanel" aria-labelledby="spine-circuits">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/circuits-pano-1344.webp"
-                                     srcset="assets/books/plates/circuits-pano-1344.webp 1344w, assets/books/plates/circuits-pano-2560.webp 2560w, assets/books/plates/circuits-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a candlelit study with a wiring board and galvanometer, a row of Leyden jars with a spark, a copper coil on an iron ring beside a compass, and a hand-cranked dynamo.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/circuits-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/circuits-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/nilsson-circuits.jpg" width="394" height="500" loading="lazy" decoding="async" alt="Cover of Electric Circuits, 10th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Electric Circuits</h4>
-                            <p class="book-by">James W. Nilsson &amp; Susan A. Riedel · 10th ed.</p>
-                            <p class="book-idea">The standard first course in circuits: Kirchhoff&#x27;s laws and a handful of analysis methods, carried from resistors through capacitors and inductors to AC.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Electric Circuits">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="16 70 2.4" data-loop="assets/books/plates/circuits-ch0-loop" data-note="Kirchhoff&#x27;s laws: the currents into a node sum to zero, and so do the voltages around a loop. Every analysis method starts there.">Techniques of circuit analysis</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="34 46 2.4" data-loop="assets/books/plates/circuits-ch1-loop" data-note="A capacitor stores energy in an electric field. The Leyden jar, from 1745, was the first.">Capacitance</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="57 54 2.3" data-loop="assets/books/plates/circuits-ch2-loop" data-note="An inductor stores energy in a magnetic field. Faraday&#x27;s iron ring of 1831 showed that a changing current induces another.">Inductance</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="84 48 2.0" data-loop="assets/books/plates/circuits-ch3-loop" data-note="Drive a circuit with a sinusoid, as a dynamo does, and phasors turn its differential equations into algebra.">Sinusoidal steady state</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-microelectronics" role="tabpanel" aria-labelledby="spine-microelectronics">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/microelectronics-pano-1344.webp"
-                                     srcset="assets/books/plates/microelectronics-pano-1344.webp 1344w, assets/books/plates/microelectronics-pano-2560.webp 2560w, assets/books/plates/microelectronics-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: an instrument maker&#x27;s bench with a galena crystal and cat&#x27;s-whisker wire, a glowing glass valve, a brass speaking trumpet beside a tuning fork, and graduated glass bowls of water.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/microelectronics-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/microelectronics-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/sedra-microelectronics.jpg" width="400" height="500" loading="lazy" decoding="async" alt="Cover of Microelectronic Circuits, 7th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XIII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Microelectronic Circuits</h4>
-                            <p class="book-by">Adel S. Sedra &amp; Kenneth C. Smith · 7th ed.</p>
-                            <p class="book-idea">How semiconductor devices become amplifiers: diodes, MOSFETs and BJTs, their small-signal models, and the circuits built from them.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Microelectronic Circuits">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="60 58 2.1" data-loop="assets/books/plates/microelectronics-ch0-loop" data-note="An amplifier makes a weak signal stronger without changing its shape: the tuning fork&#x27;s note, made louder.">Signals and amplifiers</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="11 66 2.6" data-loop="assets/books/plates/microelectronics-ch1-loop" data-note="A diode lets current through one way only. The first were crystal detectors: a fine wire touching a crystal of galena.">Diodes</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="35 52 1.7" data-loop="assets/books/plates/microelectronics-ch2-loop" data-note="A small signal at the input controls a large current at the output. The triode valve did it before the transistor.">Transistors</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 65 2.6" data-loop="assets/books/plates/microelectronics-ch3-loop" data-note="Every amplifier favours some frequencies over others, as each glass rings at its own pitch.">Frequency response</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-digital-design" role="tabpanel" aria-labelledby="spine-digital-design">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/digital-design-pano-1344.webp"
-                                     srcset="assets/books/plates/digital-design-pano-1344.webp 1344w, assets/books/plates/digital-design-pano-2560.webp 2560w, assets/books/plates/digital-design-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a mechanician&#x27;s room with a row of brass knife switches, a calculating machine with stepped drums, an open clock movement with its escapement, and a chain of punched loom cards.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/digital-design-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/digital-design-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/mano-digital-design.jpg" width="377" height="500" loading="lazy" decoding="async" alt="Cover of Digital Design, 6th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XIV</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Digital Design</h4>
-                            <p class="book-by">M. Morris Mano &amp; Michael D. Ciletti · 6th ed.</p>
-                            <p class="book-idea">From binary numbers and Boolean algebra to gates, flip-flops, registers and memory, with a hardware description language alongside.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Digital Design">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="13 28 2.6" data-loop="assets/books/plates/digital-design-ch0-loop" data-note="Two states, on and off, are enough to write any number in binary.">Binary numbers</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="30 64 2.4" data-loop="assets/books/plates/digital-design-ch1-loop" data-note="Circuits whose outputs depend only on their present inputs, like adders. Leibniz&#x27;s stepped drum did addition in brass.">Combinational logic</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="59 40 1.8" data-loop="assets/books/plates/digital-design-ch2-loop" data-note="Add memory and a clock, and a circuit steps from state to state one tick at a time, like an escapement.">Synchronous sequential logic</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="78 60 2.0" data-loop="assets/books/plates/digital-design-ch3-loop" data-note="Rows of stored bits. Jacquard&#x27;s loom of the early 1800s kept its patterns on punched cards.">Registers and memory</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-digital-ics" role="tabpanel" aria-labelledby="spine-digital-ics">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/digital-ics-pano-1344.webp"
-                                     srcset="assets/books/plates/digital-ics-pano-1344.webp 1344w, assets/books/plates/digital-ics-pano-2560.webp 2560w, assets/books/plates/digital-ics-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a crystal-maker&#x27;s workshop with a lens projecting light through a pierced stencil onto a shimmering disc, spools of fine gold wire, a chronometer and metronome, and a tray of marbles in a grid, a furnace glowing behind.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/digital-ics-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/digital-ics-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/rabaey-digital-ics.jpg" width="360" height="475" loading="lazy" decoding="async" alt="Cover of Digital Integrated Circuits, 2nd edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XV</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Digital Integrated Circuits</h4>
-                            <p class="book-by">Jan M. Rabaey, Anantha Chandrakasan &amp; Borivoje Nikolić · 2nd ed.</p>
-                            <p class="book-idea">Digital design at the level of the chip: how CMOS is made, how wires and timing limit it, and how gates, arithmetic and memory are built.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Digital Integrated Circuits">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="15 55 2.3" data-loop="assets/books/plates/digital-ics-ch0-loop" data-note="Chips are printed with light: a pattern is projected through a mask onto silicon, layer by layer.">The manufacturing process</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="40 47 2.1" data-loop="assets/books/plates/digital-ics-ch1-loop" data-note="At small scales wires stop being ideal; their resistance and capacitance slow every signal down.">The wire</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="62 54 2.4" data-loop="assets/books/plates/digital-ics-ch2-loop" data-note="A synchronous chip runs on one clock, and keeping its tick aligned across the whole die is a discipline of its own.">Timing issues</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 80 2.5" data-loop="assets/books/plates/digital-ics-ch3-loop" data-note="Memory is a dense grid of cells, each holding one bit, read and written by rows and columns.">Memory and array structures</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-cortex-m" role="tabpanel" aria-labelledby="spine-cortex-m">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/cortex-m-pano-1344.webp"
-                                     srcset="assets/books/plates/cortex-m-pano-1344.webp 1344w, assets/books/plates/cortex-m-pano-2560.webp 2560w, assets/books/plates/cortex-m-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a great house&#x27;s service passage with a board of servants&#x27; bells on springs, an open music box, a tall cabinet of small drawers, and a shuttered lantern on a chair.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/cortex-m-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/cortex-m-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/yiu-cortex-m.jpg" width="322" height="400" loading="lazy" decoding="async" alt="Cover of The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors, 3rd edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XVI</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</h4>
-                            <p class="book-by">Joseph Yiu · 3rd ed.</p>
-                            <p class="book-idea">Inside the microcontroller cores in most embedded devices: the instruction set, the memory map, interrupts and low-power modes.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="28 60 2.3" data-loop="assets/books/plates/cortex-m-ch0-loop" data-note="A program is a sequence of instructions read in order, like the pins on a music box&#x27;s cylinder.">The instruction set</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="60 40 2.0" data-loop="assets/books/plates/cortex-m-ch1-loop" data-note="One address space holds code, data and peripherals, each register in its own drawer.">The memory system</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 22 2.6" data-loop="assets/books/plates/cortex-m-ch2-loop" data-note="Peripherals ring for the processor&#x27;s attention, and the interrupt controller decides which bell is answered first.">Exceptions and interrupts</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 58 2.4" data-loop="assets/books/plates/cortex-m-ch3-loop" data-note="Sleep modes turn the clock down to a glimmer until an interrupt wakes the core.">Low-power features</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-electromagnetics" role="tabpanel" aria-labelledby="spine-electromagnetics">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/electromagnetics-pano-1344.webp"
-                                     srcset="assets/books/plates/electromagnetics-pano-1344.webp 1344w, assets/books/plates/electromagnetics-pano-2560.webp 2560w, assets/books/plates/electromagnetics-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a lecture room with an electrostatic machine throwing a spark, iron filings around a bar magnet, ripples spreading in a copper basin, and telegraph wires outside the window.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/electromagnetics-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/electromagnetics-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/sadiku-electromagnetics.jpg" width="405" height="500" loading="lazy" decoding="async" alt="Cover of Elements of Electromagnetics, 6th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XVII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Elements of Electromagnetics</h4>
-                            <p class="book-by">Matthew N. O. Sadiku · 6th ed.</p>
-                            <p class="book-idea">Vector calculus put to work: static electric and magnetic fields, Maxwell&#x27;s equations, and waves travelling through space and along lines.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Elements of Electromagnetics">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 46 2.1" data-loop="assets/books/plates/electromagnetics-ch0-loop" data-note="Charges at rest and the fields around them, studied with machines like this one since the 1700s.">Electrostatics</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="32 75 2.6" data-loop="assets/books/plates/electromagnetics-ch1-loop" data-note="Steady currents and magnets make magnetic fields; iron filings trace their lines.">Magnetostatics</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="60 68 2.5" data-loop="assets/books/plates/electromagnetics-ch2-loop" data-note="Maxwell&#x27;s equations predict fields that travel as waves, spreading out like ripples on water.">Electromagnetic waves</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="85 38 2.0" data-loop="assets/books/plates/electromagnetics-ch3-loop" data-note="Two parallel conductors guide a wave from one end to the other, as telegraph wires did.">Transmission lines</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-signals" role="tabpanel" aria-labelledby="spine-signals">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/signals-pano-1344.webp"
-                                     srcset="assets/books/plates/signals-pano-1344.webp 1344w, assets/books/plates/signals-pano-2560.webp 2560w, assets/books/plates/signals-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a music room turned laboratory with a monochord, a bronze bell in a frame, a prism splitting a beam of moonlight into a rainbow, and a slotted disc in front of a spoked wheel.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/signals-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/signals-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/oppenheim-signals.jpg" width="375" height="475" loading="lazy" decoding="async" alt="Cover of Signals and Systems, 2nd edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XVIII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Signals and Systems</h4>
-                            <p class="book-by">Alan V. Oppenheim &amp; Alan S. Willsky · 2nd ed.</p>
-                            <p class="book-idea">The language of signals and linear time-invariant systems: convolution, the Fourier, Laplace and z-transforms, and sampling.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Signals and Systems">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="30 75 2.0" data-loop="assets/books/plates/signals-ch0-loop" data-note="A signal is a quantity that varies in time, like the vibration of a plucked string.">Signals</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="35 36 2.2" data-loop="assets/books/plates/signals-ch1-loop" data-note="Strike it once and its ring is the impulse response; for an LTI system, that ring tells you everything.">Linear time-invariant systems</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="65 34 2.2" data-loop="assets/books/plates/signals-ch2-loop" data-note="A periodic signal is a sum of sinusoids, just as a prism splits white light into colours.">Fourier series</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 52 2.0" data-loop="assets/books/plates/signals-ch3-loop" data-note="Look at a signal only at instants and you can still recover it, if you look fast enough. Too slow, and a wheel seems to turn backwards.">Sampling</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-dsp" role="tabpanel" aria-labelledby="spine-dsp">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/dsp-pano-1344.webp"
-                                     srcset="assets/books/plates/dsp-pano-1344.webp 1344w, assets/books/plates/dsp-pano-2560.webp 2560w, assets/books/plates/dsp-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: an acoustics laboratory with brass weights hanging on threads of graduated lengths, a rack of tuning forks, a case of butterflies pinned in an X, and coloured glass panes before a lamp.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/dsp-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/dsp-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/proakis-dsp.jpg" width="378" height="500" loading="lazy" decoding="async" alt="Cover of Digital Signal Processing, 4th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XIX</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Digital Signal Processing</h4>
-                            <p class="book-by">John G. Proakis &amp; Dimitris G. Manolakis · 4th ed.</p>
-                            <p class="book-idea">Processing sampled signals with computers: the z-transform, the DFT and its fast algorithms, and the design of digital filters.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Digital Signal Processing">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 42 2.1" data-loop="assets/books/plates/dsp-ch0-loop" data-note="A signal known only at evenly spaced instants: a row of values, one per sample.">Discrete-time signals</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="35 50 2.2" data-loop="assets/books/plates/dsp-ch1-loop" data-note="The DFT measures how much of each frequency a finite signal holds, one tuning fork per bin.">The discrete Fourier transform</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="62 56 2.3" data-loop="assets/books/plates/dsp-ch2-loop" data-note="The FFT computes the DFT in N log N steps, built from crossing pairs of operations called butterflies.">The fast Fourier transform</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 52 2.2" data-loop="assets/books/plates/dsp-ch3-loop" data-note="A filter passes some frequencies and stops others, as coloured glass passes some light.">Design of digital filters</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-communications" role="tabpanel" aria-labelledby="spine-communications">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/communications-pano-1344.webp"
-                                     srcset="assets/books/plates/communications-pano-1344.webp 1344w, assets/books/plates/communications-pano-2560.webp 2560w, assets/books/plates/communications-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a coastal signal station at night with a telegraph key and paper tape, a lighthouse beam sweeping the sea outside, a conch shell, and a great coil of submarine cable.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/communications-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/communications-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/haykin-communication.jpg" width="375" height="475" loading="lazy" decoding="async" alt="Cover of Communication Systems, 4th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XX</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Communication Systems</h4>
-                            <p class="book-by">Simon Haykin · 4th ed.</p>
-                            <p class="book-idea">How information crosses a noisy channel: random processes, analogue and pulse modulation, digital transmission and Shannon&#x27;s limits.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Communication Systems">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="64 50 2.8" data-loop="assets/books/plates/communications-ch0-loop" data-note="Every signal is judged against noise, modelled as a random process: the sea you hear in a shell.">Random processes</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="42 25 2.4" data-loop="assets/books/plates/communications-ch1-loop" data-note="A message rides on a carrier by varying its amplitude or frequency, as a lighthouse signals by changing its light.">Continuous-wave modulation</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="18 52 2.5" data-loop="assets/books/plates/communications-ch2-loop" data-note="A signal sent as a train of pulses, the idea behind the telegraph and every digital link since.">Pulse modulation</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 58 2.0" data-loop="assets/books/plates/communications-ch3-loop" data-note="Every channel has a capacity, Shannon showed, and below it a message can get through almost without error.">Information theory</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-control" role="tabpanel" aria-labelledby="spine-control">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/control-pano-1344.webp"
-                                     srcset="assets/books/plates/control-pano-1344.webp 1344w, assets/books/plates/control-pano-2560.webp 2560w, assets/books/plates/control-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a ship&#x27;s cabin by lamplight with a steam engine and flyball governor, a gimballed compass, a ball in a bowl and a ball balanced on an upturned bowl, and the ship&#x27;s wheel through the doorway.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/control-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/control-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/ogata-control.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Cover of Modern Control Engineering, 5th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXI</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Modern Control Engineering</h4>
-                            <p class="book-by">Katsuhiko Ogata · 5th ed.</p>
-                            <p class="book-idea">Making systems behave through feedback: transfer functions, transient response, stability, root locus, frequency response and state space.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Modern Control Engineering">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="15 44 2.0" data-loop="assets/books/plates/control-ch0-loop" data-note="Watt&#x27;s governor senses an engine&#x27;s speed and closes the steam valve as it rises: the classic feedback loop.">Feedback control</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="36 55 2.2" data-loop="assets/books/plates/control-ch1-loop" data-note="Disturb a system and watch it settle, like a compass needle swinging back to north.">Transient response</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="59 63 2.8" data-loop="assets/books/plates/control-ch2-loop" data-note="A ball in a bowl returns when nudged; a ball on top of one runs away. Stability is telling the two apart.">Stability</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="85 38 2.2" data-loop="assets/books/plates/control-ch3-loop" data-note="Proportional, integral and derivative action, first worked out for steering ships.">PID control</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-physics" role="tabpanel" aria-labelledby="spine-physics">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/physics-pano-1344.webp"
-                                     srcset="assets/books/plates/physics-pano-1344.webp 1344w, assets/books/plates/physics-pano-2560.webp 2560w, assets/books/plates/physics-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a lecture room with a ball at the top of an inclined plane hung with bells, a gyroscope, a brass orrery around a lamp, and Hero&#x27;s steam sphere spinning over a flame.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/physics-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/physics-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/young-physics.jpg" width="390" height="500" loading="lazy" decoding="async" alt="Cover of University Physics, 14th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">University Physics</h4>
-                            <p class="book-by">Hugh D. Young &amp; Roger A. Freedman · 14th ed.</p>
-                            <p class="book-idea">Calculus-based physics from the ground up: motion, forces, energy, rotation, gravitation, waves and heat.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of University Physics">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="14 50 2.0" data-loop="assets/books/plates/physics-ch0-loop" data-note="Galileo timed balls rolling down a slope; Newton&#x27;s three laws explain what he saw.">Newton&#x27;s laws of motion</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="34 48 2.3" data-loop="assets/books/plates/physics-ch1-loop" data-note="A spinning body has angular momentum, which is why a gyroscope holds its axis.">Rotation</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="59 50 1.9" data-loop="assets/books/plates/physics-ch2-loop" data-note="One law of attraction keeps every planet on its orbit, the motion an orrery shows in brass.">Gravitation</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 46 2.1" data-loop="assets/books/plates/physics-ch3-loop" data-note="Heat is energy that can do work, as Hero of Alexandria&#x27;s steam sphere showed two thousand years ago.">Thermodynamics</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-linear-algebra" role="tabpanel" aria-labelledby="spine-linear-algebra">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/linear-algebra-pano-1344.webp"
-                                     srcset="assets/books/plates/linear-algebra-pano-1344.webp 1344w, assets/books/plates/linear-algebra-pano-2560.webp 2560w, assets/books/plates/linear-algebra-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a cartographer&#x27;s study with a sea chart, compass rose and dividers, a pantograph copying a vase, sand forming a star pattern on a bowed brass plate, and a thread stretched between scattered pins.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/linear-algebra-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/linear-algebra-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/strang-linear-algebra.jpg" width="388" height="500" loading="lazy" decoding="async" alt="Cover of Linear Algebra and Its Applications, 4th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXIII</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Linear Algebra and Its Applications</h4>
-                            <p class="book-by">Gilbert Strang · 4th ed.</p>
-                            <p class="book-idea">Linear algebra as a working tool: elimination, vector spaces, orthogonality, determinants and eigenvalues, with applications throughout.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Linear Algebra and Its Applications">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="18 77 2.2" data-loop="assets/books/plates/linear-algebra-ch0-loop" data-note="Vectors have size and direction, like a course plotted on a chart, and can be added and scaled.">Vector spaces</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="36 50 2.2" data-loop="assets/books/plates/linear-algebra-ch1-loop" data-note="A pantograph copies a drawing at a new scale: one linear map applied to every point at once.">Linear transformations</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 62 2.4" data-loop="assets/books/plates/linear-algebra-ch2-loop" data-note="The line that best fits scattered points, the method Gauss used to find a lost planet in 1801.">Orthogonality and least squares</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="60 52 2.4" data-loop="assets/books/plates/linear-algebra-ch3-loop" data-note="Bow a plate and the sand gathers on the lines that stay still; each pattern is an eigenmode.">Eigenvalues and eigenvectors</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-discrete-math" role="tabpanel" aria-labelledby="spine-discrete-math">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/discrete-math-pano-1344.webp"
-                                     srcset="assets/books/plates/discrete-math-pano-1344.webp 1344w, assets/books/plates/discrete-math-pano-2560.webp 2560w, assets/books/plates/discrete-math-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a library at night with a row of toppling dominoes, a model town of seven bridges, a cipher made of stacked wooden discs, and strings of coloured beads.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/discrete-math-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/discrete-math-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/rosen-discrete.jpg" width="386" height="500" loading="lazy" decoding="async" alt="Cover of Discrete Mathematics and Its Applications, 8th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXIV</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Discrete Mathematics and Its Applications</h4>
-                            <p class="book-by">Kenneth H. Rosen · 8th ed.</p>
-                            <p class="book-idea">The mathematics of computing: logic and proof, number theory, induction, counting, and graphs and trees.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Discrete Mathematics and Its Applications">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="63 60 2.8" data-loop="assets/books/plates/discrete-math-ch0-loop" data-note="Arithmetic that wraps around, like the discs of a cipher wheel. Modular arithmetic is what modern cryptography is built on.">Number theory and cryptography</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 60 2.4" data-loop="assets/books/plates/discrete-math-ch1-loop" data-note="Show the first domino falls and that each one knocks over the next, and they all fall.">Induction</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 66 2.3" data-loop="assets/books/plates/discrete-math-ch2-loop" data-note="How many necklaces can these beads make? Counting arguments answer without listing them all.">Counting</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="35 60 2.0" data-loop="assets/books/plates/discrete-math-ch3-loop" data-note="Could you cross each of Königsberg&#x27;s seven bridges exactly once? Euler proved in 1736 that you could not, and graph theory began.">Graphs</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-odes" role="tabpanel" aria-labelledby="spine-odes">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/odes-pano-1344.webp"
-                                     srcset="assets/books/plates/odes-pano-1344.webp 1344w, assets/books/plates/odes-pano-2560.webp 2560w, assets/books/plates/odes-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a country-house laboratory with a steaming cup of tea and a thermometer, a weight on a coiled spring, hares and a fox in the moonlit meadow outside, and wax melting along rods heated by a candle.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/odes-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/odes-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/boyce-ode.jpg" width="312" height="400" loading="lazy" decoding="async" alt="Cover of Elementary Differential Equations and Boundary Value Problems, 10th edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXV</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Elementary Differential Equations and Boundary Value Problems</h4>
-                            <p class="book-by">William E. Boyce &amp; Richard C. DiPrima · 10th ed.</p>
-                            <p class="book-idea">Equations of change: first- and second-order equations, systems, Laplace transforms, and the classic equations of heat and waves.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Elementary Differential Equations and Boundary Value Problems">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="12 62 2.3" data-loop="assets/books/plates/odes-ch0-loop" data-note="A cup of tea cools by Newton&#x27;s law of cooling, a first-order equation.">First-order equations</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="33 42 1.8" data-loop="assets/books/plates/odes-ch1-loop" data-note="A weight on a spring oscillates; its motion is the textbook second-order equation.">Second-order linear equations</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="58 48 2.6" data-loop="assets/books/plates/odes-ch2-loop" data-note="Hares and foxes rise and fall in turn, described by a pair of coupled equations.">Systems of equations</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="86 72 2.4" data-loop="assets/books/plates/odes-ch3-loop" data-note="Heat spreads along a rod by a partial differential equation, melting the wax nearest the flame first.">The heat equation</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                    <div class="book-panel book-panel--tour" id="book-probability" role="tabpanel" aria-labelledby="spine-probability">
-                        <div class="book-plate" data-tour>
-                            <div class="plate-view">
-                                <img class="plate-still" src="assets/books/plates/probability-pano-1344.webp"
-                                     srcset="assets/books/plates/probability-pano-1344.webp 1344w, assets/books/plates/probability-pano-2560.webp 2560w, assets/books/plates/probability-pano-3840.webp 3840w"
-                                     sizes="(max-width: 1023px) 92vw, 600px" width="3840" height="2160" loading="lazy" decoding="async"
-                                     alt="Painting: a study at night with dice and cards on a baize table, a Galton board of pins with balls piling into a bell curve, a microscope by a candle, and a sextant by a window onto the sea.">
-                                <video class="book-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1">
-                                    <source src="assets/books/plates/probability-pano-loop.webm" type="video/webm">
-                                    <source src="assets/books/plates/probability-pano-loop.mp4" type="video/mp4">
-                                </video>
-                            </div>
-                            <video class="chapter-loop" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-                        </div>
-                        <div class="book-cover"><img src="assets/books/leongarcia-probability.jpg" width="386" height="500" loading="lazy" decoding="async" alt="Cover of Probability and Random Processes for Electrical Engineering, 2nd edition"></div>
-                        <div class="book-body">
-                            <p class="book-fig"><span>Plate XXVI</span> <span class="book-fig-name">Four chapters in one room</span></p>
-                            <h4 class="book-title">Probability and Random Processes for Electrical Engineering</h4>
-                            <p class="book-by">Alberto Leon-Garcia · 2nd ed.</p>
-                            <p class="book-idea">Probability built for engineers: random variables, limit theorems, estimation and random processes.</p>
-                            <div class="chapters" role="group" aria-label="Look closer at a chapter of Probability and Random Processes for Electrical Engineering">
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="16 76 2.3" data-loop="assets/books/plates/probability-ch0-loop" data-note="Probability began with games of chance and a question about dice.">Probability</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="35 38 1.8" data-loop="assets/books/plates/probability-ch1-loop" data-note="Add up enough random bounces and a bell curve appears, as Galton&#x27;s board shows.">The central limit theorem</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="60 50 2.2" data-loop="assets/books/plates/probability-ch2-loop" data-note="Pollen in water jiggles at random, Brown saw in 1827: a random process unfolding in time.">Random processes</button>
-                                <button class="chapter" type="button" aria-pressed="false" data-focus="88 55 2.4" data-loop="assets/books/plates/probability-ch3-loop" data-note="Estimating an unknown from noisy measurements, as a navigator fixes a position from star sights.">Estimation</button>
-                                <button class="chapter chapter--all" type="button" aria-pressed="true">Whole painting</button>
-                            </div>
-                            <p class="chapter-note" aria-live="polite"></p>
-                        </div>
-                    </div>
-                </div>
-                <!-- SHELF:END -->
-
-                <!-- Photography is off until the build-photos.py wall ships (feat/photography). -->
-
-                <h3 class="sub-head sub-head--gap">Off the bench <span class="sub-note">— mind &amp; body in the same room</span></h3>
-                <div class="prose">
-                    <p>
-                        When I'm not at the bench I'm usually on a court or a pitch. Football's back in my week —
-                        I've signed for Aiantas Alethrikou here in Cyprus — and tennis is the quieter reset on the
-                        side: a slow lesson in stillness and patience that took a while to click. Sport keeps mind
-                        and body in the same room; it's where the head goes quiet enough for the careful work.
-                    </p>
-                </div>
-            </section>
-
-            <!-- CONTACT -->
-            <section id="contact" class="section" aria-labelledby="contact-h">
-                <h2 class="section-head" id="contact-h"><span class="section-num">06</span> Contact</h2>
-                <div class="prose">
-                    <p>
-                        I'm open to freelance work and collaborations: embedded, full-stack, or the messy bit in between.
-                        Email is the fastest way to reach me, and I read everything.
-                    </p>
-                    <p>
-                        For a project, tell me what it's for, who will use it and when you need it. A rough budget helps
-                        if you have one. To see one of the private projects, ask for a walkthrough.
-                    </p>
-                </div>
-                <div class="contact-ctas">
-                    <a class="contact-cta" href="mailto:nikolas@nikolasneofytou.com?subject=Project%20enquiry&amp;body=Hi%20Nikolas%2C%0A%0AWhat%20it%27s%20for%3A%0A%0AWho%20will%20use%20it%3A%0A%0AWhen%20you%20need%20it%3A%0A%0ABudget%20%28a%20rough%20range%20is%20fine%29%3A%0A"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-envelope"></use></svg> Email me about a project</a>
-                    <a class="contact-alt" href="mailto:nikolas@nikolasneofytou.com?subject=Walkthrough%20request">Ask for a walkthrough <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a>
-                </div>
-                <ul class="contact-list">
-                    <li><span class="contact-k">Email</span> <span><a href="mailto:nikolas@nikolasneofytou.com">nikolas@<wbr>nikolasneofytou.com</a> <button class="copy-btn" type="button" data-copy="nikolas@nikolasneofytou.com" hidden>Copy</button></span></li>
-                    <li><span class="contact-k">Phone</span> <a href="tel:+35796666897">+357 96 666 897</a></li>
-                    <li><span class="contact-k">LinkedIn</span> <a href="https://www.linkedin.com/in/nikolasneofytou/" target="_blank" rel="noopener noreferrer">in/nikolasneofytou</a></li>
-                    <li><span class="contact-k">GitHub</span> <a href="https://github.com/NikolasNeofytou" target="_blank" rel="noopener noreferrer">NikolasNeofytou</a></li>
-                    <li><span class="contact-k">Based in</span> <span>Cyprus</span></li>
-                </ul>
-            </section>
-
-            <footer class="site-footer">
-                <p>Hand-coded in HTML, CSS &amp; JavaScript, deployed on GitHub Pages. Built for speed and accessibility.</p>
-                <p>&copy; 2026 Nikolas Neofytou</p>
-            </footer>
-        </main>
-    </div>
-
-    <button class="back-to-top" id="backToTop" aria-label="Back to top"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-up"></use></svg></button>
-
-    <script src="js/script.js?v=20261112b"></script>
-</body>
-</html>
+<footer><div class="wrap"><span>Nikolas Neofytou, Nicosia</span><span><a href="https://github.com/NikolasNeofytou">GitHub</a> · <a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a></span></div></footer>
+<script src="/a/ascii-bg.js?v=20261216j" defer></script>
+<script src="/a/studio-rail.js?v=20261216j" defer></script>
+<script src="/a/iconart.js?v=20261216j" defer></script>
+</body></html>

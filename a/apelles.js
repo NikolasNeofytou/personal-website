@@ -10,7 +10,7 @@
   // from the tail up to the point where the brush lifts.
   const film = document.querySelector('.ap-film'), stage = film.querySelector('.stage');
   const NS = 'http://www.w3.org/2000/svg', mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const markSrc = fetch('art-apelles.svg').then((r) => r.text());
+  const markSrc = fetch('/a/art-apelles.svg').then((r) => r.text());
   // draws the mark into an svg; HAND[i] says which brush (mask) lays wash i
   const drawMark = (stage, pre, HAND) => markSrc.then((src) => {
     const doc = new DOMParser().parseFromString(src, 'image/svg+xml'), ax = [-246, 223], L = Math.hypot(...ax), dir = [ax[0] / L, ax[1] / L];

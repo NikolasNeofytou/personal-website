@@ -5,7 +5,7 @@
 (() => {
   const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-  const art = (n) => fetch(`art-${n}.json`).then((r) => r.json()); // traced from each app's own icon
+  const art = (n) => fetch(`/a/art-${n}.json`).then((r) => r.json()); // traced from each app's own icon
   const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
 
   const ART = {
@@ -13,7 +13,7 @@
     // dark to light round the finest line in seal red. Its tail runs on down past the icon; outward the stroke keeps
     // widening round the same lifted point, each wash a shade nearer the night, and far from the icon it all fades.
     async apelles(g) {
-      const src = await fetch('art-apelles.svg').then((r) => r.text());
+      const src = await fetch('/a/art-apelles.svg').then((r) => r.text());
       const svg = new DOMParser().parseFromString(src, 'image/svg+xml');
       const U = 1024 / 288, TIP = [216, 95], ax = [-246, 223], L = Math.hypot(...ax), dir = [ax[0] / L, ax[1] / L], FAR = 40000;
       const bands = [...svg.querySelectorAll('path')].map((p) => {
@@ -126,7 +126,7 @@
     // fons: the fountain's jet climbs, turns over and falls into its pool. Outward the pool's rings keep spreading
     // across the whole water, each a shade deeper, and the sky over it darkens towards evening.
     async fons(g) {
-      const src = await fetch('art-fons.svg').then((r) => r.text());
+      const src = await fetch('/a/art-fons.svg').then((r) => r.text());
       const icon = new DOMParser().parseFromString(src, 'image/svg+xml').documentElement;
       const U = 16; // the icon's 64-unit grid in the 1024 square
       const defs = el('defs', {}), sky = el('linearGradient', { id: 'fo-sky', x1: 0, y1: -2400, x2: 0, y2: 0, gradientUnits: 'userSpaceOnUse' });
@@ -159,7 +159,7 @@
     // round the deep line down the shaft. Outward the bands keep widening and darkening, and the shaft runs on up
     // off the screen.
     async tiro(g) {
-      const src = await fetch('art-tiro.svg').then((r) => r.text());
+      const src = await fetch('/a/art-tiro.svg').then((r) => r.text());
       const svg = new DOMParser().parseFromString(src, 'image/svg+xml');
       const U = 1024 / 288, pts = [...svg.querySelectorAll('polygon')].map((p) => ({ fill: p.getAttribute('fill'), P: p.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number)) }));
       const ax = [250, -433], len = Math.hypot(...ax), dir = [ax[0] / len, ax[1] / len];

@@ -9,7 +9,7 @@
   const CORES = {
     cinna(sec, cv) {
       let D = null, W, H, dpr, base, view;
-      fetch('../glass/cinna-evening.json').then((r) => r.json()).then((d) => { D = d; layout(); }).catch(() => {});
+      fetch('/glass/cinna-evening.json').then((r) => r.json()).then((d) => { D = d; layout(); }).catch(() => {});
       const P = (ls) => { const p = new Path2D(); ls.forEach((l) => { p.moveTo(l[0], l[1]); for (let i = 2; i < l.length; i += 2) p.lineTo(l[i], l[i + 1]); }); return p; };
       // the city: wide enough to fill the screen, its centre pushed right on desktop so the words keep a calm side.
       // A page may lean in: sec.zoom (0..1) glides the camera to the 425, sec.hi (0..1) lights its route.

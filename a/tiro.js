@@ -14,7 +14,7 @@
     const g = film.querySelector('.world'), svg = film.querySelector('.art');
     const mk = (p, n, a) => { const e = p.appendChild(document.createElementNS(NS, n)); for (const k in a) e.setAttribute(k, a[k]); return e; };
     const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
-    const src = await fetch('art-tiro.svg').then((r) => r.text());
+    const src = await fetch('/a/art-tiro.svg').then((r) => r.text());
     const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
     const U = 1024 / 288, pts = [...doc.querySelectorAll('polygon')].map((p) => ({ fill: p.getAttribute('fill'), P: p.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number)) }));
     const ax = [250, -433], len = Math.hypot(...ax), dir = [ax[0] / len, ax[1] / len];
