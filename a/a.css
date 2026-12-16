@@ -363,3 +363,101 @@ details.curious dd { margin: 0; }
   .film .poster { object-position: 50% 0%; }
   .film .title { padding: var(--s3) 0 var(--s8); background: linear-gradient(180deg, rgba(101,143,152,.0), rgba(101,143,152,.85) 30%, rgba(101,143,152,.85) 60%, rgba(101,143,152,0)); }
 }
+
+/* Cinna's scenes (cinna.js): a tall track, a pinned frame; data-step and --p come from the scroll */
+.scene { position: relative; background: var(--night); color: var(--cream); }
+.scene .track { position: relative; }
+.scene .sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.scene h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: 0; }
+.scene .for { color: var(--night-mute); }
+.scene .caps, .scene .beats, .scene .notes { list-style: none; margin: 0; padding: 0; position: relative; }
+
+/* The mark: Cinna's arches, then the city's own arches open out of them */
+.arch .track { height: 300svh; }
+.arch .sticky { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s8); padding: 0 8vw; box-sizing: border-box; }
+.arch .caps { height: 4.5em; margin-top: var(--s3); max-width: 24ch; }
+.arch .caps li { position: absolute; inset: 0; font-size: 21px; line-height: 1.45; color: var(--night-mute); opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.arch .caps li.on { opacity: 1; transform: none; color: var(--cream); }
+.arch .stage { position: relative; height: 82svh; aspect-ratio: 1200 / 1789; border-radius: 22px; overflow: hidden; background: #0f3b40; box-shadow: 0 40px 100px -40px rgba(0,0,0,.6); }
+.arch .mk { position: absolute; left: 8%; right: 8%; bottom: 0; width: 84%; height: auto; transform-origin: 50% 100%; transition: opacity .7s ease, transform 1.2s cubic-bezier(.65,0,.25,1); }
+.arch .pst { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(2.4); transform-origin: var(--ox) var(--oy);
+  transition: opacity .8s ease, transform 1.4s cubic-bezier(.65,0,.25,1); }
+.arch[data-step="1"] .gate, .arch[data-step="2"] .gate, .arch[data-step="2"] .lca { opacity: 1; transform: none; }
+.arch[data-step="1"] .mk, .arch[data-step="2"] .mk { opacity: 0; transform: scale(1.5); }
+.arch .ai { position: absolute; right: 12px; bottom: 12px; font: 600 11px/1 var(--ui); color: #fff; padding: 7px 10px; border-radius: 999px;
+  background: rgba(15,59,64,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; transition: opacity .5s; }
+.arch[data-step="1"] .ai, .arch[data-step="2"] .ai { opacity: 1; }
+
+/* Larnaca, live: the core map fills the screen; the last beat leans in on the 425 */
+.night .track { height: 420svh; }
+.night .core-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.night .sticky::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(13,17,23,.92) 0%, rgba(13,17,23,.55) 34%, rgba(13,17,23,0) 58%); }
+.night .beats { position: absolute; left: 8vw; top: 50%; transform: translateY(-50%); width: min(440px, 84vw); height: 15em; z-index: 2; }
+.night .beats li { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(calc(-50% + 14px)); opacity: 0; transition: opacity .6s, transform .6s; }
+.night .beats li.on { opacity: 1; transform: translateY(-50%); }
+.night .beats p { font-size: 19px; line-height: 1.5; color: var(--night-mute); margin: var(--s2) 0 0; }
+.night .beats .for + h2 { margin-top: 0; }
+.night .big { display: block; font: 400 clamp(120px, 18vw, 220px)/.85 var(--display); color: #8fe0e2; letter-spacing: -0.02em; }
+.night .src { position: absolute; right: var(--s3); bottom: var(--s3); margin: 0; z-index: 2; font-size: 11px; color: rgba(163,157,144,.7); }
+
+/* Look out the window: the 425's notes slide past a bus window */
+.window { background: #0b1418; }
+.window .track { height: 560svh; }
+.window .sticky { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3); padding: 0 var(--s3); box-sizing: border-box; }
+.window .whead { text-align: center; }
+.window .whead p:last-child { color: var(--night-mute); font-size: 19px; margin: var(--s1) 0 0; }
+.window .pane { position: relative; width: min(1080px, 92vw, calc(58svh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 36px; overflow: hidden; background: #cfe3e2;
+  box-shadow: 0 0 0 14px #172227, 0 0 0 16px #24343a, 0 50px 120px -30px rgba(0,0,0,.7); }
+.window .strip { display: flex; height: 100%; will-change: transform; }
+.window .strip img { height: 100%; width: auto; flex: none; display: block; }
+.window .glare { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 70%, rgba(255,255,255,.07) 82%, rgba(255,255,255,0) 90%),
+    linear-gradient(180deg, rgba(11,20,24,0) 70%, rgba(11,20,24,.25)); box-shadow: inset 0 0 40px rgba(11,20,24,.35); }
+.window .notes { height: 1.6em; width: min(640px, 100%); text-align: center; margin-top: var(--s1); }
+.window .notes li { position: absolute; inset: 0; font: 400 clamp(24px, 3vw, 34px)/1.2 var(--display); opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; }
+.window .notes li.on { opacity: 1; transform: none; }
+.window .stops { display: flex; gap: 10px; align-items: center; }
+.window .stops i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(143,224,226,.5); transition: background .3s, border-color .3s; }
+.window .stops i.on { background: #8fe0e2; border-color: #8fe0e2; }
+
+/* Cyprus, by bus: the places rail, then the days out */
+.island { background: var(--paper); color: var(--ink); padding: var(--s16) 0 var(--s12); }
+.island .wrap { padding-inline: var(--s3); box-sizing: border-box; }
+.island .ihead h2 { font: 400 clamp(44px, 7vw, 88px)/1 var(--display); letter-spacing: -0.01em; margin: 0 0 var(--s2); }
+.island .ihead p { color: var(--mute); font-size: 19px; margin: 0 0 var(--s6); max-width: 46ch; }
+.island .ihead.sm h3 { font: 400 clamp(28px, 3.6vw, 40px)/1.1 var(--display); margin: var(--s12) 0 var(--s4); }
+.island .rail { list-style: none; margin: 0; display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding: 0 max(var(--s3), calc((100vw - var(--wrap)) / 2)) var(--s3); scroll-padding-inline: max(var(--s3), calc((100vw - var(--wrap)) / 2)); }
+.island .rail::-webkit-scrollbar { display: none; }
+.island .place { flex: none; width: min(560px, 82vw); scroll-snap-align: start; }
+.island .place img, .island .place video { width: 100%; aspect-ratio: 3 / 2; height: auto; object-fit: cover; display: block; border-radius: 18px; background: #e3eeee; }
+.island .place h3 { font: 400 26px/1.15 var(--display); margin: var(--s2) 0 0; }
+.island .hook { color: var(--mute); font-size: 16px; line-height: 1.5; margin: var(--s1) 0 0; max-width: 46ch; }
+.island .bus { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--s2) 0 0; }
+.island .bus b { font: 600 12px/1 var(--ui); padding: 6px 9px; border-radius: 999px; background: #e1efef; color: #0f3b40; }
+.island .pads { display: flex; justify-content: flex-end; gap: var(--s1); }
+.island .pad { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; font: 400 26px/1 var(--ui); color: var(--ink); background: rgba(22,24,29,.07); }
+.island .pad:hover { background: rgba(22,24,29,.13); } .island .pad:disabled { opacity: .3; cursor: default; }
+.island .guides { list-style: none; margin: 0 auto; padding: 0 var(--s3); max-width: var(--wrap); display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.island .guides img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; border-radius: 14px; }
+.island .guides span { display: block; font-size: 15px; margin-top: var(--s1); }
+.island .aino { font-size: 13px; color: var(--mute); margin: var(--s6) auto 0; max-width: var(--wrap); }
+
+@media (max-width: 820px) {
+  .arch .sticky { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-content: center; justify-items: center; gap: var(--s3); padding: 64px var(--s3) var(--s3); }
+  .arch .txt { order: 2; text-align: center; } .arch .caps { margin: var(--s2) auto 0; height: 3.2em; } .arch .caps li { font-size: 18px; }
+  .arch h2 { font-size: 34px; } .arch .txt .for { margin-bottom: var(--s1); }
+  .arch .stage { height: 56svh; }
+  .night .sticky::after { background: linear-gradient(0deg, rgba(13,17,23,.95) 0%, rgba(13,17,23,.6) 38%, rgba(13,17,23,0) 62%); }
+  .night .beats { left: var(--s3); right: var(--s3); width: auto; top: auto; bottom: calc(var(--s3) + 3.4em); transform: none; height: 13em; }
+  .night .beats li { top: auto; bottom: 0; transform: translateY(14px); } .night .beats li.on { transform: none; }
+  .night .big { font-size: 112px; } .night .beats p { font-size: 17px; }
+  .night .src { left: var(--s3); right: var(--s3); bottom: var(--s3); line-height: 1.4; }
+  .window .sticky { padding-top: 56px; gap: var(--s2); }
+  .window .pane { width: min(92vw, 50svh); aspect-ratio: 1 / 1; border-radius: 28px; box-shadow: 0 0 0 10px #172227, 0 0 0 12px #24343a, 0 40px 80px -30px rgba(0,0,0,.7); }
+  .window .whead h2 { font-size: 36px; } .window .whead p:last-child { font-size: 16px; }
+  .window .stops { gap: 7px; } .window .stops i { width: 6px; height: 6px; }
+  .island .guides { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .arch .pst, .arch .mk, .window .notes li, .night .beats li { transition: none; } }
