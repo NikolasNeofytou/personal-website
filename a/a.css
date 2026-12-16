@@ -196,7 +196,7 @@ a { color: inherit; }
 .tile.posters .media img:last-child { transform: rotate(2deg); }
 .tile.posters:hover .media img:first-child { transform: translateY(8px) rotate(-3deg); }
 .tile.posters:hover .media img:last-child { transform: translateY(-12px) rotate(3deg); }
-.tile.logos .media { display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; justify-items: center; gap: var(--s2); padding: var(--s4); }
+.tile.logos .media { display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; justify-items: center; gap: var(--s2); padding: var(--s4); }
 .tile.logos .media img { width: 100%; height: auto; aspect-ratio: 1; max-width: 96px; border-radius: 22%; box-shadow: 0 10px 20px -12px rgba(22,24,29,.45); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
 .tile.logos .media img:hover { transform: translateY(-6px) scale(1.06); }
 .tile.anim, .tile.edits { background: var(--night); color: var(--cream); }
