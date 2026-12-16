@@ -128,6 +128,42 @@
       el(g, 'text', { x: 210, y: 64, class: 'name ox a-again' }, 'Already in, 20:31');
       el(g, 'text', { x: 210, y: 96, class: 'cap' }, 'ONE TICKET, ONE DOOR');
     },
+
+    // ── Plutarch (plutarch components and lib) ──
+    'pl-tenses'(g) { // components/TenseDeck.tsx: one tense per card, the next peeking in
+      const C = [['Ενεστώτας', 'γράφω'], ['Αόριστος', 'έγραψα'], ['Μέλλοντας', 'θα γράψω']];
+      const deck = el(g, 'g', { class: 'a-deck' });
+      C.forEach(([t, f], i) => { const x = 14 + i * 150; el(deck, 'rect', { x, y: 18, width: 136, height: 96, rx: 12, class: 'card' }); el(deck, 'text', { x: x + 14, y: 44, class: 'cap l' }, t.toUpperCase()); el(deck, 'text', { x: x + 14, y: 84, class: 'gr l' }, f); });
+    },
+    'pl-voice'(g) { // lib/greek-voice.ts: active and passive never share a cell; the endings decide
+      [['γράφ', 'ω', 'ενεργητική'], ['γράφ', 'ομαι', 'παθητική']].forEach(([st, en, v], i) => { const y = 46 + i * 52; el(g, 'text', { x: 20, y, class: 'gr l', 'data-flow': 1 }, st); el(g, 'text', { x: 20, y, class: 'gr l ox a-lit', style: `--i:${i * 2}`, 'data-flow': 1 }, en); el(g, 'text', { x: 290, y: y - 4, class: 'cap r' }, v.toUpperCase()); });
+      el(g, 'path', { d: 'M20 66 H290', class: 'divide' });
+    },
+    'pl-day'(g) { // components/WordOfTheDay.tsx: one word for everyone, each day
+      el(g, 'text', { x: 150, y: 30, class: 'cap' }, 'ΛΕΞΗ ΤΗΣ ΗΜΕΡΑΣ');
+      ['μεράκι', 'φιλοξενία', 'νόστος'].forEach((w, i) => el(g, 'text', { x: 150, y: 86, class: 'big gr a-day', style: `--i:${i}` }, w));
+      el(g, 'text', { x: 150, y: 122, class: 'cap' }, 'THE SAME FOR EVERYONE, TODAY');
+    },
+    'pl-link'(g) { // lib/routes.ts: Greek permalinks
+      el(g, 'rect', { x: 8, y: 46, width: 284, height: 40, rx: 20, class: 'field' });
+      el(g, 'text', { x: 26, y: 72, class: 'mono l mute' }, '/λέξη/');
+      const cp = el(el(g, 'clipPath', { id: 'fxPl' }), 'rect', { x: 84, y: 50, width: 120, height: 32, class: 'a-grow', style: '--i:0' });
+      el(g, 'text', { x: 86, y: 72, class: 'mono l', 'clip-path': 'url(#fxPl)' }, 'ισορροπία');
+      el(g, 'text', { x: 150, y: 116, class: 'cap' }, 'AN ADDRESS YOU CAN READ');
+    },
+    'pl-report'(g) { // components/ReportError.tsx: say what is wrong with an entry
+      el(g, 'rect', { x: 8, y: 14, width: 284, height: 64, rx: 12, class: 'row' });
+      el(g, 'text', { x: 22, y: 42, class: 'gr s l' }, 'Η αρμονική σχέση ανάμεσα σε αντίθετα');
+      el(g, 'text', { x: 22, y: 62, class: 'gr s l' }, 'μεγέθη, τάσεις ή απόψεις.');
+      el(g, 'rect', { x: 150, y: 92, width: 142, height: 32, rx: 16, class: 'pill a-fill' }); el(g, 'text', { x: 221, y: 113, class: 'btnt' }, 'Report a mistake');
+    },
+    'pl-export'(g) { // docs/LEXICON_CY.md: lexicon-cy, one open file with a schema
+      el(g, 'rect', { x: 20, y: 16, width: 92, height: 112, rx: 10, class: 'doc' });
+      ['{', '  "entries": 299,', '  "senses": 386,', '  "rules": 4', '}'].forEach((l, i) => el(g, 'text', { x: 28, y: 38 + i * 18, class: 'code l a-pop', style: `--i:${i}` }, l));
+      el(g, 'path', { d: 'M126 72 H176', class: 'ln a-draw', pathLength: 1, style: '--i:5' });
+      el(g, 'text', { x: 236, y: 66, class: 'name a-pop', style: '--i:6' }, 'lexicon-cy');
+      el(g, 'text', { x: 236, y: 86, class: 'cap a-pop', style: '--i:6' }, 'FOR ANY APP');
+    },
   };
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.layout?.(); e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.3 });
@@ -135,7 +171,7 @@
     const svg = t.querySelector('svg'), draw = FX[t.dataset.fx];
     if (svg && draw) draw(svg);
     t.layout = () => { // lay out what depends on the real width of the words
-      let x = null; svg.querySelectorAll('[data-flow]').forEach((t) => { if (x == null) x = +t.getAttribute('x'); t.setAttribute('x', x); x += t.getComputedTextLength() + 9; });
+      const xs = {}; svg.querySelectorAll('[data-flow]').forEach((t) => { const y = t.getAttribute('y'), gap = t.classList.contains('ox') || t.nextElementSibling?.classList.contains('ox') ? 0 : 9; if (xs[y] == null) xs[y] = +t.getAttribute('x'); t.setAttribute('x', xs[y]); xs[y] += t.getComputedTextLength() + gap; });
       svg.querySelectorAll('[data-strike]').forEach((p) => { const t = p.previousElementSibling; p.setAttribute('d', `M16 ${p.getAttribute('d').split(' ')[1]} H${(+t.getAttribute('x') + t.getComputedTextLength() + 4).toFixed(1)}`); });
     };
     io.observe(t);
