@@ -486,3 +486,22 @@ details.curious dd { margin: 0; }
 .launch.crop .pw { transform: var(--land); }
 .launch.crop .words, .launch.done .words { opacity: 1; transform: none; }
 .launch.done .stage { display: none; }
+
+/* Home: the icon is a crop of the work's own art, carried on to cover the screen (iconart.js) */
+.iconart { position: relative; overflow: hidden; isolation: isolate; background: #07191c; }
+.iconart .field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.iconart .field path, .iconart .field rect { opacity: 0; transition: opacity .9s ease; }
+.iconart .field [data-k="0"] { opacity: 1; }
+.iconart.on .field path, .iconart.on .field rect { opacity: 1; }
+.iconart.on .field [data-k="1"] { transition-delay: .25s } .iconart.on .field [data-k="2"] { transition-delay: .35s }
+.iconart.on .field [data-k="3"] { transition-delay: .45s } .iconart.on .field [data-k="4"] { transition-delay: .55s }
+.iconart.on .field [data-k="5"] { transition-delay: .65s } .iconart.on .field [data-k="6"] { transition-delay: .75s }
+.iconart.on .field [data-k="7"] { transition-delay: .85s } .iconart.on .field [data-k="8"] { transition-delay: .95s }
+.iconart.on .field [data-k="9"] { transition-delay: 1.05s } .iconart.on .field [data-k="10"] { transition-delay: 1.15s }
+.iconart.on .field [data-k="11"], .iconart.on .field [data-k="12"], .iconart.on .field [data-k="13"], .iconart.on .field [data-k="14"], .iconart.on .field [data-k="99"] { transition-delay: 1.25s }
+.iconart .slot { display: block; width: min(260px, 52vw); aspect-ratio: 1; border-radius: 22.5%;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.25), 0 30px 80px -24px rgba(0,0,0,.6); }
+.iconart .words { opacity: 0; transform: translateY(18px); transition: opacity .8s ease 1.1s, transform .8s cubic-bezier(.2,.8,.2,1) 1.1s; }
+.iconart.on .words { opacity: 1; transform: none; }
+.iconart .words .line { color: rgba(247,243,234,.78); }
+@media (min-width: 821px) { .iconart .slot { margin-top: 24svh; } }
