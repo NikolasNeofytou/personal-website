@@ -113,24 +113,36 @@
       g.append(el('circle', { cx: 48 * S, cy: 54 * S, r: 4.5 * S, fill: WARM, 'data-k': 0 }));
     },
 
-    // Augur: the lituus, the augur's staff. Outward its curl keeps unwinding, round and round past the staff.
-    async augur(g) {
-      const D = await art('augur');
-      const grad = el('linearGradient', { id: 'au-g', x1: 0, y1: 0, x2: 0, y2: 1024, gradientUnits: 'userSpaceOnUse' });
-      grad.append(el('stop', { offset: 0, 'stop-color': '#2d333a' }), el('stop', { offset: 1, 'stop-color': '#13171c' }));
-      const defs = el('defs', {}); defs.append(grad); g.append(defs);
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: 'url(#au-g)', 'data-k': 99 }));
-      const cx = 604, cy = 404, r0 = 174, G = 1.9;
-      for (let turn = 0; turn < 5; turn++) {
-        let d = '';
-        for (let i = 0; i <= 120; i++) {
-          const th = Math.PI - (turn + i / 120) * 2 * Math.PI, r = r0 * Math.pow(G, (Math.PI - th) / (2 * Math.PI));
-          d += (i ? 'L' : 'M') + (cx + r * Math.cos(th)).toFixed(0) + ' ' + (cy + r * Math.sin(th)).toFixed(0);
-        }
-        const w = 62 * Math.pow(G, turn + 0.5) * 0.55;
-        g.append(el('path', { d, fill: 'none', stroke: '#e96850', 'stroke-opacity': (0.32 * Math.pow(0.72, turn)).toFixed(3), 'stroke-width': w.toFixed(0), 'stroke-linecap': 'round', 'data-k': 1 + turn * 2 }));
+    // fons: the fountain's jet climbs, turns over and falls into its pool. Outward the pool's rings keep spreading
+    // across the whole water, each a shade deeper, and the sky over it darkens towards evening.
+    async fons(g) {
+      const src = await fetch('art-fons.svg').then((r) => r.text());
+      const icon = new DOMParser().parseFromString(src, 'image/svg+xml').documentElement;
+      const U = 16; // the icon's 64-unit grid in the 1024 square
+      const defs = el('defs', {}), sky = el('linearGradient', { id: 'fo-sky', x1: 0, y1: -2400, x2: 0, y2: 0, gradientUnits: 'userSpaceOnUse' });
+      sky.append(el('stop', { offset: 0, 'stop-color': '#0d1c26' }), el('stop', { offset: 1, 'stop-color': '#33698C' }));
+      defs.append(sky); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#33698C', 'data-k': 99 }));
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 40000, fill: 'url(#fo-sky)', 'data-k': 99 }));
+      // the rings past the icon's five: each 8.8 units wider; their far edge closes on a horizon behind the basin,
+      // their near edge comes on down towards you
+      const HOR = 22, OUT = 34;
+      for (let n = OUT; n >= 6; n--) {
+        const rx = 8.8 * n, e = rx - 44, top = HOR + (35.28 - HOR) * Math.exp(-e / 90), bot = 68.72 + e * 0.55, u = (n - 6) / (OUT - 6);
+        const fill = n % 2 ? mix('#2c5f80', '#0f2230', u) : mix('#26506C', '#0b1b26', u);
+        g.append(el('ellipse', { cx: 32 * U, cy: ((top + bot) / 2) * U, rx: rx * U, ry: ((bot - top) / 2) * U, fill, 'data-k': Math.min(12, 1 + Math.floor((n - 6) / 2.4)) }));
       }
-      D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
+      // light on the crests of the rings
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 90; i++) {
+        const n = 6 + Math.floor(rnd() * 22), rx = 8.8 * n, e = rx - 44, top = HOR + (35.28 - HOR) * Math.exp(-e / 90), bot = 68.72 + e * 0.55;
+        const th = rnd() * Math.PI * 2, cx = 32 + rx * Math.cos(th), cy = (top + bot) / 2 + ((bot - top) / 2) * Math.sin(th), w = 0.6 + rnd() * 1.6 * (1 + (cy - 52) / 60);
+        g.append(el('ellipse', { cx: cx * U, cy: cy * U, rx: w * U, ry: w * 0.3 * U, fill: '#E4EDF4', 'fill-opacity': (0.08 + rnd() * 0.16).toFixed(2), 'data-k': 2 + Math.floor(rnd() * 8) }));
+      }
+      // the icon itself, as drawn in fons/design/logo/fons-icon.svg, without its tile
+      const own = el('g', { transform: `scale(${U})`, 'data-k': 0 });
+      [...icon.children].forEach((c, i) => { if (c.localName === 'metadata' || (i < 2 && c.localName === 'rect')) return; own.append(document.importNode(c, true)); });
+      g.append(own);
     },
 
     // Gorgias: the cross in its laurel. Outward the wreath rings again and again, like a bell's sound.
