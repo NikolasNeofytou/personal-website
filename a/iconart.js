@@ -5,6 +5,7 @@
 (() => {
   const NS = 'http://www.w3.org/2000/svg', still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const art = (n) => fetch(`art-${n}.json`).then((r) => r.json()); // traced from each app's own icon
   const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
 
   const ART = {
@@ -36,12 +37,91 @@
       draw(mir); wrap.append(mir); g.append(wrap);
       g.append(el('rect', { x: -40000, y: FLOOR, width: 80000, height: 3, fill: 'rgba(221,241,240,.18)', 'data-k': 99 }));
     },
+
+    // Ludi: a peak inside a peak, round a flame. Outward each peak climbs a step and darkens; all run off the bottom.
+    ludi(g) {
+      const tri = (ay, left, fill, k) => { const Y = 30000, t = (Y - ay) / (1000 - ay), hw = (512 - left) * t;
+        g.append(el('path', { d: `M512 ${ay}L${512 + hw} ${Y}L${512 - hw} ${Y}Z`, fill, 'data-k': k })); };
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#04141b', 'data-k': 99 }));
+      for (let k = 14; k >= 1; k--) { const u = k / 14; tri(163 - 126 * k, 24 - 90 * k, k % 2 ? mix('#0d3a4c', '#03121a', u) : mix('#0b3445', '#041821', u), k); }
+      g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, fill: '#0a2e3d', 'data-k': 0 }));
+      [[163, 24, '#0f4054'], [286, 115, '#165a72'], [413, 205, '#2b7e96'], [539, 295, '#5ea8bc'], [664, 384, '#a0c9d5'], [791, 460, '#dae9eb'], [897, 484, '#d8961f']]
+        .forEach(([a, l, f]) => tri(a, l, f, 0));
+    },
+
+    // Aristophanes: the thyrsus in its ivy. Outward the ivy keeps growing: the icon's own leaf, again and again,
+    // darker the further it is from the staff.
+    async aristophanes(g) {
+      const D = await art('aristophanes');
+      const defs = el('defs', {}), clip = el('clipPath', { id: 'ar-leaf' });
+      clip.append(el('polygon', { points: '680,555 990,570 990,955 600,955 620,760' }));
+      const leaf = el('g', { id: 'ar-l', 'clip-path': 'url(#ar-leaf)' }); leaf.append(el('path', { d: D.layers[0].d }));
+      defs.append(clip, leaf); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: D.bg, 'data-k': 99 }));
+      let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 150; i++) {
+        const a = rnd() * 6.283, r = 700 + Math.pow(rnd(), 0.7) * 5200, x = 512 + Math.cos(a) * r * 1.5, y = 512 + Math.sin(a) * r;
+        const u = Math.min(1, r / 5900), sc = 0.7 + rnd() * 1.1 + u * 0.8;
+        g.append(el('use', { href: '#ar-l', fill: mix('#5c1a1f', '#26100f', u), transform: `translate(${x} ${y}) rotate(${rnd() * 360}) scale(${sc}) translate(-800 -760)`, 'data-k': 1 + Math.floor(u * 10) }));
+      }
+      g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, fill: D.bg, 'data-k': 0 }));
+      D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
+    },
+
+    // Plutarch: the Π as the first letter of a page. Around it, Plutarch's own opening to Alexander:
+    // "we are not writing histories, but lives".
+    plutarch(g) {
+      const grad = el('linearGradient', { id: 'pl-g', x1: 0, y1: 0, x2: 0, y2: 1024, gradientUnits: 'userSpaceOnUse' });
+      grad.append(el('stop', { offset: 0, 'stop-color': '#d2623a' }), el('stop', { offset: 1, 'stop-color': '#a9471f' }));
+      const defs = el('defs', {}); defs.append(grad); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: 'url(#pl-g)', 'data-k': 99 }));
+      const T = 'Τὸν Ἀλεξάνδρου τοῦ βασιλέως βίον καὶ τὸν Καίσαρος, ὑφ᾽ οὗ κατελύθη Πομπήιος, ἐν τούτῳ τῷ βιβλίῳ γράφοντες, διὰ τὸ πλῆθος τῶν ὑποκειμένων πράξεων οὐδὲν ἄλλο προεροῦμεν ἢ παραιτησόμεθα τοὺς ἀναγινώσκοντας, ἐὰν μὴ πάντα μηδὲ καθ᾽ ἕκαστον ἐξειργασμένως τι τῶν περιβοήτων ἀπαγγέλλωμεν, ἀλλὰ τὰ πλεῖστα ἐπιτέμνοντες, μὴ συκοφαντεῖν. οὔτε γὰρ ἱστορίας γράφομεν, ἀλλὰ βίους, οὔτε ταῖς ἐπιφανεστάταις πράξεσι πάντως ἔνεστι δήλωσις ἀρετῆς ἢ κακίας, ἀλλὰ πρᾶγμα βραχὺ πολλάκις καὶ ῥῆμα καὶ παιδιά τις ἔμφασιν ἤθους ἐποίησε μᾶλλον ἢ μάχαι μυριόνεκροι καὶ παρατάξεις αἱ μέγισται καὶ πολιορκίαι πόλεων. ';
+      for (let i = -14; i < 22; i++) {
+        const y = 512 + i * 150, off = ((i * 97) % T.length + T.length) % T.length;
+        const t = el('text', { x: -6000, y, 'font-size': 104, 'font-family': "'EB Garamond', Georgia, serif", fill: '#f7f3ea', 'fill-opacity': 0.11, 'data-k': 1 + Math.min(10, Math.abs(i)) });
+        t.textContent = (T.slice(off) + T + T + T).slice(0, 640); g.append(t);
+      }
+      const P = el('text', { x: 512, y: 760, 'text-anchor': 'middle', 'font-size': 700, 'font-family': "'EB Garamond', Georgia, serif", fill: '#f7f3ea', 'data-k': 0 });
+      P.textContent = 'Π'; g.append(P);
+    },
+
+    // Augur: the lituus, the augur's staff. Outward its curl keeps unwinding, round and round past the staff.
+    async augur(g) {
+      const D = await art('augur');
+      const grad = el('linearGradient', { id: 'au-g', x1: 0, y1: 0, x2: 0, y2: 1024, gradientUnits: 'userSpaceOnUse' });
+      grad.append(el('stop', { offset: 0, 'stop-color': '#2d333a' }), el('stop', { offset: 1, 'stop-color': '#13171c' }));
+      const defs = el('defs', {}); defs.append(grad); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: 'url(#au-g)', 'data-k': 99 }));
+      const cx = 604, cy = 404, r0 = 174, G = 1.9;
+      for (let turn = 0; turn < 5; turn++) {
+        let d = '';
+        for (let i = 0; i <= 120; i++) {
+          const th = Math.PI - (turn + i / 120) * 2 * Math.PI, r = r0 * Math.pow(G, (Math.PI - th) / (2 * Math.PI));
+          d += (i ? 'L' : 'M') + (cx + r * Math.cos(th)).toFixed(0) + ' ' + (cy + r * Math.sin(th)).toFixed(0);
+        }
+        const w = 62 * Math.pow(G, turn + 0.5) * 0.55;
+        g.append(el('path', { d, fill: 'none', stroke: '#e96850', 'stroke-opacity': (0.32 * Math.pow(0.72, turn)).toFixed(3), 'stroke-width': w.toFixed(0), 'stroke-linecap': 'round', 'data-k': 1 + turn * 2 }));
+      }
+      D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
+    },
+
+    // Gorgias: the cross in its laurel. Outward the wreath rings again and again, like a bell's sound.
+    async gorgias(g) {
+      const D = await art('gorgias');
+      const defs = el('defs', {}), wreath = el('path', { id: 'go-w', d: D.layers[0].d }); defs.append(wreath); g.append(defs);
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: D.bg, 'data-k': 99 }));
+      for (let k = 7; k >= 1; k--) {
+        const s = Math.pow(1.62, k), u = k / 7;
+        g.append(el('use', { href: '#go-w', fill: mix('#33655a', '#101b23', u), transform: `translate(512 493) scale(${s}) translate(-512 -493)`, 'data-k': k }));
+      }
+      D.layers.forEach((l) => g.append(el('path', { d: l.d, fill: l.fill, 'data-k': 0 })));
+    },
   };
 
   document.querySelectorAll('section.iconart').forEach((sec) => {
     const make = ART[sec.dataset.art]; if (!make) return;
     const svg = sec.querySelector('.field'), g = svg.querySelector('.world'), slot = sec.querySelector('.slot');
-    make(g);
+    const ready = Promise.resolve(make(g));
     const fit = () => {
       const r = sec.getBoundingClientRect(), q = slot.getBoundingClientRect(), k = q.width / 1024;
       g.setAttribute('transform', `translate(${q.left - r.left} ${q.top - r.top}) scale(${k})`);
@@ -51,7 +131,7 @@
     fit(); addEventListener('resize', fit);
     if (document.fonts) document.fonts.ready.then(fit);
     if (still) { sec.classList.add('on'); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { fit(); sec.classList.add('on'); io.disconnect(); } }, { threshold: 0.5 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); ready.then(() => { fit(); requestAnimationFrame(() => sec.classList.add('on')); }); } }, { threshold: 0.5 });
     io.observe(sec);
   });
 })();
