@@ -18,118 +18,96 @@
   <p class="ai">Painting made with AI (Higgsfield), after Blue Pine’s own</p>
 </section>
 
-<section class="screen ti-why" data-band="paper" aria-labelledby="why"><div class="wrap">
-  <p class="for">Why</p>
-  <h2 id="why">Every hand is busy.</h2>
-  <p class="line">At nine on a Friday the cooks are at the grill and the waiters are at the tables, and the phone rings anyway. Each call that rings out is a table someone wanted. Tiro picks up, takes the booking, and leaves the kitchen to cook.</p>
-</div></section>
+<section class="screen ti-why" data-band="dark" aria-labelledby="why">
+  <img class="bg" src="../assets/apps/tiro/taverna.webp" srcset="../assets/apps/tiro/taverna-960.webp 960w, ../assets/apps/tiro/taverna.webp 1920w" sizes="100vw" alt="">
+  <div class="wrap">
+    <p class="for">Why</p>
+    <h2 id="why">Every hand is busy.</h2>
+    <p class="line">At nine on a Friday the cooks are at the grill and the waiters are at the tables, and the phone rings anyway. Each call that rings out is a table someone wanted.</p>
+  </div>
+  <p class="ai">Painting from Blue Pine’s own pitch</p>
+</section>
 
-<section class="scene ti-call" data-band="paper" aria-labelledby="call">
-  <div class="track" data-steps="6"><div class="sticky">
-    <div class="txt">
-      <p class="for">One call</p>
-      <h2 id="call">Start to finish.</h2>
-      <ol class="caps">
-        <li data-k="0" class="on">It picks up and asks for what it needs: the day, the time, how many. In Greek, with English a key away.</li>
-        <li data-k="1">The caller says it all in one breath. Three details, all taken at once, and nothing asked twice.</li>
-        <li data-k="2">Then one question at a time, each naming the answer it wants.</li>
-        <li data-k="3">The number the call comes from, offered by its last two digits. A yes, and it is kept.</li>
-        <li data-k="4">Before anything is written down, the whole booking is read back.</li>
-        <li data-k="5">Only a plain yes books the table.</li>
-      </ol>
+<section class="scene ti-hear" data-band="paper" aria-labelledby="hear">
+  <div class="track" data-steps="7"><div class="sticky">
+    <header><p class="for">One call</p><h2 id="hear">Heard, then written down.</h2></header>
+    <div class="sub" lang="el" aria-live="off">
+      <div class="ln a" data-k="0"><p>Καλησπέρα σας, Blue Pine. Πείτε μου μέρα, ώρα και πόσα άτομα.</p><small lang="en">Good evening, Blue Pine. Tell me the day, the time and how many.</small></div>
+      <div class="ln c" data-k="1"><p>Ήθελα ένα τραπέζι για <mark data-to="day">αύριο</mark> το βράδυ. Είμαστε <mark data-to="party">έξι</mark> άτομα. Κατά τις <mark data-to="time">εννιά</mark>;</p><small lang="en">A table for tomorrow evening. There are six of us. Around nine?</small></div>
+      <div class="ln a" data-k="2"><p>Σε ποιο όνομα να το γράψω;</p><small lang="en">What name shall I put it under?</small></div>
+      <div class="ln c" data-k="3"><p><mark data-to="name">Χαραλάμπους.</mark></p><small lang="en">Charalambous.</small></div>
+      <div class="ln a" data-k="4"><p>Να σας βρούμε στο νούμερο από το οποίο καλείτε, που τελειώνει σε <mark data-to="phone">18</mark>;</p><small lang="en">Can we reach you on the number you’re calling from, the one ending in 18? — Yes.</small></div>
+      <div class="ln a" data-k="5"><p>Να σας τα πω να δούμε. Είναι σωστά;</p><small lang="en">Let me read that back. Is that right?</small></div>
+      <div class="ln c" data-k="6"><p>Ναι, σωστά.</p><small lang="en">Yes, that’s right. The booking is made.</small></div>
     </div>
-    <div class="stage">
-      <div class="talk" lang="el">
-        <div class="msg a" data-m="0"><p>Καλησπέρα σας, Blue Pine. Πείτε μου μέρα, ώρα και πόσα άτομα, ή τι άλλο χρειάζεστε. <i lang="en">For English, press 2.</i></p><small lang="en">Good evening, Blue Pine. Tell me the day, the time and how many, or what else you need.</small></div>
-        <div class="msg c" data-m="1"><p>Ήθελα ένα τραπέζι για αύριο το βράδυ. Είμαστε έξι άτομα. Κατά τις εννιά;</p><small lang="en">A table for tomorrow evening. There are six of us. Around nine?</small></div>
-        <div class="msg a" data-m="2"><p>Σε ποιο όνομα να το γράψω;</p><small lang="en">What name shall I put it under?</small></div>
-        <div class="msg c" data-m="2"><p>Χαραλάμπους.</p></div>
-        <div class="msg a" data-m="3"><p>Να σας βρούμε, αν χρειαστεί, στο νούμερο από το οποίο καλείτε, που τελειώνει σε 18;</p><small lang="en">Can we reach you on the number you’re calling from, the one ending in 18?</small></div>
-        <div class="msg c" data-m="3"><p>Ναι.</p></div>
-        <div class="msg a rb" data-m="4"><p>Να σας τα πω να δούμε: τραπέζι για 6 άτομα, αύριο, Πέμπτη 17 Δεκεμβρίου, στις 9 το βράδυ, στο όνομα Χαραλάμπους, τηλέφωνο 9 9 3 2 4 5 1 8. Είναι σωστά;</p><small lang="en">Let me read that back: a table for 6, tomorrow, Thursday 17 December, at 9 pm, under Charalambous, phone 99 32 45 18. Is that right?</small></div>
-        <div class="msg c" data-m="5"><p>Ναι, σωστά.</p></div>
-        <div class="msg a" data-m="5"><p>Έγινε η κράτηση. Σας περιμένουμε αύριο, Πέμπτη 17 Δεκεμβρίου, στις 9 το βράδυ. Ευχαριστούμε πολλά!</p><small lang="en">The booking is made. We look forward to seeing you tomorrow at 9 pm. Thank you!</small></div>
+    <div class="wax" aria-label="The booking, written on a wax tablet">
+      <div class="leaf">
+        <div class="row" data-r="day" data-at="1"><span class="k">Day</span><span class="v">Thursday 17</span></div>
+        <div class="row" data-r="time" data-at="1"><span class="k">Time</span><span class="v">21:00</span></div>
+        <div class="row" data-r="party" data-at="1"><span class="k">People</span><span class="v">6</span></div>
       </div>
-      <div class="ticket" aria-label="The booking as it fills">
-        <p class="th">Booking</p>
-        <dl>
-          <div data-s="1"><dt>Day</dt><dd>Thu 17 Dec</dd></div>
-          <div data-s="1"><dt>Time</dt><dd>21:00</dd></div>
-          <div data-s="1"><dt>People</dt><dd>6</dd></div>
-          <div data-s="2"><dt>Name</dt><dd lang="el">Χαραλάμπους</dd></div>
-          <div data-s="3"><dt>Phone</dt><dd>99 32 45 18</dd></div>
-        </dl>
-        <p class="stamp">Booked</p>
+      <div class="leaf">
+        <div class="row" data-r="name" data-at="3"><span class="k">Name</span><span class="v" lang="el">Χαραλάμπους</span></div>
+        <div class="row" data-r="phone" data-at="4"><span class="k">Phone</span><span class="v">99 32 45 18</span></div>
+        <p class="seal">Booked</p>
       </div>
+      <svg class="stylus" viewBox="80 -15 200 260" aria-hidden="true"></svg>
     </div>
   </div></div>
 </section>
 
-<section class="scene ti-fix" data-band="paper" aria-labelledby="fix">
-  <div class="track" data-steps="3"><div class="sticky">
-    <div class="txt">
-      <p class="for">The read-back</p>
-      <h2 id="fix">Wrong? Just say so.</h2>
-      <ol class="caps">
-        <li data-k="0" class="on">The read-back says every detail, so a wrong one is heard before it is booked.</li>
-        <li data-k="1">A no asks which part. Only that part is asked again; the rest stays.</li>
-        <li data-k="2">Then the whole booking once more, with the change in it. Nothing wrong gets past.</li>
-      </ol>
+<section class="scene ti-erase" data-band="paper" aria-labelledby="erase">
+  <div class="track" data-steps="4"><div class="sticky">
+    <header><p class="for">The read-back</p><h2 id="erase">Wrong? Smoothed out.</h2></header>
+    <div class="sub" lang="el">
+      <div class="ln a" data-k="0"><p>Τραπέζι για 4 άτομα, την Τρίτη 22 Δεκεμβρίου στις 8 το βράδυ, στο όνομα Γεωργίου. Είναι σωστά;</p><small lang="en">A table for 4, Tuesday 22 December at 8 pm, under Georgiou. Is that right?</small></div>
+      <div class="ln c" data-k="1"><p>Όχι, <mark>η ώρα</mark>.</p><small lang="en">No, the time. Only that line is asked again; the rest stays.</small></div>
+      <div class="ln c" data-k="2"><p>Στις <mark>οχτώ και μισή</mark> το βράδυ.</p><small lang="en">At half past eight in the evening.</small></div>
+      <div class="ln a" data-k="3"><p>…στις 8 και μισή το βράδυ, στο όνομα Γεωργίου. Είναι σωστά;</p><small lang="en">Then the whole booking once more, with the change in it.</small></div>
     </div>
-    <div class="stage">
-      <div class="ticket big">
-        <p class="th">Read back</p>
-        <dl>
-          <div><dt>Day</dt><dd>Tue 22 Dec</dd></div>
-          <div class="t"><dt>Time</dt><dd><span class="was">20:00</span><span class="now">20:30</span></dd></div>
-          <div><dt>People</dt><dd>4</dd></div>
-          <div><dt>Name</dt><dd lang="el">Γεωργίου</dd></div>
-        </dl>
+    <div class="wax">
+      <div class="leaf">
+        <div class="row on" data-r="day"><span class="k">Day</span><span class="v cut">Tuesday 22</span></div>
+        <div class="row on fixme" data-r="time"><span class="k">Time</span><span class="v old cut">20:00</span><span class="v new">20:30</span></div>
+        <div class="row on" data-r="party"><span class="k">People</span><span class="v cut">4</span></div>
       </div>
-      <div class="said" lang="el">
-        <p data-k="1"><b>Όχι, η ώρα.</b><small lang="en">No, the time.</small></p>
-        <p data-k="1" class="a">Τι ώρα; Πείτε μου, για παράδειγμα, «στις οχτώ το βράδυ».<small lang="en">What time? Say, for example, “at eight in the evening”.</small></p>
-        <p data-k="2"><b>Στις οχτώ και μισή το βράδυ.</b><small lang="en">At half past eight in the evening.</small></p>
+      <div class="leaf">
+        <div class="row on" data-r="name"><span class="k">Name</span><span class="v cut" lang="el">Γεωργίου</span></div>
+        <div class="row on" data-r="phone"><span class="k">Phone</span><span class="v cut">99 32 45 18</span></div>
       </div>
+      <svg class="stylus" viewBox="80 -15 200 260" aria-hidden="true"></svg>
     </div>
   </div></div>
 </section>
 
 <section class="scene ti-ladder" data-band="dark" aria-labelledby="lad">
   <div class="track" data-steps="3"><div class="sticky">
-    <div class="txt">
-      <p class="for">When it doesn’t understand</p>
-      <h2 id="lad">Never a dead end.</h2>
-      <ol class="caps">
-        <li data-k="0" class="on">An answer it can’t read is asked for again, more plainly.</li>
-        <li data-k="1">Then the keypad: a number pressed can’t be misheard.</li>
-        <li data-k="2">Then a person. If no one is free, someone from the restaurant rings back, on a number the caller said yes to.</li>
-      </ol>
-    </div>
-    <div class="stage" lang="el">
-      <ol class="rungs">
-        <li data-k="0"><span class="n">1</span><p>Πόσα άτομα θα είστε; Πείτε μου μόνο τον αριθμό.<small lang="en">How many will you be? Just tell me the number.</small></p></li>
-        <li data-k="1"><span class="n">2</span><p>Πατήστε πόσα άτομα θα είστε.<small lang="en">Press how many you will be.</small></p>
-          <span class="pad" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i class="hit">4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></li>
-        <li data-k="2"><span class="n">3</span><p>Θα σας πάρει τηλέφωνο κάποιος από το προσωπικό.<small lang="en">Someone from the staff will ring you back.</small></p></li>
-      </ol>
-    </div>
+    <header><p class="for">When it doesn’t understand</p><h2 id="lad">Never a dead end.</h2></header>
+    <ol class="rungs" lang="el">
+      <li data-k="0"><span class="n">1</span>
+        <div class="vis said" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>?</b></div>
+        <p>Πόσα άτομα θα είστε; Πείτε μου μόνο τον αριθμό.</p><small lang="en">An answer it can’t read is asked for again, more plainly.</small></li>
+      <li data-k="1"><span class="n">2</span>
+        <div class="vis pad" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i class="hit">4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>*</i><i>0</i><i>#</i></div>
+        <p>Πατήστε πόσα άτομα θα είστε.</p><small lang="en">Then the keypad: a number pressed can’t be misheard.</small></li>
+      <li data-k="2"><span class="n">3</span>
+        <div class="vis back" aria-hidden="true"><span class="note">Ring back · ends in 18</span></div>
+        <p>Θα σας πάρει τηλέφωνο κάποιος από το προσωπικό.</p><small lang="en">Then a person. If no one is free, someone from the restaurant rings back, on a number the caller said yes to.</small></li>
+    </ol>
   </div></div>
 </section>
 
 <section class="screen ti-reg" data-band="paper" aria-labelledby="reg"><div class="wrap">
-  <div class="txt">
-    <p class="for">Regulars</p>
-    <h2 id="reg">It knows its regulars.</h2>
-    <p class="line">A number that has booked before is greeted by name, isn’t asked for its details, and is offered what it usually books. The read-back still says every detail, in case someone borrowed the phone.</p>
+  <p class="for">Regulars</p>
+  <h2 id="reg">It knows its regulars.</h2>
+  <div class="stack" aria-label="Last four visits">
+    <div class="tab"><span>Fri 11 Sep</span><b>21:00 · 4</b></div>
+    <div class="tab"><span>Fri 18 Sep</span><b>21:00 · 4</b></div>
+    <div class="tab"><span>Fri 2 Oct</span><b>21:00 · 4</b></div>
+    <div class="tab"><span>Fri 9 Oct</span><b>21:00 · 4</b></div>
   </div>
-  <div class="card">
-    <ul class="visits" aria-label="Last visits"><li>Fri 11 Sep</li><li>Fri 18 Sep</li><li>Fri 2 Oct</li><li>Fri 9 Oct</li></ul>
-    <p class="vk">Friday · 9 pm · 4 people</p>
-    <p class="greet" lang="el">Καλησπέρα κύριε Χαραλάμπους, Blue Pine. Χαιρόμαστε που μας ξανακαλείτε.</p>
-    <p class="usual" lang="el">Όπως συνήθως, την Παρασκευή, στις 9 το βράδυ, για 4 άτομα;</p>
-    <small>“As usual, Friday at 9 pm, for 4?” A yes takes it; “no, six of us” changes just that.</small>
-  </div>
+  <p class="usual" lang="el">«Όπως συνήθως, την Παρασκευή, στις 9 το βράδυ, για 4 άτομα;»</p>
+  <p class="line">“As usual, Friday at 9 pm, for 4?” A number that has booked before is greeted by name and offered what it usually books. A yes takes it; “no, six of us” changes just that. The read-back still says every detail, in case someone borrowed the phone.</p>
 </div></section>
 
 <section class="screen fx fx-ti" data-band="paper" aria-labelledby="fx"><div class="wrap">
