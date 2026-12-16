@@ -9,28 +9,32 @@
   const mix = (a, b, u) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - u) + parseInt(b.substr(i + 1, 2), 16) * u).toString(16).padStart(2, '0')).join('');
 
   const ART = {
-    // Apelles: no app icon, so its mark is its palette: Pliny's four colours laid as brush strokes. Inside the icon
-    // square they are whole; outward the same strokes run on across the screen and fade.
-    apelles(g) {
-      const defs = el('defs', {}), f = el('filter', { id: 'ap-brush', filterUnits: 'userSpaceOnUse', x: -8000, y: -3000, width: 17000, height: 7000 });
-      f.append(el('feTurbulence', { type: 'fractalNoise', baseFrequency: '.006 .05', numOctaves: 3, seed: 7 }), el('feDisplacementMap', { in: 'SourceGraphic', scale: 34 }));
-      const fx = el('linearGradient', { id: 'ap-mx', x1: -1500, x2: 2524, y1: 0, y2: 0, gradientUnits: 'userSpaceOnUse' });
-      [[0, 0], [0.36, 1], [0.64, 1], [1, 0]].forEach(([o, a]) => fx.append(el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': a })));
-      const m = el('mask', { id: 'ap-m', maskUnits: 'userSpaceOnUse', x: -8000, y: -8000, width: 17000, height: 17000 });
-      m.append(el('rect', { x: -8000, y: -8000, width: 17000, height: 17000, fill: 'url(#ap-mx)' }));
-      defs.append(f, fx, m); g.append(defs);
-      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#1C1B1A', 'data-k': 99 }));
-      const S = [ // white earth, yellow ochre, red ochre across; carbon black cuts down through them
-        ['M-6000 330 C -3000 230, -1200 420, 200 300 S 900 250, 1300 320 S 4000 420, 7000 300', '#E9E2D0', 170],
-        ['M-6000 520 C -2600 600, -900 420, 300 520 S 1000 580, 1400 500 S 4200 430, 7000 540', '#C79A3B', 160],
-        ['M-6000 740 C -3200 680, -1000 820, 250 720 S 900 690, 1350 760 S 4300 820, 7000 700', '#9E4A2F', 170],
-        ['M2600 -900 C 1800 -200, 1300 200, 900 420 S 300 800, -200 1150 S -1400 1900, -2200 2600', '#1C1B1A', 90]];
-      S.forEach(([d, c, w], i) => g.append(el('path', { d, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', filter: 'url(#ap-brush)', mask: 'url(#ap-m)', 'data-k': i + 1 })));
-      const own = el('g', { 'clip-path': 'url(#ap-own)', 'data-k': 0 }), cp = el('clipPath', { id: 'ap-own' });
-      cp.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, rx: 230 })); defs.append(cp);
-      own.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, fill: '#1C1B1A' }));
-      S.forEach(([d, c, w]) => own.append(el('path', { d, stroke: c, 'stroke-width': w, fill: 'none', 'stroke-linecap': 'round', filter: 'url(#ap-brush)' })));
-      g.append(own);
+    // Apelles: the line Protogenes could not split, as one Song brushstroke (art-apelles.svg, 288 grid): ink washes
+    // dark to light round the finest line in seal red. Its tail runs on down past the icon; outward the stroke keeps
+    // widening round the same lifted point, each wash a shade nearer the night, and far from the icon it all fades.
+    async apelles(g) {
+      const src = await fetch('art-apelles.svg').then((r) => r.text());
+      const svg = new DOMParser().parseFromString(src, 'image/svg+xml');
+      const U = 1024 / 288, TIP = [216, 95], ax = [-246, 223], L = Math.hypot(...ax), dir = [ax[0] / L, ax[1] / L], FAR = 40000;
+      const bands = [...svg.querySelectorAll('path')].map((p) => {
+        const P = p.getAttribute('d').match(/-?[\d.]+/g).map(Number), Q = [];
+        for (let i = 0; i < P.length; i += 2) Q.push([P[i], P[i + 1]]);
+        // carry both ends of the tail on down the stroke's own direction
+        Q.unshift([Q[0][0] + dir[0] * 3000, Q[0][1] + dir[1] * 3000]); Q.push([Q[Q.length - 1][0] + dir[0] * 3000, Q[Q.length - 1][1] + dir[1] * 3000]);
+        return { Q, fill: p.getAttribute('fill') };
+      });
+      const d = (Q, f = 1) => 'M' + Q.map(([x, y]) => `${((TIP[0] + (x - TIP[0]) * f) * U).toFixed(1)} ${((TIP[1] + (y - TIP[1]) * f) * U).toFixed(1)}`).join('L') + 'Z';
+      const defs = el('defs', {}), rg = el('radialGradient', { id: 'ap-fg', gradientUnits: 'userSpaceOnUse', cx: 512, cy: 512, r: 1700 });
+      [[0, 1], [0.42, 1], [1, 0.05]].forEach(([o, op]) => rg.append(el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': op })));
+      const m = el('mask', { id: 'ap-fade', maskUnits: 'userSpaceOnUse', x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR });
+      m.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: 'url(#ap-fg)' })); defs.append(rg, m); g.append(defs);
+      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: '#11151C', 'data-k': 99 }));
+      const OUT = 9, A = bands[0].Q;
+      for (let k = OUT; k >= 1; k--) {
+        const f = 1 + 0.24 * k * (1 + 0.12 * k), u = k / OUT;
+        g.append(el('path', { d: d(A, f), fill: k % 2 ? mix('#222b37', '#11151C', u) : mix('#1d2530', '#11151C', u), mask: 'url(#ap-fade)', 'data-k': k }));
+      }
+      bands.forEach(({ Q, fill }) => g.append(el('path', { d: d(Q), fill, mask: 'url(#ap-fade)', 'data-k': 0 })));
     },
     // Cinna: an arch inside an arch, down to a door. Outward, each arch is a fifth wider and a shade darker, and the
     // legs run on down past the icon's floor.
