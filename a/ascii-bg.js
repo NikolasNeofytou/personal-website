@@ -13,6 +13,7 @@
   const me = document.currentScript;
   // each work has its own characters, thin to dense; a section asks for them with data-glyphs="<work>"
   const SETS = {
+    none: ' ',                                  // a section that draws its own core (cores.js)
     varro: ' ··:÷+×∘∩∪∈⊆∧∨¬⇒∀∃∑∫',          // Varro's own: the maths
     cinna: ' ··∙•─│┼○◦●→⇢⇄',                // a route map: stops, lines, the way to go
     ludi: ' ··+○◯⊕◎⬡⬢●',                     // the pitch: the ball, the net, the spot
