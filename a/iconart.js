@@ -36,6 +36,30 @@
       }
       bands.forEach(({ Q, fill }) => g.append(el('path', { d: d(Q), fill, mask: 'url(#ap-fade)', 'data-k': 0 })));
     },
+    // VANA: the violin's scroll (apelles studies/2026-12-16-vana-mark, volute.mjs, 288 grid): a log spiral widening as
+    // it unwinds, three bands round a dark eye, the pegbox running down. Outward the scroll repeats round the same eye,
+    // each larger and a shade nearer the night, the pegboxes all running on down off the screen.
+    vana(g) {
+      const U = 1024 / 288, X = 128, Y = 128, A = 9.5, TURNS = 2.25, B = 0.17;
+      const band = (k, s, tail) => {
+        const N = 160, T = TURNS * 2 * Math.PI, rot = -T, grow = Math.exp(2 * Math.PI * B) - 1, o = [], i = [];
+        for (let j = 0; j <= N; j++) {
+          const t = (j / N) * T, r = A * Math.exp(B * t), w = Math.min(k * grow * r, r * 1.9) / 2, a = t + rot;
+          o.push([X + (r + w) * s * Math.cos(a), Y + (r + w) * s * Math.sin(a)]); i.push([X + Math.max(r - w, 0) * s * Math.cos(a), Y + Math.max(r - w, 0) * s * Math.sin(a)]);
+        }
+        const a = T + rot, tx = -Math.sin(a), ty = Math.cos(a), [ox, oy] = o[N], [ix, iy] = i[N];
+        const P = [...o, [ox + tx * tail, oy + ty * tail], [ix + tx * tail, iy + ty * tail], ...i.reverse()];
+        return 'M' + P.map(([x, y]) => `${(x * U).toFixed(1)} ${(y * U).toFixed(1)}`).join('L') + 'Z';
+      };
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#1C0B0E', 'data-k': 99 }));
+      const OUT = 8;
+      for (let k = OUT; k >= 1; k--) {
+        const s = 1 + 0.62 * k * (1 + 0.1 * k), u = k / OUT;
+        g.append(el('path', { d: band(0.92, s, 9000), fill: k % 2 ? mix('#3a1a20', '#1C0B0E', u) : mix('#31151a', '#1C0B0E', u), 'data-k': k }));
+      }
+      [[0.92, '#97404A'], [0.55, '#C98A88'], [0.2, '#F1E8DE']].forEach(([k, fill]) => g.append(el('path', { d: band(k, 1, 9000), fill, 'data-k': 0 })));
+      g.append(el('circle', { cx: X * U, cy: Y * U, r: A * 1.6 * U, fill: '#1C0B0E', 'data-k': 0 }));
+    },
     // Cinna: an arch inside an arch, down to a door. Outward, each arch is a fifth wider and a shade darker, and the
     // legs run on down past the icon's floor.
     cinna(g) {

@@ -3,7 +3,7 @@
 <title>Nikolas Neofytou</title>
 <meta name="author" content="Nikolas Neofytou"><meta property="og:title" content="Nikolas Neofytou"><meta property="og:description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary."><meta property="og:type" content="website"><meta property="og:url" content="https://nikolasneofytou.com/"><meta property="og:site_name" content="Nikolas Neofytou"><meta name="twitter:card" content="summary">
 <meta name="description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary.">
-<link rel="stylesheet" href="/a/a.css?v=20261216k"></head>
+<link rel="stylesheet" href="/a/a.css?v=20261216m"></head>
 <body>
 <nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
   <ul><li><a href="#work">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="#about">About</a></li></ul></nav>
@@ -16,6 +16,7 @@
     <li style="--c:#237A7E"><a href="#w-cinna"><img src="/assets/apps/cinna/icon.webp" alt="" width="44" height="44">riders waiting for the bus</a></li>
     <li style="--c:#1E6E86"><a href="#w-ludi"><img src="/assets/apps/ludi/icon.webp" alt="" width="44" height="44">players after a pitch tonight</a></li>
     <li style="--c:#7A1F24"><a href="#w-aristophanes"><img src="/assets/apps/aristophanes/icon.webp" alt="" width="44" height="44">my mother, as Lysistrata</a></li>
+    <li style="--c:#97404A"><a href="#w-vana"><img src="/assets/apps/vana/icon.webp" alt="" width="44" height="44">my cousin, learning the bouzouki</a></li>
     <li style="--c:#2B5478"><a href="#w-plutarch"><img src="/assets/apps/plutarch/icon-nested.webp" alt="" width="44" height="44">anyone reading Greek</a></li>
     <li style="--c:#33698C"><a href="#w-fons"><img src="/assets/apps/fons/icon.webp" alt="" width="44" height="44">a kitchen at closing time</a></li>
     <li style="--c:#20568A"><a href="#w-tiro"><img src="/assets/apps/tiro/icon.webp" alt="" width="44" height="44">a restaurant at the dinner rush</a></li>
@@ -59,9 +60,19 @@
 </div>
 </section>
 
-<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="plutarch" aria-labelledby="w-plutarch">
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="vana" aria-labelledby="w-vana">
 <svg class="field" aria-hidden="true"><g class="world"></g></svg>
 <div class="wrap work flip">
+  <div class="words"><p class="for">For my cousin, learning the bouzouki</p><h2 class="name" id="w-vana">VANA</h2>
+    <p class="promise">From first listen to the stage.</p>
+    <p class="line">A practice companion for Greek music: a metronome that counts in nine, songs marked by hand and never cut, a staff in any key.</p>
+    <p class="act"><a href="/work/vana.html">See the story</a></p></div>
+  <div class="figure"><a class="slot" href="/work/vana.html" tabindex="-1" aria-hidden="true"></a></div>
+</div>
+</section>
+<section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="plutarch" aria-labelledby="w-plutarch">
+<svg class="field" aria-hidden="true"><g class="world"></g></svg>
+<div class="wrap work">
   <div class="words"><p class="for">For every reader</p><h2 class="name" id="w-plutarch">Plutarch</h2>
     <p class="promise">Every Greek word, free.</p>
     <p class="line">A Greek dictionary for anyone looking up a word, free.</p>
@@ -72,7 +83,7 @@
 
 <section data-glyphs="none" class="screen dark iconart" data-band="dark" data-art="fons" aria-labelledby="w-fons">
 <svg class="field" aria-hidden="true"><g class="world"></g></svg>
-<div class="wrap work">
+<div class="wrap work flip">
   <div class="words"><p class="for">For a kitchen at closing time</p><h2 class="name" id="w-fons">fons</h2>
     <p class="promise">Tonight’s dishes, not the bin.</p>
     <p class="line">A restaurant says what’s left and until when. fons prices it and shows it to people nearby. Starting in Kozani.</p>
@@ -113,21 +124,41 @@
 </section>
 </div>
 
-<section class="screen close" id="about" aria-labelledby="h-about"><div class="wrap">
+<section class="screen about-me" id="about" aria-labelledby="h-about"><div class="wrap">
+  <p class="for">About</p>
+  <h2 id="h-about">From the bench to the app.</h2>
+  <div class="cols">
+    <div class="prose">
+      <p>I studied electronics, control systems and embedded design at NTUA, and I’m now studying Computer Engineering at the University of Nicosia. Alongside, I build the full-stack software that brings hardware to life: I run a home lab, ship production apps, and care about the <em>decisions</em> behind the code as much as the code itself.</p>
+      <p>Away from the bench I read and write history and philosophy, and photograph with a Sony A7 III.</p>
+      <a class="essay" href="/writing/memory-palace.html"><span class="k">Essay · 27 Oct 2026 · 17 min read</span><b>The memory palace was the first page table</b><span class="x">What computers call virtual memory is a bundle of five things, and the oldest designed version of it is Roman.</span></a>
+      <p class="more"><a href="https://substack.com/@nikolasneofytou">More writing on Substack ›</a></p>
+    </div>
+    <dl class="kit">
+      <dt>Embedded &amp; hardware</dt><dd>STM32 · AVR · FPGA · Arduino · Jetson Orin Nano · PCB design (Altium) · oscilloscope · logic analyzer</dd>
+      <dt>Control &amp; robotics</dt><dd>PID · root locus · Bode/Nyquist · state-space · observers · LQR · kinematics · Denavit–Hartenberg</dd>
+      <dt>Languages</dt><dd>C · C++ · Python · TypeScript · JavaScript · Dart · MATLAB/Simulink · Bash</dd>
+      <dt>Full-stack &amp; data</dt><dd>Flutter · Riverpod · Next.js · React · Django REST · PostgreSQL · PostGIS · Redis · Docker · Linux</dd>
+      <dt>Home lab</dt><dd>STM32 Nucleo · ESP32 · Raspberry Pi 4 · Jetson Orin Nano · oscilloscope · function generator · logic analyzer · soldering station · CAN / RS-485 / Ethernet modules</dd>
+    </dl>
+  </div>
+</div></section>
+
+<section class="screen close" id="contact" aria-labelledby="h-contact"><div class="wrap">
   <p class="build">I build software for</p>
-  <h2 class="you" id="h-about">you, next.</h2>
-  <p class="bio">I’m an electrical and computer engineer in Nicosia: Computer Engineering at the University of Nicosia, after NTUA. I make embedded systems and the apps around them, each for someone I can name, and a studio paints for every one.</p>
+  <h2 class="you" id="h-contact">you, next.</h2>
+  <p class="bio">I’m open to freelance work and collaborations: embedded, full-stack, or the messy bit in between. Email is the fastest way to reach me, and I read everything.</p>
   <p class="acts"><a class="pill" href="mailto:nikolas@nikolasneofytou.com">Write to me</a><a class="quiet" href="/assets/cv.pdf">Résumé ›</a></p>
 </div></section>
 </main>
 
 <footer class="foot"><div class="wrap">
   <div class="sig"><b>Nikolas Neofytou</b><span>Nicosia, Cyprus</span></div>
-  <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a></nav>
+  <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/vana.html">VANA</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a></nav>
   <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href="/writing/memory-palace.html">Writing</a><a href="https://github.com/NikolasNeofytou">GitHub</a><a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a></nav>
   <nav aria-label="Contact"><h3>Contact</h3><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
 </div><p class="fine wrap">© 2026 Nikolas Neofytou. Pictures marked as AI-made are labelled where they appear.</p></footer>
-<script src="/a/ascii-bg.js?v=20261216k" defer></script>
-<script src="/a/hero.js?v=20261216k" defer></script>
-<script src="/a/iconart.js?v=20261216k" defer></script>
+<script src="/a/ascii-bg.js?v=20261216m" defer></script>
+<script src="/a/hero.js?v=20261216m" defer></script>
+<script src="/a/iconart.js?v=20261216m" defer></script>
 </body></html>

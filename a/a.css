@@ -1646,7 +1646,7 @@ details.curious dd { margin: 0; }
 .close .build { margin: 0; font: 400 clamp(24px, 2.8vw, 36px)/1.2 var(--display); color: var(--mute); }
 .close .you { margin: var(--s1) 0 0; font: 400 clamp(56px, 9vw, 120px)/1 var(--display); letter-spacing: -0.01em; }
 .close .bio { max-width: 46ch; margin: var(--s6) auto 0; text-align: center; font: 400 clamp(18px, 1.7vw, 21px)/1.55 var(--display); color: var(--mute); }
-.close .acts { margin: var(--s5) 0 0; display: flex; gap: var(--s4); justify-content: center; align-items: center; flex-wrap: wrap; }
+.close .acts { margin: var(--s4) 0 0; display: flex; gap: var(--s4); justify-content: center; align-items: center; flex-wrap: wrap; }
 .close .pill { display: inline-block; padding: 14px 28px; border-radius: 999px; background: var(--blue, #0D5EAF); color: #fff; font: 600 16px var(--ui); text-decoration: none; }
 .close .pill:hover { filter: brightness(1.08); }
 .close .quiet { font: 500 16px var(--ui); color: var(--blue, #0D5EAF); text-decoration: none; }
@@ -1658,4 +1658,151 @@ footer.foot h3 { margin: 0 0 4px; font: 600 11px var(--ui); letter-spacing: .12e
 footer.foot a { color: var(--ink); text-decoration: none; } footer.foot a:hover { color: var(--blue, #0D5EAF); }
 footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
 @media (max-width: 820px) { footer.foot > .wrap { grid-template-columns: 1fr 1fr; } footer.foot .sig { grid-column: 1 / -1; } }
-.close p.acts { margin-top: var(--s5); }
+.close p.acts { margin-top: var(--s4); }
+
+/* ── VANA: the violin's scroll (night #1C0B0E, oxblood #97404A, rose #C98A88, chalk #F1E8DE), the app's primary
+   #6B2129 and paper #F6F1E4; pearls are its φίλντισι (shell #F1EDE3, rim #82744F) on the oxblood string */
+.va-page { --va-night: #1C0B0E; --va-ox: #97404A; --va-rose: #C98A88; --va-chalk: #F1E8DE; --va-prim: #6B2129; --va-deep: #471218; --va-paper: #F6F1E4; --va-ink: #201418; --va-mute: #5D4A50; --va-shell: #F1EDE3; --va-edge: #82744F; background: var(--va-chalk); }
+.va-page .screen.paper, .va-page .peek { background: var(--va-chalk); color: var(--va-ink); }
+.va-page .for { color: var(--va-prim); }
+.va-page .screen.paper .line, .va-page .who p, .va-page .figures span { color: var(--va-mute); }
+.va-page h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: 0; }
+.va-page [lang="el"], .va-page [lang="grc"] { font-family: var(--display); }
+
+.va-film { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--va-night); color: var(--va-chalk); }
+.va-film .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.va-film .outs path { opacity: 0; transition: opacity 1.2s ease calc(var(--i) * .1s); }
+.va-film.done .outs path { opacity: 1; }
+.va-film::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(28,11,14,.8) 0%, rgba(28,11,14,0) 46%); }
+.va-film .title { position: absolute; left: 8vw; bottom: 12svh; z-index: 2; opacity: 0; transform: translateY(16px); transition: opacity .9s ease .4s, transform .9s cubic-bezier(.2,.8,.2,1) .4s; }
+.va-film .title .for { color: var(--va-rose); }
+.va-film .title .name { font: 400 clamp(56px, 8vw, 104px)/1 var(--display); letter-spacing: .06em; margin: var(--s1) 0 0; }
+.va-film .title .promise { font: 400 clamp(24px, 2.8vw, 34px)/1.2 var(--display); margin: var(--s1) 0 0; color: rgba(241,232,222,.82); }
+.va-film.done .title { opacity: 1; transform: none; }
+
+.va-beat .track { height: 500svh; } .va-mark .track { height: 500svh; } .va-staff .track { height: 420svh; }
+.va-page .scene .sticky { display: grid; grid-template-rows: auto 1fr auto; padding: 84px 6vw 6svh; box-sizing: border-box; }
+.va-page .scene header { text-align: center; } .va-page .scene header .for { margin: 0 0 var(--s1); }
+.va-page .scene .caps { height: 6.4em; max-width: 46ch; margin: 0 auto; width: 100%; }
+.va-page .scene .caps li { position: absolute; inset: 0; font-size: 19px; line-height: 1.45; text-align: center; opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; }
+.va-page .scene .caps li.on { opacity: 1; transform: none; }
+
+/* the metronome, on the dark */
+.va-beat { background: var(--va-night); color: var(--va-chalk); }
+.va-beat .for { color: var(--va-rose); } .va-beat .caps li { color: rgba(241,232,222,.78); }
+.va-beat .strings { width: 100%; height: 100%; display: block; overflow: visible; }
+.va-beat .row { animation: va-in .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * .12s); }
+@keyframes va-in { from { opacity: 0; transform: translateY(8px); } }
+.va-beat .str { stroke: var(--va-ox); stroke-width: 2.5; }
+.va-beat .next .str { stroke-dasharray: 6 6; }
+.va-beat .rn { font: 400 26px var(--display); fill: var(--va-chalk); }
+.va-beat .rg { font: 600 11px var(--ui); letter-spacing: .12em; fill: var(--va-rose); } .va-beat .rg.r { text-anchor: end; }
+.va-beat .rg[lang="el"] { font: 400 16px var(--display); letter-spacing: 0; }
+.va-beat .next .rn { fill: rgba(241,232,222,.62); }
+.va-beat .grp { stroke: rgba(201,138,136,.5); stroke-width: 1.5; fill: none; }
+.va-page .pearl { fill: var(--va-shell); stroke: var(--va-edge); stroke-width: 1.5; }
+.va-beat .pearl { fill: #5a2a31; stroke: rgba(241,237,227,.35); transition: fill .3s, filter .3s; }
+.va-beat .pearl.h { fill: #8a4a52; stroke: rgba(241,237,227,.6); }
+.va-beat .pearl.hit { fill: var(--va-shell); stroke: var(--va-edge); filter: drop-shadow(0 0 10px rgba(241,237,227,.8)); transition: fill .08s, filter .08s; }
+.va-beat .next .pearl.hit { fill: var(--va-rose); }
+
+/* the song on the string, on chalk */
+.va-mark, .va-staff { background: var(--va-chalk); color: var(--va-ink); }
+.va-mark .caps li, .va-staff .caps li { color: var(--va-mute); }
+.va-mark .song { text-align: center; }
+.va-mark .song .st { font: 400 clamp(28px, 3.4vw, 40px)/1.1 var(--display); margin: var(--s3) 0 4px; color: var(--va-ink); }
+.va-mark .song .sm { margin: 0; font-size: 14px; color: var(--va-mute); }
+.va-page .va-mark .sticky { grid-template-rows: auto auto 1fr auto; }
+.va-mark .tl { width: 100%; height: 100%; display: block; overflow: visible; }
+.va-mark .wave rect { fill: rgba(107,33,41,.13); }
+.va-mark .string { fill: var(--va-prim); }
+.va-mark .part { opacity: 0; transform: translateY(-14px); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * .08s); }
+.va-mark .part.on { opacity: 1; transform: none; }
+.va-mark .pn { font: 400 17px var(--display); fill: var(--va-ink); text-anchor: middle; }
+.va-mark .loop { fill: none; stroke: var(--va-prim); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .6s; }
+.va-mark .loop.on { stroke-dashoffset: 0; }
+.va-mark .lit { fill: rgba(107,33,41,.0); transition: fill .4s; } .va-mark .lit.on { fill: rgba(107,33,41,.22); }
+.va-mark .chip, .va-mark .pin, .va-mark .hops { opacity: 0; transition: opacity .4s; }
+.va-mark .chip.on, .va-mark .pin.on { opacity: 1; }
+.va-mark .chip rect { fill: var(--va-prim); } .va-mark .chip text { fill: #fff; font: 600 14px var(--ui); text-anchor: middle; }
+.va-mark .pinl { stroke: var(--va-prim); stroke-width: 1.2; stroke-dasharray: 3 4; }
+.va-mark[data-step="3"] .wave rect { fill: rgba(107,33,41,.3); }
+.va-mark[data-step="4"] .hops { opacity: 1; }
+.va-mark[data-step="4"] .lit, .va-mark[data-step="4"] .loop { opacity: .25; }
+.va-mark .hop { fill: var(--va-shell); stroke: var(--va-edge); stroke-width: 1.5; }
+.va-mark[data-step="4"] .hop { animation: va-hop 4.5s infinite; animation-delay: calc(var(--i) * 1.5s); }
+@keyframes va-hop { 0%, 30% { fill: var(--va-rose); stroke: var(--va-prim); } 34%, 100% { fill: var(--va-shell); stroke: var(--va-edge); } }
+
+/* the staff, on chalk; the roll and the tab come in on their steps */
+.va-page .va-staff .sticky { grid-template-rows: auto auto 1fr auto; }
+.va-staff .tonoi { align-self: start; align-items: start; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: var(--s3); }
+.va-staff .tonoi span { font: 400 16px var(--display); padding: 4px 12px; border-radius: 99px; background: rgba(107,33,41,.07); color: var(--va-mute); transition: background .25s, color .25s; }
+.va-staff .tonoi span.on { background: var(--va-prim); color: #fff; }
+.va-staff .sheet { width: 100%; height: 100%; display: block; overflow: visible; }
+.va-staff .sl, .va-staff .bar { stroke: #6B6459; stroke-width: 1.2; }
+.va-staff .clef { font: 400 64px 'Noto Music', 'Segoe UI Symbol', 'Apple Symbols', serif; fill: var(--va-ink); }
+.va-staff .acc { font: 400 22px var(--display); fill: var(--va-ink); text-anchor: middle; }
+.va-staff .ts { font: 700 22px var(--display); fill: var(--va-ink); text-anchor: middle; }
+.va-staff .head, .va-staff .dotn { fill: var(--va-ink); } .va-staff .stem { stroke: var(--va-ink); stroke-width: 1.4; }
+.va-staff .note { animation: va-in .25s ease both; animation-delay: calc(var(--i) * .02s); }
+.va-staff .staffg, .va-staff .rollg { transition: opacity .4s; } .va-staff .off { opacity: 0; }
+.va-staff .rk { fill: rgba(107,33,41,.04); } .va-staff .rk.b { fill: rgba(107,33,41,.09); }
+.va-staff .rn { fill: var(--va-prim); animation: va-grow .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * .04s); transform-box: fill-box; transform-origin: left; }
+@keyframes va-grow { from { transform: scaleX(0); } }
+.va-staff .tab { animation: va-in .4s ease both; animation-delay: calc(var(--i) * .05s); }
+.va-staff .fret { font: 600 15px var(--ui); fill: var(--va-prim); text-anchor: middle; }
+.va-staff .cs { fill: none; stroke: var(--va-ink); stroke-width: 1.3; } .va-staff .csn { font: 600 12px var(--ui); fill: var(--va-ink); text-anchor: middle; }
+
+/* two players and the hymn, on the dark */
+.va-two, .va-hymn { background: var(--va-night); color: var(--va-chalk); }
+.va-two .for, .va-hymn .for { color: var(--va-rose); }
+.va-two .pair { display: grid; grid-template-columns: 1fr 220px 1fr; gap: var(--s6); align-items: center; margin-top: var(--s8); }
+.va-two .mid { width: 220px; height: 220px; border-radius: 22%; }
+.va-two h3 { font: 400 32px var(--display); margin: 0 0 var(--s1); }
+.va-two .lead { font: 400 21px/1.35 var(--display); color: var(--va-rose); margin: 0 0 var(--s2); }
+.va-two p { color: rgba(241,232,222,.74); margin: 0; }
+.va-hymn .staff { width: min(100%, 860px); display: block; margin: var(--s6) 0 var(--s4); overflow: visible; }
+.va-hymn .hl { stroke: rgba(241,232,222,.28); stroke-width: 1; }
+.va-hymn .hn { opacity: 0; transition: opacity .5s; } .va-hymn .staff.in .hn { opacity: 1; transition-delay: calc(var(--i) * .32s); }
+.va-hymn .syl { font: 400 11px var(--display); fill: var(--va-chalk); text-anchor: middle; }
+.va-hymn .line { max-width: 52ch; color: rgba(241,232,222,.78); }
+.va-hymn .src { font-size: 14px; color: rgba(241,232,222,.5); margin-top: var(--s2); }
+
+.fx-va { --fx-bg: var(--va-chalk); --fx-tile: #fff; --fx-ink: #201418; --fx-mute: #5D4A50; --fx-acc: #6B2129; --fx-soft: #F3E0DE; --fx-soft2: #E6CFCB; --fx-live: #6B2129; --fx-urgent: #B0303C; }
+.fx-va .vp { fill: var(--va-shell); stroke: var(--va-edge); stroke-width: 1.5; } .fx-va .vp.h { stroke-width: 2; }
+.fx-va .vp.a-lit { fill: var(--va-shell); } .fx-va .t.in .vp.a-lit { animation: va-lit 4.5s infinite; animation-delay: calc(var(--i) * .667s); }
+@keyframes va-lit { 0% { fill: var(--va-rose); } 10%, 100% { fill: var(--va-shell); } }
+.fx-va .keyt.w { fill: #fff; } .fx-va .key.hit { fill: var(--va-prim); }
+.fx-va .hum { fill: none; stroke: var(--va-prim); stroke-width: 2; stroke-dasharray: .5 .5; }
+.fx-va .livebar { fill: var(--va-prim); } .fx-va .stop { fill: #fff; stroke: var(--va-prim); stroke-width: 2.5; }
+.fx-va .t.in .a-loop { animation: va-loop 2.4s linear infinite; } @keyframes va-loop { from { transform: translateX(var(--x0)); } to { transform: translateX(var(--x1)); } }
+.fx-va .t.in .a-lit2 { animation: va-buzz .67s infinite; animation-delay: calc(var(--i) * .08s); } .fx-va .a-lit2 { opacity: .2; }
+@keyframes va-buzz { 0%, 12% { opacity: 1; } 40%, 100% { opacity: .15; } }
+
+@media (max-width: 820px) {
+  .va-page .scene .sticky { padding: 70px var(--s3) 4svh; }
+  .va-page .scene .caps { height: 8.6em; } .va-page .scene .caps li { font-size: 16px; }
+  .va-two .pair { grid-template-columns: 1fr; gap: var(--s4); margin-top: var(--s4); }
+  .va-two .mid { width: 120px; height: 120px; order: -1; }
+  .va-film .title { left: var(--s3); right: var(--s3); bottom: 9svh; }
+  .va-film::after { background: linear-gradient(0deg, rgba(28,11,14,.9) 0%, rgba(28,11,14,0) 55%); }
+}
+@media (prefers-reduced-motion: reduce) { .va-page .row, .va-page .note, .va-page .rn, .va-page .tab { animation: none !important; } .va-hymn .hn { opacity: 1; } }
+
+/* About: who he is, what he works with, what he writes */
+.about-me { background: var(--paper); }
+.about-me .wrap { width: 100%; }
+.about-me h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: var(--s1) 0 0; }
+.about-me .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s8); margin-top: var(--s6); align-items: start; }
+.about-me .prose p { font: 400 clamp(19px, 1.6vw, 22px)/1.55 var(--display); margin: 0 0 var(--s3); }
+.about-me .essay { display: block; margin-top: var(--s4); padding: var(--s3); border-radius: 20px; background: var(--cream); text-decoration: none; border: 1px solid var(--line); }
+.about-me .essay:hover { border-color: rgba(13,94,175,.35); }
+.about-me .essay .k { display: block; font: 600 12px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.about-me .essay b { display: block; font: 400 26px/1.15 var(--display); margin: var(--s1) 0; }
+.about-me .essay .x { color: var(--mute); font-size: 15px; }
+.about-me .more { font: 500 16px var(--ui) !important; margin-top: var(--s2) !important; } .about-me .more a { color: var(--blue); text-decoration: none; }
+.about-me .kit { margin: 0; }
+.about-me .kit dt { font: 600 12px var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin: 0 0 6px; }
+.about-me .kit dd { margin: 0 0 var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); color: var(--ink); font-size: 16px; line-height: 1.55; }
+.about-me .kit dd:last-child { border: 0; }
+@media (max-width: 820px) { .about-me .cols { grid-template-columns: 1fr; gap: var(--s4); margin-top: var(--s4); } }

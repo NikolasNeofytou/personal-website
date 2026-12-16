@@ -211,6 +211,54 @@
       el(g, 'text', { x: 150, y: 108, class: 'name a-pop', style: st({ '--i': 11 }) }, 'The call ends, with a note for staff');
       el(g, 'text', { x: 150, y: 128, class: 'cap a-pop', style: st({ '--i': 11 }) }, 'NOTHING BOOKED ON THEM');
     },
+    // ── VANA (vana src/lib/rhythm.ts, ADR-019, src/lib/drone.ts, ADR-015, Phase 10, ADR-021 + src/lib/kalesma.ts) ──
+    'va-count'(g) { // rhythm.ts leadInMs: bars of the song's own rhythm; nine eighths at 90 BPM is six seconds
+      const G = [2, 2, 2, 3]; let i = 0;
+      el(g, 'text', { x: 14, y: 20, class: 'cap l' }, 'COUNT-IN · ZEIBEKIKO 9/8');
+      G.forEach((n) => { for (let j = 0; j < n; j++, i++) el(g, 'circle', { cx: 26 + i * 31, cy: 60, r: j ? 6 : 10, class: 'vp a-lit' + (j ? '' : ' h'), style: st({ '--i': i * 0.5 }) }); });
+      el(g, 'path', { d: 'M14 96 H286', class: 'route' });
+      el(g, 'text', { x: 14, y: 124, class: 'num l a-pop', style: st({ '--i': 6 }) }, '6 s');
+      el(g, 'text', { x: 286, y: 124, class: 'cap r a-pop', style: st({ '--i': 7 }) }, 'THEN THE MUSIC');
+    },
+    'va-felt'(g) { // ADR-019: an impact on every click, heavier on the accent (doum heavy, tek light), opt-in
+      el(g, 'rect', { x: 110, y: 10, width: 80, height: 120, rx: 16, class: 'row' });
+      el(g, 'rect', { x: 120, y: 22, width: 60, height: 84, rx: 6, class: 'field' });
+      [0, 1, 2].forEach((k) => { el(g, 'path', { d: `M${96 - k * 14} ${44 + k * 0} q-10 26 0 52`, class: 'ln a-lit2', style: st({ '--i': k }) }); el(g, 'path', { d: `M${204 + k * 14} 44 q10 26 0 52`, class: 'ln a-lit2', style: st({ '--i': k }) }); });
+      el(g, 'text', { x: 150, y: 70, class: 'big s ox' }, 'Ντουμ');
+      el(g, 'text', { x: 150, y: 92, class: 'cap' }, 'HEAVY · ON THE CLICK');
+    },
+    'va-drone'(g) { // drone.ts: one recorded tone at 2^(n/12) hums any of the twelve keys
+      const T = ['Ντο', 'Ρε', 'Μι', 'Φα', 'Σολ', 'Λα', 'Σι'];
+      T.forEach((t, i) => { const x = 22 + i * 42; el(g, 'rect', { x: x - 17, y: 12, width: 34, height: 26, rx: 13, class: 'key' + (t === 'Ρε' ? ' hit' : '') }); el(g, 'text', { x, y: 30, class: 'keyt' + (t === 'Ρε' ? ' w' : '') }, t); });
+      for (let k = 0; k < 4; k++) el(g, 'path', { d: `M14 ${80 + k * 0} ` + Array.from({ length: 12 }, (_, j) => `q11 ${j % 2 ? 9 - k * 2 : -9 + k * 2} 23 0`).join(' '), class: 'hum a-drain', pathLength: 1, style: st({ '--i': k, opacity: 0.85 - k * 0.2 }) });
+      el(g, 'text', { x: 286, y: 124, class: 'cap r' }, 'THE HOME NOTE, HELD');
+      el(g, 'text', { x: 14, y: 124, class: 'mono l ox' }, '× 2^(n/12)');
+    },
+    'va-video'(g) { // ADR-015: the official player, the selected part looped, at 1, 0.75 or 0.5
+      el(g, 'rect', { x: 14, y: 8, width: 272, height: 82, rx: 10, class: 'field' });
+      el(g, 'path', { d: 'M140 36 L140 62 L162 49 Z', class: 'dot' });
+      el(g, 'rect', { x: 14, y: 100, width: 272, height: 6, rx: 3, class: 'row' });
+      el(g, 'rect', { x: 96, y: 99, width: 80, height: 8, rx: 4, class: 'dot' });
+      el(g, 'circle', { cx: 96, cy: 103, r: 6, class: 'vp h' }); el(g, 'circle', { cx: 176, cy: 103, r: 6, class: 'vp h' });
+      el(g, 'circle', { cx: 0, cy: 103, r: 5, class: 'stop a-loop', style: st({ '--x0': '96px', '--x1': '176px' }) });
+      [['×1', 0], ['×0,75', 1], ['×0,5', 0]].forEach(([t, on], i) => { el(g, 'text', { x: 26 + i * 56, y: 130, class: 'sm l' + (on ? ' ox b' : '') }, t); });
+    },
+    'va-stage'(g) { // Phase 10: one continuous recording, a marker on each advance; the chatter before the first is dropped
+      const S = ['Φραγκοσυριανή', 'Γερακίνα', 'Μισιρλού'];
+      el(g, 'text', { x: 14, y: 20, class: 'cap l' }, 'TONIGHT · 3 SONGS');
+      el(g, 'rect', { x: 14, y: 72, width: 272, height: 6, rx: 3, class: 'row' });
+      el(g, 'rect', { x: 14, y: 72, width: 272, height: 6, rx: 3, class: 'livebar a-grow' });
+      [40, 130, 216].forEach((x, i) => { el(g, 'circle', { cx: x, cy: 75, r: 7, class: 'vp h a-pop', style: st({ '--i': i * 1.4 + 0.5 }) }); el(g, 'text', { x, y: 56, class: 'gr s a-pop', lang: 'el', style: st({ '--i': i * 1.4 + 0.5 }) }, S[i]); });
+      el(g, 'circle', { cx: 22, cy: 112, r: 5, class: 'urgent a-blink' }); el(g, 'text', { x: 34, y: 116, class: 'cap l' }, 'ONE RECORDING, MARKED AT EVERY SONG');
+    },
+    'va-call'(g) { // ADR-021, kalesma.ts: the song's title bare as the title; the body never names it
+      el(g, 'rect', { x: 14, y: 18, width: 272, height: 82, rx: 18, class: 'field a-drop' });
+      el(g, 'rect', { x: 28, y: 32, width: 22, height: 22, rx: 6, class: 'dot a-drop' });
+      el(g, 'text', { x: 60, y: 48, class: 'name l a-drop', lang: 'el' }, 'Φραγκοσυριανή');
+      el(g, 'text', { x: 28, y: 72, class: 'xs l a-drop', lang: 'el' }, 'Τρεις βδομάδες από την τελευταία φορά.');
+      el(g, 'text', { x: 28, y: 88, class: 'xs l a-drop', lang: 'el' }, 'Ο βρόχος είναι εκεί που τον άφησες.');
+      el(g, 'text', { x: 150, y: 128, class: 'cap' }, 'OFF UNTIL HE TURNS IT ON');
+    },
     'go-place'(g) { // ADR-0008 (v0.3): his place is (slot, paragraph), found again at whatever size the screen has
       el(g, 'text', { x: 14, y: 18, class: 'cap l' }, 'HIS PLACE');
       el(g, 'rect', { x: 14, y: 30, width: 150, height: 52, rx: 12, class: 'row' });
