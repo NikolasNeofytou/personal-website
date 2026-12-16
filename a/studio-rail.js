@@ -32,6 +32,8 @@
   const track = sec.querySelector('.track'), frame = document.getElementById('bframe'), view = document.getElementById('bview');
   const caps = [...sec.querySelectorAll('.caps li')], ch = frame.querySelector('.loop.ch'), whole = frame.querySelector('.loop.whole');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ?loops=orig plays the loops as first made, to compare with the 2x upscale (Kairos's SeedVR2)
+  if (new URLSearchParams(location.search).get('loops') === 'orig') [ch, whole].forEach((v) => { v.src = v.dataset.orig; });
   const FOCUS = [73, 45, 2.4]; // Book XXI, as on the shelf
   const edge = (v, z) => Math.min(0, Math.max(100 - 100 * z, v));
   let step = -1;
