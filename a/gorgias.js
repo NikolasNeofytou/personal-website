@@ -35,7 +35,9 @@
   for (let i = 0; i < 36; i++) { const p = document.createElement('i'); p.style.setProperty('--i', (i % 12) + Math.floor(i / 12) * 2); pews.append(p); }
 
   // sticky scenes
-  const TAPS = [1, 2, 3, 4, 141];
+  const TAPS = [0, 1, 2, 3, 4, 140, 141];
+  const ticks = document.querySelector('.go-read .ticks');
+  for (let i = 1; i <= 141; i++) ticks.append(document.createElement('i'));
   const scenes = [...document.querySelectorAll('.go-page .scene')].map((sec) => ({ sec, track: sec.querySelector('.track'), n: +sec.querySelector('.track').dataset.steps, step: -1 }));
   const read = document.querySelector('.go-read'), light = document.querySelector('.go-light'), meter = light.querySelector('.meter');
   let day = false;
@@ -55,7 +57,8 @@
       const prev = s.step; s.step = k; s.sec.dataset.step = k;
       s.sec.querySelectorAll('[data-k]').forEach((e) => { const j = +e.dataset.k; e.classList.toggle('on', j === k); e.classList.toggle('past', j < k); });
       if (s.sec === read) {
-        read.querySelector('.count .n').textContent = TAPS[k];
+        read.querySelector('.count .n').innerHTML = k === 0 ? 'The title page' : k === 6 ? '<b>141 taps</b>, the whole Liturgy' : `<b>Tap ${TAPS[k]}</b> of 141`;
+        [...ticks.children].forEach((t, i) => t.classList.toggle('on', i < TAPS[k]));
         if (prev >= 0 && !still) { const t = read.querySelector('.tap'); t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); }
       }
     }
