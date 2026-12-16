@@ -9,7 +9,7 @@
                 <section class="section" aria-labelledby="pl-built">
                     <h2 class="section-head" id="pl-built"><span class="section-num">02</span> What I built</h2>
                     <div class="cs-prose">
-                        <p><strong>Ρίζα</strong> ("root") imports the Greek Wiktionary extraction from kaikki.org into Postgres and serves it through a Next.js app:</p>
+                        <p><strong>Plutarch</strong> imports the Greek Wiktionary extraction from kaikki.org into Postgres and serves it through a Next.js app:</p>
                         <ul>
                             <li>Search that ignores accents and case, accepts polytonic spellings of Modern Greek words, and resolves inflected forms back to their lemma.</li>
                             <li>Server-rendered entry pages with senses, usage examples, cross-references, and declension and conjugation tables.</li>
@@ -94,7 +94,7 @@
                 </section>
 
                 <section class="section" aria-labelledby="pl-week">
-                    <h2 class="section-head" id="pl-week"><span class="section-num">04</span> A week with Ρίζα</h2>
+                    <h2 class="section-head" id="pl-week"><span class="section-num">04</span> A week with Plutarch</h2>
                     <div class="cs-prose">
                         <p>One reader's week with the dictionary. The phone shows the app's own Greek interface, and the right side shows the data behind each page: the search key, a lemma with its inflected forms, the cited senses, the cross-references and the reports queue. Every beat is a feature that ships; the glosses are short paraphrases, not quoted entries.</p>
                     </div>
@@ -104,7 +104,7 @@
                                 <li><div><b>Mon</b><span>No accents</span></div><p>A reader types εκανες, no accents. The search key strips them, finds the inflected form, and lands on its verb: κάνω.</p></li>
                                 <li><div><b>Tue</b><span>Cited senses</span></div><p>Every sense carries a link to where it came from: Greek Wiktionary, CC BY-SA.</p></li>
                                 <li><div><b>Wed</b><span>The table</span></div><p>The conjugation table shows the form they typed, in context.</p></li>
-                                <li><div><b>Thu</b><span>Word of the day</span></div><p>Ρίζα, “root”, the dictionary’s own name. Cross-references lead to the words around it.</p></li>
+                                <li><div><b>Thu</b><span>Word of the day</span></div><p>ρίζα, “root”. Cross-references lead to the words around it.</p></li>
                                 <li><div><b>Fri</b><span>Report a mistake</span></div><p>A reader flags an example. It’s sent anonymously, with no account or email, to the reports queue.</p></li>
                             </ol>
                         </div>
@@ -183,7 +183,7 @@
                 <section class="section" aria-labelledby="pl-outcome">
                     <h2 class="section-head" id="pl-outcome"><span class="section-num">08</span> Outcome &amp; what I'd do differently</h2>
                     <div class="cs-prose">
-                        <p>Ρίζα has been live since 23 August: 95,774 entries (94,509 headwords), declension tables for 63,971 of them, conjugation tables for 5,455 verbs, and a 104-test suite, built 23–25 August on an earlier static prototype. The source is private for now. The dictionary content is CC&nbsp;BY-SA, adapted from Wiktionary.</p>
+                        <p>Plutarch has been live since 23 August: 95,774 entries (94,509 headwords), declension tables for 63,971 of them, conjugation tables for 5,455 verbs, and a 104-test suite, built 23–25 August on an earlier static prototype. The source is private for now. The dictionary content is CC&nbsp;BY-SA, adapted from Wiktionary.</p>
                         <ul>
                             <li><strong>Scope.</strong> The original plan (a diachronic dictionary with five "lenses" and Cypriot dialect research) was far bigger than what a first version needed. Shipping the core first was the right call, and I'd plan that way from day one.</li>
                             <li><strong>Test the integration, not just the parts.</strong> Unit tests on the SQL function missed the bug in the query that wraps it.</li>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Nikolas Neofytou · A print shop, a theatre, a pitch</title>
+    <meta name="description" content="Nikolas Neofytou builds software in Nicosia for the people who use it: a print shop, a theatre company, a five-a-side pitch, every bus in Cyprus, and four more.">
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://nikolasneofytou.com/">
+    <meta name="theme-color" content="#F7F3EA">
+    <meta name="color-scheme" content="light">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="glass.css?v=20261213m">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+<a class="skip" href="#apps">Skip to the apps</a>
+
+<header class="hero" id="top">
+    <!-- One light, seven projects, drawn by glass.js: an eclipse ends, and a beam of sun through a glass prism, split into seven beams that land on the seven apps. Without JavaScript the hero is plain cream. -->
+    <canvas class="hero-map" id="heroMap" aria-hidden="true"></canvas>
+    <div class="prism" id="prism" aria-hidden="true"></div>
+
+    <nav class="bar" aria-label="Site">
+        <a class="pill name glass" href="./">Nikolas Neofytou</a>
+        <span class="bar-r">
+            <a class="pill glass" href="#apps">Work</a>
+            <a class="pill glass" href="studio.html">Studio</a>
+            <a class="pill glass" href="../assets/cv.pdf" download="Nikolas_Neofytou_CV.pdf">Résumé</a>
+        </span>
+    </nav>
+
+    <div class="dock glass" id="dock">
+        <span class="lens" id="lens" aria-hidden="true"></span>
+        <ul class="icons" id="icons" aria-label="The seven apps">
+            <li><a href="#app-cinna" data-app="0"><img src="../assets/apps/cinna/icon.webp" width="288" height="288" alt="Cinna"></a></li>
+            <li><a href="#app-ludi" data-app="1"><img src="../assets/apps/ludi/icon.webp" width="288" height="288" alt="Ludi"></a></li>
+            <li><a href="../work/augur.html" data-app="2"><img src="../assets/apps/augur/icon.webp" width="288" height="288" alt="Augur"></a></li>
+            <li><a href="../work/aristophanes.html" data-app="3"><img src="../assets/apps/aristophanes/icon.webp" width="288" height="288" alt="Aristophanes"></a></li>
+            <li><a href="../work/wiseprint.html" data-app="4"><img src="../assets/apps/wiseprint/icon.webp" width="288" height="288" alt="Wiseprint"></a></li>
+            <li><a href="../work/plutarch.html" data-app="5"><img src="../assets/apps/plutarch/icon.webp" width="288" height="288" alt="Plutarch"></a></li>
+            <li><a href="#app-gorgias" data-app="6"><img src="../assets/apps/gorgias/icon.webp" width="288" height="288" alt="Gorgias"></a></li>
+        </ul>
+    </div>
+</header>
+
+<main>
+    <p class="label" id="label" aria-live="polite"><b>Cinna</b> · Live bus map · Live</p>
+
+    <section class="intro" aria-labelledby="h1">
+        <p class="eyebrow">Nikolas Neofytou · Populares · Nicosia</p>
+        <h1 id="h1">A print shop, a theatre, a pitch.</h1>
+        <div class="intro-r">
+            <p class="sub">And four more, each made for the people who use it. Tap one to see it at work.</p>
+            <div class="cta">
+                <a class="btn p" href="#apps">Open an app</a>
+                <a class="btn s" href="#contact">Start a project</a>
+            </div>
+        </div>
+    </section>
+
+    <div id="apps" class="apps">
+        <article class="app" id="app-cinna" data-app="0" aria-labelledby="t-cinna">
+            <div class="app-in">
+                <p class="eyebrow">1 of 7 · Live bus map</p>
+                <div class="head">
+                    <img src="../assets/apps/cinna/icon.webp" width="288" height="288" alt="" loading="lazy">
+                    <div><h2 id="t-cinna">Cinna</h2><p class="line">Riders see where the bus actually is.</p></div>
+                </div>
+                <ul class="facts">
+                    <li><span>Status</span><b>Live</b></li>
+                    <li><span>Operators</span><b>7</b></li>
+                    <li><span>Refresh</span><b>15 s</b></li>
+                    <li><span>Tests</span><b>1,400+</b></li>
+                </ul>
+                <a class="more" href="../work/cinna.html">How it's built <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="shots" tabindex="0" role="region" aria-label="Cinna's screens">
+                <figure>
+                    <div class="screen"><video muted loop playsinline preload="none" width="600" height="1305" poster="../assets/apps/cinna/map.webp" data-loop aria-label="Cinna's live map of Larnaca, a real recording at eight times speed"><source src="../assets/work/cinna/loop.webm" type="video/webm"><source src="../assets/work/cinna/loop.mp4" type="video/mp4"></video></div>
+                    <figcaption><b>Every bus, live.</b> The whole island's fleet on one map, refreshed every 15 seconds. <em>Real recording · ×8</em></figcaption>
+                </figure>
+                <figure><div class="screen"><img src="../assets/apps/cinna/today.webp" width="600" height="1305" alt="Cinna's guide to Larnaca today: the day's pick, a beach, with the bus that gets you there." loading="lazy"></div><figcaption><b>A day out, planned.</b> One town, with the bus to each place.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/cinna/explore.webp" width="600" height="1305" alt="Cinna's map of beaches and sights around Larnaca." loading="lazy"></div><figcaption><b>Beaches and sights.</b> Each pin knows which bus gets you there.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/cinna/plan.webp" width="600" height="1305" alt="Cinna's trip planner, starting from your stop." loading="lazy"></div><figcaption><b>Where to?</b> From your stop to anywhere, now or later.</figcaption></figure>
+            </div>
+        </article>
+
+        <article class="app" id="app-ludi" data-app="1" aria-labelledby="t-ludi">
+            <div class="app-in">
+                <p class="eyebrow">2 of 7 · Pitch booking</p>
+                <div class="head">
+                    <img src="../assets/apps/ludi/icon.webp" width="288" height="288" alt="" loading="lazy">
+                    <div><h2 id="t-ludi">Ludi</h2><p class="line">Players book a pitch; owners get a calendar.</p></div>
+                </div>
+                <ul class="facts">
+                    <li><span>Status</span><b>Beta</b></li>
+                    <li><span>Venues</span><b>2</b></li>
+                    <li><span>DB tests</span><b>426</b></li>
+                    <li><span>Payments</span><b>Stripe</b></li>
+                </ul>
+                <a class="more" href="../work/ludi.html">How it's built <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="shots" tabindex="0" role="region" aria-label="Ludi's screens">
+                <figure>
+                    <div class="screen"><video muted loop playsinline preload="none" width="600" height="1305" poster="../assets/apps/ludi/discover.webp" data-loop aria-label="Ludi's discover screen, a real recording at three times speed"><source src="../assets/work/ludi/loop.webm" type="video/webm"><source src="../assets/work/ludi/loop.mp4" type="video/mp4"></video></div>
+                    <figcaption><b>Tonight, nearby.</b> Pitches in your town, price per hour. <em>Real recording · ×3</em></figcaption>
+                </figure>
+                <figure><div class="screen"><img src="../assets/apps/ludi/pitch.webp" width="600" height="1305" alt="Pitch 2 at Larnaca Sportsplex: amenities and the free hours this week." loading="lazy"></div><figcaption><b>Pick a time.</b> Every free hour, live from the venue.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/ludi/pay.webp" width="600" height="1305" alt="Stripe's payment sheet in test mode, €35." loading="lazy"></div><figcaption><b>Pay in the app.</b> Cards and venue payouts through Stripe.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/ludi/booked.webp" width="600" height="1305" alt="Ludi's confirmation: Booked, with the booking code LAR-2026-0004." loading="lazy"></div><figcaption><b>Booked.</b> A code for the desk.</figcaption></figure>
+            </div>
+        </article>
+
+        <article class="app" id="app-gorgias" data-app="6" aria-labelledby="t-gorgias">
+            <div class="app-in">
+                <p class="eyebrow">7 of 7 · Sunday Liturgy</p>
+                <div class="head">
+                    <img src="../assets/apps/gorgias/icon.webp" width="288" height="288" alt="" loading="lazy">
+                    <div><h2 id="t-gorgias">Gorgias</h2><p class="line">For my father, to follow the Sunday Liturgy.</p></div>
+                </div>
+                <ul class="facts">
+                    <li><span>Status</span><b>In build</b></li>
+                    <li><span>Ordo</span><b>39 slots</b></li>
+                    <li><span>Tests</span><b>503</b></li>
+                    <li><span>Price</span><b>Free</b></li>
+                </ul>
+                <a class="more" href="../work/gorgias.html">How it's built <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="shots" tabindex="0" role="region" aria-label="Gorgias's screens">
+                <figure>
+                    <div class="screen"><video muted loop playsinline preload="none" width="600" height="1305" poster="../assets/apps/gorgias/hymn.webp" data-loop aria-label="Gorgias rendered by the app, from night to day"><source src="../assets/work/gorgias/loop.webm" type="video/webm"><source src="../assets/work/gorgias/loop.mp4" type="video/mp4"></video></div>
+                    <figcaption><b>One paragraph, large.</b> The words being chanted, in polytonic Greek. <em>Rendered by the app · night to day</em></figcaption>
+                </figure>
+                <figure><div class="screen"><img src="../assets/apps/gorgias/title.webp" width="600" height="1305" alt="Gorgias's title page for Sunday 25 October 2026: the church miniature with two peacocks, the day's name and commemorations, the tone, and when to tap." loading="lazy"></div><figcaption><b>Sunday, resolved.</b> The day's service, computed. No date to pick.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/gorgias/list.webp" width="600" height="1305" alt="Gorgias's list of the service as a sheet: the slots in order with their first words, his own row marked." loading="lazy"></div><figcaption><b>The whole service.</b> A long press opens the order of the day.</figcaption></figure>
+                <figure><div class="screen"><img src="../assets/apps/gorgias/end.webp" width="600" height="1305" alt="Gorgias's end screen by day: 'End of the Divine Liturgy' on parchment, the day's name, and the church miniature with two doves." loading="lazy"></div><figcaption><b>Parchment by day.</b> The palette follows the light.</figcaption></figure>
+            </div>
+        </article>
+
+        <section class="four" aria-labelledby="four-h">
+            <h2 id="four-h" class="eyebrow">And four more</h2>
+            <ul>
+                <li data-app="2"><a href="../work/augur.html"><img src="../assets/apps/augur/icon.webp" width="288" height="288" alt="" loading="lazy"><span><b>Augur</b><span>An engineer's relay that knows where it is.</span></span><em>On the bench</em></a></li>
+                <li data-app="3"><a href="../work/aristophanes.html"><img src="../assets/apps/aristophanes/icon.webp" width="288" height="288" alt="" loading="lazy"><span><b>Aristophanes</b><span>A theatre company runs its production in it.</span></span><em>In use</em></a></li>
+                <li data-app="4"><a href="../work/wiseprint.html"><img src="../assets/apps/wiseprint/icon.webp" width="288" height="288" alt="" loading="lazy"><span><b>Wiseprint</b><span>A print shop prices every job at its counter.</span></span><em>In use</em></a></li>
+                <li data-app="5"><a href="../work/plutarch.html"><img src="../assets/apps/plutarch/icon.webp" width="288" height="288" alt="" loading="lazy"><span><b>Plutarch</b><span>Anyone looking up a Greek word, free.</span></span><em>Live</em></a></li>
+            </ul>
+        </section>
+
+        <section class="tools" aria-labelledby="tools-h">
+            <h2 id="tools-h" class="eyebrow">And smaller tools</h2>
+            <ul>
+                <li><a href="https://nikolasneofytou.github.io/hodos-app/"><b>Hodos</b><span>Classmates learning circuits watch the current move before they solve for it.</span><em>Live <span aria-hidden="true">↗</span></em></a></li>
+                <li><div><b>Diakrita</b><span>A student sees the bridges and shortest paths a discrete maths exam asks for.</span><em>Building</em></div></li>
+                <li><div><b>Herma</b><span>Find a door in Nicosia without phoning someone for directions.</span><em>Building</em></div></li>
+                <li><div><b>Acta</b><span>A Larnaca league’s match sheet, player cards and live score, off paper.</span><em>Demo</em></div></li>
+                <li><div><b>UNIC network</b><span>Course files for UNIC students in one place, not lost in WhatsApp.</span><em>Building</em></div></li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="how" id="how" aria-labelledby="how-h">
+        <div class="how-in">
+            <p class="eyebrow">How I work</p>
+            <h2 id="how-h">Something runs on paper. It should run on software.</h2>
+            <p class="how-p">I take on a few projects at a time. Most start in a group chat or one person's memory.</p>
+            <div class="kinds">
+                <div><b>Tools for a business</b><span>Booking, pricing, scheduling: the software your staff use at the counter. Like Ludi and Wiseprint.</span></div>
+                <div><b>Apps people carry</b><span>iOS and Android over a backend you own. Like Cinna and Aristophanes.</span></div>
+                <div><b>Hardware that talks to software</b><span>Firmware, bring-up and test tooling, and the app on top. Like Augur.</span></div>
+            </div>
+            <ol class="steps">
+                <li><i>I</i><b>A first call</b><span>What it's for, who will use it, and what has to work on day one.</span></li>
+                <li><i>II</i><b>A written plan</b><span>The data model on paper and the riskiest part tried first, so we agree before I build.</span></li>
+                <li><i>III</i><b>A working version every week</b><span>Something you can use, not a demo.</span></li>
+                <li><i>IV</i><b>Handover</b><span>Tests and documentation come with the code, and I stay on for fixes.</span></li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="shelf" aria-labelledby="shelf-h">
+        <div class="shelf-in">
+            <p class="eyebrow">The bookshelf</p>
+            <h2 id="shelf-h">Twenty-six books, each painted as one room.</h2>
+        </div>
+        <div class="plate">
+            <img id="plateImg" src="../assets/books/plates/odyssey-pano-1344.webp" width="1344" height="756" alt="The Odyssey painted as one room: the cave, the island and the silk on the couch." loading="lazy" decoding="async">
+            <a class="plaque glass" href="../#beyond">
+                <small>Plate · Homer</small>
+                <b>The Odyssey</b>
+                <span>The cave, the island and the silk on the couch: four chapters in one painting. Walk the shelf <span aria-hidden="true">→</span></span>
+            </a>
+        </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-h">
+        <canvas id="contactMap" class="contact-img" aria-hidden="true"></canvas>
+        <div class="contact-card glass">
+            <h2 id="contact-h">Have something that runs on paper?</h2>
+            <p>Tell me what it's for, who will use it and when you need it. Email is the fastest way to reach me, and I read everything.</p>
+            <a class="btn p" href="mailto:nikolas@nikolasneofytou.com?subject=Project%20enquiry&amp;body=Hi%20Nikolas%2C%0A%0AWhat%20it%27s%20for%3A%0A%0AWho%20will%20use%20it%3A%0A%0AWhen%20you%20need%20it%3A%0A">Start a project</a>
+            <a class="mail" href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a>
+        </div>
+    </section>
+</main>
+
+<footer class="foot">
+    <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
+    <p>The glass is computed, not drawn: Snell's law at every edge, one sun from the upper left. Behind it, one light through a prism, split into the seven apps. <a href="../">The current site</a></p>
+</footer>
+
+<div class="follow" id="follow" aria-hidden="true">
+    <div class="follow-glass glass" id="followGlass">
+        <span class="lens sm" id="lensF"></span>
+        <ul class="icons sm" id="iconsF"></ul>
+    </div>
+</div>
+
+<script src="lib/optics.js?v=20261213g" defer></script>
+<script src="lib/webglass.js?v=20261213g" defer></script>
+<script src="lib/webmotion.js?v=20261213g" defer></script>
+<script src="glass.js?v=20261213g" defer></script>
+</body>
+</html>

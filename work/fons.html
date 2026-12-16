@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="canonical" href="https://nikolasneofytou.com/work/fons.html"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>fons · Nikolas Neofytou</title>
+<meta name="description" content="fons: a restaurant says what’s left tonight and until when; fons prices it from the stock and shows it to people nearby. Starting in Kozani.">
+<link rel="stylesheet" href="/a/a.css?v=20261216j"></head>
+<body class="fons-page">
+<nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
+  <ul><li><a href="/#work" aria-current="page">Work</a></li><li><a href="/#studio">Studio</a></li><li><a href="/#about">About</a></li></ul></nav>
+
+<main>
+<section class="fo-film" data-band="dark" aria-labelledby="t">
+  <video class="clip" src="/assets/apps/fons/launch.mp4" poster="/assets/apps/fons/launch-end.webp" muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="title">
+    <h1 class="name sr" id="t">fons</h1>
+    <p class="for">For a kitchen at closing time</p>
+    <p class="promise">Tonight’s dishes, not the bin.</p>
+  </div>
+  <button class="replay" type="button">Play again</button>
+  <span class="ai">Launch clip made with Higgsfield</span>
+</section>
+
+<section class="scene fo-price" data-band="paper" aria-labelledby="pr">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">The price</p>
+      <h2 id="pr">It starts from the stock.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">Thirteen portions of moussaka, until ten. On a normal evening, about one sells an hour.</li>
+        <li data-k="1">The later it gets, the faster they have to go, so the deeper fons goes.</li>
+        <li data-k="2">Never under the lowest price the owner accepts.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <p class="clock"><b class="hhmm">15:00</b><span class="left">7 hours to go</span></p>
+      <article class="coupon">
+        <p class="eyebrow">Ταβέρνα · 350 μ</p>
+        <h3>Μουσακάς</h3>
+        <p class="price"><b class="now">8,10 €</b> <s>9,50 €</s> <em class="pct">−15%</em></p>
+        <div class="avail"><p><span>Έμειναν 13 μερίδες</span><span class="until">ως τις 22:00</span></p><i class="bar"><i></i></i></div>
+      </article>
+      <dl class="why">
+        <div><dt>needed</dt><dd class="need">~2 sales an hour</dd></div>
+        <div><dt>normal</dt><dd>1.2 an hour</dd></div>
+        <div class="floor"><dt>owner’s floor</dt><dd>5,50 €</dd></div>
+      </dl>
+      <p class="src">fons’ pricing engine on its demo evening: 13 portions, 9,50 €, a floor of 5,50 €.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="screen fo-reason" data-band="dark" aria-labelledby="rs"><div class="wrap">
+  <p class="for">What people see</p>
+  <p class="gr" lang="el">Έμειναν 12 μερίδες,<br>ως τις 22:00.</p>
+  <h2 id="rs">The reason is the offer.</h2>
+  <p class="line">Twelve portions left, until ten. Not a countdown or a badge: no points, no levels, no leaderboard. Just what’s left, and why it’s cheaper.</p>
+</div></section>
+
+<section class="scene fo-till" data-band="dark" aria-labelledby="tl">
+  <div class="track" data-steps="4"><div class="sticky">
+    <div class="txt">
+      <p class="for">At the till</p>
+      <h2 id="tl">Keep it. Show it. Eat.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">Tap once and a portion is yours for twenty minutes. If you don’t come, it goes back.</li>
+        <li data-k="1">At the till, four characters.</li>
+        <li data-k="2">Typed on a Greek keyboard, they still work: ρ7κ4 is R7K4.</li>
+        <li data-k="3">The staff tap «Ήρθε». You pay in the shop, not in the app.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <article class="ticket">
+        <p class="eyebrow" lang="el">Δείξε το στο ταμείο</p>
+        <h3 lang="el">Μουσακάς · 6,50 €</h3>
+        <div class="hold"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="run" cx="60" cy="60" r="52" pathLength="1"/></svg><b class="mins">20:00</b><span>held for you</span></div>
+        <p class="code" aria-label="Code R7K4"><span data-gr="ρ">R</span><span data-gr="7">7</span><span data-gr="κ">K</span><span data-gr="4">4</span></p>
+        <p class="came" lang="el"><i aria-hidden="true">✓</i> Ήρθε</p>
+      </article>
+    </div>
+  </div></div>
+</section>
+
+<section class="screen fx fx-fons" data-band="paper" aria-labelledby="fx"><div class="wrap">
+  <p class="for">Built in</p>
+  <h2 id="fx">Fair to both sides.</h2>
+  <p class="line">The rules that keep a coupon worth taking, and worth giving.</p>
+  <div class="bento">
+    <article class="t" data-fx="fons-band"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>A price with a floor</h3><p>Never under the floor the kitchen sets, never less than 10% off. A floor that leaves no 10% isn’t worth a coupon.</p></article>
+    <article class="t" data-fx="fons-follow"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Follow a kitchen</h3><p>One push per kitchen per evening, between 08:00 and 22:00. No location, no account, and the kitchen never sees who follows.</p></article>
+    <article class="t" data-fx="fons-undo"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Two minutes to undo</h3><p>A wrong tap at the till can be taken back for two minutes. After that, a redemption is a fact for the books.</p></article>
+    <article class="t" data-fx="fons-wine"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Wine means time</h3><p>One colour means time or stock running out. Nothing else in the app wears it.</p></article>
+    <article class="t" data-fx="fons-evening"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>The evening, settled</h3><p>At closing it settles itself: prepared, redeemed, left. Left stays “about” until the owner counts.</p></article>
+    <article class="t" data-fx="fons-not"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>What it won’t do</h3><p>No points or levels, no delivery, no paying in the app, no generic deals. Every coupon comes from real stock with a deadline.</p></article>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-labelledby="w"><div class="wrap">
+  <div class="head"><h2 id="w">Who it’s for.</h2></div>
+  <div class="who">
+    <div><h3>The kitchen</h3><p>Twelve portions and two hours left. It says so once, and fons does the arithmetic.</p></div>
+    <div><h3>The neighbour</h3><p>A good dinner for less, two streets away, and the reason it’s cheaper.</p></div>
+    <div><h3>The town</h3><p>Less in the bin by morning. Kozani first, then bakeries and grocers on the same engine.</p></div>
+  </div>
+</div></section>
+
+<section class="screen" aria-label="In numbers"><div class="wrap">
+  <div class="figures">
+    <div><b>50%</b><span>the most it takes off, worked out from the stock</span></div>
+    <div><b>20</b><span>minutes a hold keeps your portion</span></div>
+    <div><b>0</b><span>points, levels or leaderboards</span></div>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
+  <details class="curious"><summary>For the curious</summary><div class="body">
+    <dl><dt>Made by</dt><dd>Nikolas Neofytou, alone, since September 2026</dd>
+      <dt>App</dt><dd>Expo and expo-router, for iOS, Android and the web, in Greek</dd>
+      <dt>Dashboard</dt><dd>Next.js and Tailwind, for the restaurant at the till</dd>
+      <dt>Engine</dt><dd>The pricing engine and the holds are plain TypeScript, shared by both sides: sales an hour needed against the item’s normal pace, capped at 50%, never under the owner’s floor</dd>
+      <dt>Care</dt><dd>26 written architecture decisions, 150+ automated tests</dd>
+      <dt>Status</dt><dd>A working prototype on demo data, iOS on TestFlight; no restaurant is live yet</dd></dl>
+  </div></details>
+</div></section>
+
+<section class="peek"><p class="for">Next · For a restaurant at the dinner rush</p><a href="/work/tiro.html" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">Tiro</span></a></section>
+</main>
+
+<footer><div class="wrap"><span>Nikolas Neofytou, Nicosia</span><span><a href="https://github.com/NikolasNeofytou">GitHub</a> · <a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a></span></div></footer>
+
+<script src="/a/fons.js?v=20261216j" defer></script>
+<script src="/a/fx.js?v=20261216j" defer></script>
+</body></html>

@@ -719,7 +719,7 @@
     }
 
     // ======================================================================
-    // Plutarch (Ρίζα) — a reader's week (scroll-driven)
+    // Plutarch — a reader's week (scroll-driven)
     // The phone is the dictionary; on the right, the data behind the page:
     // the search key, a lemma with its inflected forms, cited senses, the
     // cross-reference graph and the reports queue. Phone copy is the app's
@@ -730,11 +730,11 @@
             ['Mon', 'No accents', 'A reader types εκανες, no accents. The search key strips them, finds the inflected form, and lands on its verb: κάνω.'],
             ['Tue', 'Cited senses', 'Every sense carries a link to where it came from: Greek Wiktionary, CC BY-SA.'],
             ['Wed', 'The table', 'The conjugation table shows the form they typed, in context.'],
-            ['Thu', 'Word of the day', 'Ρίζα, “root”, the dictionary’s own name. Cross-references lead to the words around it.'],
+            ['Thu', 'Word of the day', 'ρίζα, “root”. Cross-references lead to the words around it.'],
             ['Fri', 'Report a mistake', 'A reader flags an example. It’s sent anonymously, with no account or email, to the reports queue.'],
         ];
         const sh = weekShell(root, { days: DAYS, kicker: 'ΡΙΖΑ · ΛΕΞΙΚΟ', titles: ['Αναζήτηση', 'κάνω', 'κάνω · κλίση', 'Λέξη της ημέρας', 'Αναφορά λάθους'],
-            label: 'Illustration: the Ρίζα dictionary on a phone beside the data behind an entry' });
+            label: 'Illustration: the Plutarch dictionary on a phone beside the data behind an entry' });
         if (!sh) return false;
         const { art, screens, S, T } = sh;
         const CX = 450, CY = 214;

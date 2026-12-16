@@ -17,6 +17,8 @@ It is hand-written HTML, CSS and JavaScript with no framework and no build step 
 
 - **A new first screen, in preview (`/v2/`).** Built in parallel with the live landing and not linked from it (`noindex`). Cinna's real network is drawn in SVG from a recorded hour. As you scroll, the camera closes in on one bus and Cinna's colours open from it until they fill the screen and become Cinna's see-it frame, with the real app looping. Its own `v2/v2.css` and `v2/v2.js`. Without JavaScript, or with reduced motion or Save-Data, it shows the two stills instead.
 
+- **The landing in glass and motion, in preview (`/glass/`).** Built from the Apelles study `2026-12-01-site-glass-motion` and not linked from the live landing (`noindex`). Palette P4 (Populares, Athenian blue on cream; the blue only on actions), words W5 ("A print shop, a theatre, a pitch."), direction A (the seven apps in a glass dock with a lens that springs between them), over one light drawn live in `glass.js` in place of the painting: the page opens in a total eclipse; the moon moves off, the diamond ring flashes, and a beam of sun enters a real glass prism (flint, a triangular `path` pane) and leaves as seven beams in the apps' own colours, each landing on its icon; the beam on the app under the lens burns brightest. The glass is Apelles' `webglass.js`, vendored in `glass/lib/` with `optics.js` and `webmotion.js`: panes over a known picture are drawn in WebGL from that picture (`live: true`, a local patch, re-reads a canvas each frame), refracted by Snell's law at crown glass's index per colour, under one sun from the upper left; the follow dock uses the CSS route. EB Garamond and Commissioner are subset to `assets/fonts/` (OFL, licences in `glass/lib/`). Without JavaScript the panes keep a CSS frost and nothing moves; reduced motion and Save-Data stop the springs and the recordings.
+
 Motion is skipped under `prefers-reduced-motion` and Save-Data, and every interactive section has static markup without JavaScript.
 
 ## Layout
@@ -64,4 +66,4 @@ Then open http://localhost:8765.
 
 ## Rights
 
-The code is here to read. The writing and photographs are © Nikolas Neofytou, and the generated paintings and video were made for this site; please ask before reusing any of them. Book covers belong to their publishers. Icons are from Font Awesome Free (CC BY 4.0). Instrument Serif, Inter and DM Mono are under the SIL Open Font License.
+The code is here to read. The writing and photographs are © Nikolas Neofytou, and the generated paintings and video were made for this site; please ask before reusing any of them. Book covers belong to their publishers. Icons are from Font Awesome Free (CC BY 4.0). Instrument Serif, Inter, DM Mono, EB Garamond and Commissioner are under the SIL Open Font License.

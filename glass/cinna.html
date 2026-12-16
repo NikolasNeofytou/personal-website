@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" class="night">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Cinna · Nikolas Neofytou</title>
+    <meta name="description" content="Cinna tells you when to leave for your bus, and whether to believe it: every bus in Cyprus, read honestly.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#06080C">
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="preload" href="../assets/fonts/ebgaramond-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/commissioner-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="glass.css?v=20261213k">
+    <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="proj" data-app="0" data-colour="31,138,143">
+<a class="skip" href="#main">Skip to the project</a>
+
+<nav class="bar pbar" aria-label="Site">
+    <a class="pill name glass" href="./?mood=night&amp;focus=0">← All seven</a>
+    <span class="bar-r"><a class="pill glass" href="studio.html">Studio</a><a class="pill glass" href="#contact">Contact</a></span>
+</nav>
+
+<!-- One evening with Cinna: scrolling moves the clock. The streets, the 425's way in and every other bus are Cinna's
+     recording of the national feed (26 Oct 2026); the screens are the app's own. The evening around them is the story. -->
+<section class="film" id="top" aria-label="One evening with Cinna">
+    <div class="f-stage">
+        <canvas class="f-city" id="city" aria-hidden="true"></canvas>
+        <div class="f-clock" id="fclock" aria-hidden="true"><b>18:13</b><span>Saturday · Larnaca</span></div>
+        <div class="f-say" id="fsay" aria-hidden="true">
+            <img src="../assets/apps/cinna/icon.webp" width="288" height="288" alt="">
+            <p><span class="f-who">Cinna</span><span class="f-line" id="fline"></span></p>
+        </div>
+    </div>
+    <div class="f-beats">
+        <article class="f-beat f-intro">
+            <div class="f-card">
+                <p class="eyebrow"><i style="background:rgb(31,138,143)"></i>1 of 7 · Buses in Cyprus</p>
+                <h1>Cinna</h1>
+                <p class="fline">When to leave, and whether to believe it.</p>
+                <p class="f-hint">In Cyprus, taking the bus usually means standing at a stop, not knowing if it’s coming. Scroll through one evening with Cinna instead.</p>
+            </div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:13 · At home</p><h2>Finish your tea.</h2><p>Cinna has already worked out when you need to walk out of the door, so the waiting happens at home, not at a hot bus stop.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:32 · Out of the door</p><h2>Leave later. Arrive on time.</h2><p>It times your walk to the bus that is really on its way, not the one printed on a timetable.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:37 · On the way</p><h2>It knows when it doesn’t know.</h2><p>If a bus goes quiet, Cinna says so plainly and gives the timetable time instead. It never sends you running for a bus that isn’t coming.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">18:41 · The stop</p><h2>On time, both of you.</h2><p>No standing in the sun, no guessing which bus is yours. You step on as it pulls in.</p></div>
+        </article>
+        <article class="f-beat">
+            <div class="f-card"><p class="f-t">19:03 · By the sea</p><h2>The island, by bus.</h2><p>Off at the seafront. Visiting? Cinna’s guide starts at the airport and shows what’s around you, and which bus gets you there.</p></div>
+        </article>
+        <p class="f-note">The evening is a story; the times are Cinna’s own, from a real Saturday in Larnaca.</p>
+    </div>
+</section>
+
+<main id="main">
+    <section class="who" aria-labelledby="who-h">
+        <h2 id="who-h">Who it’s for.</h2>
+        <ul class="who-list">
+            <li><b>The student without a car</b><p>Leaves for class at the last sensible minute, instead of forty minutes early just in case.</p></li>
+            <li><b>The visitor who just landed</b><p>Opens it at the airport and sees the next buses into town, before joining the taxi queue.</p></li>
+            <li><b>Someone who doesn’t drive</b><p>Gets one clear answer, in big type: leave at this time. No map to decode, no account to make.</p></li>
+            <li><b>The late shift</b><p>Knows whether the last bus is really coming before walking out into the night.</p></li>
+        </ul>
+    </section>
+
+    <section class="stats" aria-label="Cinna in numbers">
+        <div><b>All 7</b><span>bus companies in Cyprus, in one place</span></div>
+        <div><b>1</b><span>screen to know when to leave</span></div>
+        <div><b>0</b><span>sign-ups needed to start</span></div>
+        <div><b>Live</b><span>running in Cyprus, iPhone app in testing</span></div>
+    </section>
+
+    <details class="curious">
+        <summary>For the curious: how it works <span aria-hidden="true">+</span></summary>
+
+
+<section class="chapter" aria-labelledby="ns-h">
+        <div class="ch-in">
+            <p class="eyebrow">2 · The north star</p>
+            <h2 id="ns-h">How it knows which bus is yours.</h2>
+            <div class="ch-cols">
+                <div class="prose">
+                    <p>The live feed says where a bus is, not which trip it is running, so a naive app attaches the nearest bus to your stop, even one heading the other way, and counts down to a bus that will never come.</p>
+                    <p>Cinna reads each bus’s bearing (a spike showed it tells 90% of trips apart), trusts only buses heading towards you, and falls back to the timetable, or to “unknown”, before it guesses. A filled dot is a bus reporting now; a hollow one is the timetable.</p>
+                </div>
+                <img class="pr-strip" src="../assets/apps/cinna/honest.webp" width="804" height="640" alt="Cinna's arrival strip at Larnaca Airport: the 425 in 6 minutes, live; the 432 and 429 marked as the timetable." loading="lazy">
+            </div>
+            <div class="demo" data-demo="eta">
+                <p class="demo-head"><b>Try it</b> · the same road, read two ways. Watch the confident-wrong counters.</p>
+                <div class="demo-body"><p class="demo-fallback">A simulation comparing a naive nearest-bus estimate with Cinna's bearing-aware, tiered one. (It needs JavaScript.)</p></div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="psec two">
+        <div>
+            <p class="eyebrow">Before and after · 12 December</p>
+            <h2>The audit, then the fix.</h2>
+            <p class="ba-note">The same screen, before and after one pass against the bar: dark mode was ignored and the tabs were icons only; now there is a real dark theme and every tab says what it is. Drag to compare.</p>
+        </div>
+        <div class="ba" id="ba" style="--p:50%">
+            <img src="../assets/apps/cinna/after-dark.webp" width="600" height="1333" alt="After: Cinna's home in a real dark theme, with labelled tabs." loading="lazy">
+            <img class="ba-before" src="../assets/apps/cinna/before-dark.webp" width="600" height="1333" alt="Before: the same home screen with dark mode ignored and icon-only tabs." loading="lazy">
+            <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" class="ba-range">
+            <span class="ba-handle" aria-hidden="true"></span>
+        </div>
+    </section>
+
+    <section class="psec two">
+        <div>
+            <p class="eyebrow">Held to a written bar</p>
+            <h2>As good as the best, or it isn’t done.</h2>
+        </div>
+        <div class="prose">
+            <p>Cinna is scored against a rubric drawn from Transit, Citymapper, Google and Apple Maps, the platform guides and WCAG 2.2: eleven criteria, from “the next bus with no taps” to “Greek and English as equals”. The last audit ranked ten gaps. The first, letting riders in without an account, has shipped.</p>
+            <p>Underneath: Flutter over Django and PostGIS, a dedicated process polling the national feed every 15 seconds, fifteen written decisions, and over 1,400 tests.</p>
+            <ul class="chips"><li>Flutter</li><li>Django REST</li><li>PostGIS</li><li>Celery</li><li>Redis</li><li>Stripe</li></ul>
+        </div>
+    </section>
+
+    <section class="psec">
+        <div class="left">
+            <p class="eyebrow">What I left off, on purpose</p>
+            <ul>
+                <li><b>Tickets stay off.</b> Buying, the wallet pass and the offline code are built end to end, and switched off until Cinna is licensed to issue tickets.</li>
+                <li><b>A decision reversed, in writing.</b> The map moved to Google’s SDK and lost offline tiles; it went down as a new record that supersedes the old one, not an edit to history.</li>
+                <li><b>Fewer live times on screen.</b> Showing fewer is the point: a time Cinna can’t vouch for is marked as the timetable.</li>
+            </ul>
+        </div>
+        <div class="stand">
+            <div><span>Backend</span><b>In production</b></div>
+            <div><span>iOS</span><b>On TestFlight</b></div>
+            <div><span>Next</span><b>Greek, and the age of every live time</b></div>
+        </div>
+        <a class="more" href="../work/cinna.html">The full case study: architecture, decisions and a live demo <span aria-hidden="true">→</span></a>
+    </section>
+
+    </details>
+
+    <a class="pnext" href="./?mood=night&amp;focus=1"><span class="eyebrow">Next · 2 of 7</span><b>Ludi</b><em>Players book a pitch; owners get a calendar.</em></a>
+
+    <section class="pcontact" id="contact">
+        <h2>Have something that runs on paper?</h2>
+        <a class="btn p" href="mailto:nikolas@nikolasneofytou.com?subject=Project%20enquiry">Start a project</a>
+    </section>
+</main>
+
+<footer class="foot">
+    <p>Nikolas Neofytou · Electrical and computer engineer · Nicosia, Cyprus</p>
+</footer>
+
+<div class="pdock glass" id="pdock">
+    <ul class="icons sm" id="picons" aria-label="The seven apps">
+        <li><a href="cinna.html" aria-current="page"><img src="../assets/apps/cinna/icon.webp" width="288" height="288" alt="Cinna"></a></li>
+        <li><a href="./?mood=night&amp;focus=1"><img src="../assets/apps/ludi/icon.webp" width="288" height="288" alt="Ludi"></a></li>
+        <li><a href="./?mood=night&amp;focus=2"><img src="../assets/apps/augur/icon.webp" width="288" height="288" alt="Augur"></a></li>
+        <li><a href="./?mood=night&amp;focus=3"><img src="../assets/apps/aristophanes/icon.webp" width="288" height="288" alt="Aristophanes"></a></li>
+        <li><a href="./?mood=night&amp;focus=4"><img src="../assets/apps/wiseprint/icon.webp" width="288" height="288" alt="Wiseprint"></a></li>
+        <li><a href="./?mood=night&amp;focus=5"><img src="../assets/apps/plutarch/icon.webp" width="288" height="288" alt="Plutarch"></a></li>
+        <li><a href="./?mood=night&amp;focus=6"><img src="../assets/apps/gorgias/icon.webp" width="288" height="288" alt="Gorgias"></a></li>
+    </ul>
+</div>
+<div class="arrive" id="arrive" aria-hidden="true"></div>
+
+<script src="lib/optics.js?v=20261213g" defer></script>
+<script src="lib/webglass.js?v=20261213g" defer></script>
+<script src="project.js?v=20261213i"></script>
+<script src="evening-bg.js?v=20261213k" defer></script>
+<script src="evening.js?v=20261213k" defer></script>
+<script src="../js/explainers.js?v=20261112b" defer></script>
+</body>
+</html>
