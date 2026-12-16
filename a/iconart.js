@@ -145,6 +145,19 @@
       g.append(own);
     },
 
+    // Tiro (placeholder until the brand study picks a mark): Tiro's own shorthand sign for "and", ⁊, on a night
+    // tile. Outward the tile rings again and again, like a phone heard across the room.
+    tiro(g) {
+      g.append(el('rect', { x: -40000, y: -40000, width: 80000, height: 80000, fill: '#070d1c', 'data-k': 99 }));
+      for (let k = 12; k >= 1; k--) {
+        const s = 1024 * Math.pow(1.3, k), u = k / 12;
+        g.append(el('rect', { x: 512 - s / 2, y: 512 - s / 2, width: s, height: s, rx: s * 0.225, fill: k % 2 ? mix('#16264a', '#08101f', u) : mix('#122041', '#0a1324', u), 'data-k': k }));
+      }
+      g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, rx: 230, fill: '#0F1B36', 'data-k': 0 }));
+      g.append(el('rect', { x: 300, y: 296, width: 424, height: 92, rx: 10, fill: '#F4EEE3', 'data-k': 0 }));
+      g.append(el('path', { d: 'M632 388H724L566 770H474Z', fill: '#E8A33D', 'data-k': 0 }));
+    },
+
     // Gorgias: the cross in its laurel. Outward the wreath rings again and again, like a bell's sound.
     async gorgias(g) {
       const D = await art('gorgias');

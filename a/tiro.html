@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Tiro · Nikolas Neofytou</title>
+<meta name="description" content="Tiro answers a restaurant’s phone in Greek and English, takes the booking, and reads it back before anything is written down.">
+<link rel="stylesheet" href="a.css"></head>
+<body class="ti-page">
+<nav class="nav" aria-label="Main"><a class="me" href="index.html">Nikolas Neofytou</a>
+  <ul><li><a href="index.html#work" aria-current="page">Work</a></li><li><a href="index.html#studio">Studio</a></li><li><a href="index.html#about">About</a></li></ul></nav>
+
+<main>
+<section class="ti-film" data-band="dark" aria-labelledby="t">
+  <div class="frame" aria-hidden="true">
+    <img src="../assets/apps/tiro/kitchen.webp" srcset="../assets/apps/tiro/kitchen-960.webp 960w, ../assets/apps/tiro/kitchen.webp 1920w" sizes="(max-width: 820px) 200vw, 100vw" alt="">
+    <span class="ring" style="--i:0"></span><span class="ring" style="--i:1"></span><span class="ring" style="--i:2"></span>
+    <span class="answered">Tiro answered</span>
+  </div>
+  <div class="title"><p class="for">For a restaurant at the dinner rush</p><h1 class="name" id="t">Tiro</h1><p class="promise">The phone, answered.</p></div>
+  <p class="ai">Painting made with AI (Higgsfield), after Blue Pine’s own</p>
+</section>
+
+<section class="screen ti-why" data-band="paper" aria-labelledby="why"><div class="wrap">
+  <p class="for">Why</p>
+  <h2 id="why">Every hand is busy.</h2>
+  <p class="line">At nine on a Friday the cooks are at the grill and the waiters are at the tables, and the phone rings anyway. Each call that rings out is a table someone wanted. Tiro picks up, takes the booking, and leaves the kitchen to cook.</p>
+</div></section>
+
+<section class="scene ti-call" data-band="paper" aria-labelledby="call">
+  <div class="track" data-steps="6"><div class="sticky">
+    <div class="txt">
+      <p class="for">One call</p>
+      <h2 id="call">Start to finish.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">It picks up and asks for what it needs: the day, the time, how many. In Greek, with English a key away.</li>
+        <li data-k="1">The caller says it all in one breath. Three details, all taken at once, and nothing asked twice.</li>
+        <li data-k="2">Then one question at a time, each naming the answer it wants.</li>
+        <li data-k="3">The number the call comes from, offered by its last two digits. A yes, and it is kept.</li>
+        <li data-k="4">Before anything is written down, the whole booking is read back.</li>
+        <li data-k="5">Only a plain yes books the table.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="talk" lang="el">
+        <div class="msg a" data-m="0"><p>Καλησπέρα σας, Blue Pine. Πείτε μου μέρα, ώρα και πόσα άτομα, ή τι άλλο χρειάζεστε. <i lang="en">For English, press 2.</i></p><small lang="en">Good evening, Blue Pine. Tell me the day, the time and how many, or what else you need.</small></div>
+        <div class="msg c" data-m="1"><p>Ήθελα ένα τραπέζι για αύριο το βράδυ. Είμαστε έξι άτομα. Κατά τις εννιά;</p><small lang="en">A table for tomorrow evening. There are six of us. Around nine?</small></div>
+        <div class="msg a" data-m="2"><p>Σε ποιο όνομα να το γράψω;</p><small lang="en">What name shall I put it under?</small></div>
+        <div class="msg c" data-m="2"><p>Χαραλάμπους.</p></div>
+        <div class="msg a" data-m="3"><p>Να σας βρούμε, αν χρειαστεί, στο νούμερο από το οποίο καλείτε, που τελειώνει σε 18;</p><small lang="en">Can we reach you on the number you’re calling from, the one ending in 18?</small></div>
+        <div class="msg c" data-m="3"><p>Ναι.</p></div>
+        <div class="msg a rb" data-m="4"><p>Να σας τα πω να δούμε: τραπέζι για 6 άτομα, αύριο, Πέμπτη 17 Δεκεμβρίου, στις 9 το βράδυ, στο όνομα Χαραλάμπους, τηλέφωνο 9 9 3 2 4 5 1 8. Είναι σωστά;</p><small lang="en">Let me read that back: a table for 6, tomorrow, Thursday 17 December, at 9 pm, under Charalambous, phone 99 32 45 18. Is that right?</small></div>
+        <div class="msg c" data-m="5"><p>Ναι, σωστά.</p></div>
+        <div class="msg a" data-m="5"><p>Έγινε η κράτηση. Σας περιμένουμε αύριο, Πέμπτη 17 Δεκεμβρίου, στις 9 το βράδυ. Ευχαριστούμε πολλά!</p><small lang="en">The booking is made. We look forward to seeing you tomorrow at 9 pm. Thank you!</small></div>
+      </div>
+      <div class="ticket" aria-label="The booking as it fills">
+        <p class="th">Booking</p>
+        <dl>
+          <div data-s="1"><dt>Day</dt><dd>Thu 17 Dec</dd></div>
+          <div data-s="1"><dt>Time</dt><dd>21:00</dd></div>
+          <div data-s="1"><dt>People</dt><dd>6</dd></div>
+          <div data-s="2"><dt>Name</dt><dd lang="el">Χαραλάμπους</dd></div>
+          <div data-s="3"><dt>Phone</dt><dd>99 32 45 18</dd></div>
+        </dl>
+        <p class="stamp">Booked</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="scene ti-fix" data-band="paper" aria-labelledby="fix">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">The read-back</p>
+      <h2 id="fix">Wrong? Just say so.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">The read-back says every detail, so a wrong one is heard before it is booked.</li>
+        <li data-k="1">A no asks which part. Only that part is asked again; the rest stays.</li>
+        <li data-k="2">Then the whole booking once more, with the change in it. Nothing wrong gets past.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <div class="ticket big">
+        <p class="th">Read back</p>
+        <dl>
+          <div><dt>Day</dt><dd>Tue 22 Dec</dd></div>
+          <div class="t"><dt>Time</dt><dd><span class="was">20:00</span><span class="now">20:30</span></dd></div>
+          <div><dt>People</dt><dd>4</dd></div>
+          <div><dt>Name</dt><dd lang="el">Γεωργίου</dd></div>
+        </dl>
+      </div>
+      <div class="said" lang="el">
+        <p data-k="1"><b>Όχι, η ώρα.</b><small lang="en">No, the time.</small></p>
+        <p data-k="1" class="a">Τι ώρα; Πείτε μου, για παράδειγμα, «στις οχτώ το βράδυ».<small lang="en">What time? Say, for example, “at eight in the evening”.</small></p>
+        <p data-k="2"><b>Στις οχτώ και μισή το βράδυ.</b><small lang="en">At half past eight in the evening.</small></p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="scene ti-ladder" data-band="dark" aria-labelledby="lad">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">When it doesn’t understand</p>
+      <h2 id="lad">Never a dead end.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">An answer it can’t read is asked for again, more plainly.</li>
+        <li data-k="1">Then the keypad: a number pressed can’t be misheard.</li>
+        <li data-k="2">Then a person. If no one is free, someone from the restaurant rings back, on a number the caller said yes to.</li>
+      </ol>
+    </div>
+    <div class="stage" lang="el">
+      <ol class="rungs">
+        <li data-k="0"><span class="n">1</span><p>Πόσα άτομα θα είστε; Πείτε μου μόνο τον αριθμό.<small lang="en">How many will you be? Just tell me the number.</small></p></li>
+        <li data-k="1"><span class="n">2</span><p>Πατήστε πόσα άτομα θα είστε.<small lang="en">Press how many you will be.</small></p>
+          <span class="pad" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i class="hit">4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></li>
+        <li data-k="2"><span class="n">3</span><p>Θα σας πάρει τηλέφωνο κάποιος από το προσωπικό.<small lang="en">Someone from the staff will ring you back.</small></p></li>
+      </ol>
+    </div>
+  </div></div>
+</section>
+
+<section class="screen ti-reg" data-band="paper" aria-labelledby="reg"><div class="wrap">
+  <div class="txt">
+    <p class="for">Regulars</p>
+    <h2 id="reg">It knows its regulars.</h2>
+    <p class="line">A number that has booked before is greeted by name, isn’t asked for its details, and is offered what it usually books. The read-back still says every detail, in case someone borrowed the phone.</p>
+  </div>
+  <div class="card">
+    <ul class="visits" aria-label="Last visits"><li>Fri 11 Sep</li><li>Fri 18 Sep</li><li>Fri 2 Oct</li><li>Fri 9 Oct</li></ul>
+    <p class="vk">Friday · 9 pm · 4 people</p>
+    <p class="greet" lang="el">Καλησπέρα κύριε Χαραλάμπους, Blue Pine. Χαιρόμαστε που μας ξανακαλείτε.</p>
+    <p class="usual" lang="el">Όπως συνήθως, την Παρασκευή, στις 9 το βράδυ, για 4 άτομα;</p>
+    <small>“As usual, Friday at 9 pm, for 4?” A yes takes it; “no, six of us” changes just that.</small>
+  </div>
+</div></section>
+
+<section class="screen fx fx-ti" data-band="paper" aria-labelledby="fx"><div class="wrap">
+  <p class="for">Built in</p>
+  <h2 id="fx">Made for a busy line.</h2>
+  <p class="line">Small things a good host does on the phone, each one tested on recorded calls before it was kept.</p>
+  <div class="bento">
+    <article class="t" data-fx="ti-ack"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>No dead air</h3><p>After the caller speaks, a short «Μάλιστα.» comes first, under a second on test calls, while the answer is worked out.</p></article>
+    <article class="t" data-fx="ti-en"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>English, a key away</h3><p>Press 2 and the whole call goes on in English: the same booking, change, cancellation and read-back.</p></article>
+    <article class="t" data-fx="ti-date"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Dates, said back</h3><p>“Next Tuesday” doesn’t mean the same day to everyone, so it is said back as a date at once.</p></article>
+    <article class="t" data-fx="ti-noted"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Noted, not promised</h3><p>A question asked with the booking (“do you have parking?”) doesn’t stop it. The staff get it with the booking, and the caller is told so.</p></article>
+    <article class="t" data-fx="ti-change"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>Changes and cancellations</h3><p>A booking is found by name and day and read back before it is touched. A name that only sounds close isn’t enough on its own.</p></article>
+    <article class="t" data-fx="ti-ten"><svg viewBox="0 0 300 140" aria-hidden="true"></svg><h3>No endless questions</h3><p>Ten replies in a row that give it nothing end the call, with something the staff can act on. Nothing is booked on them.</p></article>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-labelledby="w"><div class="wrap">
+  <div class="head"><h2 id="w">Who it’s for.</h2></div>
+  <div class="who">
+    <div><h3>The restaurant</h3><p>A taverna where everyone is cooking or serving when the phone rings.</p></div>
+    <div><h3>The caller</h3><p>Anyone ringing for a table, in Greek or English, at the busiest hour, who wants it done right the first time.</p></div>
+    <div><h3>The staff, next morning</h3><p>Every call kept as text, with what was booked, what was asked and who needs a call back.</p></div>
+  </div>
+</div></section>
+
+<section class="screen" aria-label="In numbers"><div class="wrap">
+  <div class="figures">
+    <div><b>0</b><span>wrong bookings in every test run</span></div>
+    <div><b>20/20</b><span>scripted calls ended the way the caller wanted</span></div>
+    <div><b>0.72 s</b><span>from the caller’s last word to Tiro’s first sound, on test calls</span></div>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
+  <details class="curious"><summary>For the curious</summary><div class="body">
+    <dl><dt>Made by</dt><dd>Nikolas Neofytou, first for Blue Pine, a restaurant in Cyprus</dd>
+      <dt>Name</dt><dd>After Tiro, Cicero’s secretary, who took down every word exactly and gave shorthand its first signs</dd>
+      <dt>Engine</dt><dd>TypeScript. It reads every answer for a few kinds of value only (a day, a time, a party size, a name, a number) and asks one question at a time</dd>
+      <dt>Hearing</dt><dd>Whisper large-v3, prompted with the words each question’s answer is made of; self-hosted, measured on a phone line’s sound</dd>
+      <dt>Voice and line</dt><dd>Piper for the voice; a phone server that speaks Twilio’s Media Streams, so a real number can point at it</dd>
+      <dt>Care</dt><dd>Nine benchmarks every change is judged by, with 20 scripted calls played end to end in real time; a wrong booking is a hard gate</dd>
+      <dt>Status</dt><dd>Not on a phone line yet. Next: real voices recorded, then a pilot out of hours, every call checked by a person the next morning. Cypriot comes after Standard Greek and English</dd></dl>
+  </div></details>
+</div></section>
+
+<section class="peek"><p class="for">Next · For my father</p><a href="index.html#w-gorgias" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">Gorgias</span></a></section>
+</main>
+
+<footer><div class="wrap"><span>Nikolas Neofytou, Nicosia</span><span><a href="https://github.com/NikolasNeofytou">GitHub</a> · <a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a></span></div></footer>
+
+<script src="tiro.js" defer></script>
+<script src="fx.js" defer></script>
+</body></html>

@@ -164,6 +164,53 @@
       el(g, 'text', { x: 236, y: 66, class: 'name a-pop', style: '--i:6' }, 'lexicon-cy');
       el(g, 'text', { x: 236, y: 86, class: 'cap a-pop', style: '--i:6' }, 'FOR ANY APP');
     },
+
+    // ── Tiro (bluepine-agent docs/REQUIREMENTS.md, docs/PLAN.md, the engine's own lines) ──
+    'ti-ack'(g) { // PLAN run 17: «Μάλιστα.» after every spoken turn; first sound 0.72 s median on test calls
+      const wave = (x0, n, cls, i0) => { for (let k = 0; k < n; k++) { const h = 6 + Math.abs(Math.sin(k * 1.7 + x0)) * 26; el(g, 'rect', { x: x0 + k * 6, y: 50 - h / 2, width: 3.5, height: h, rx: 1.7, class: cls + ' a-pop', style: st({ '--i': i0 + k * 0.06 }) }); } };
+      el(g, 'text', { x: 14, y: 18, class: 'cap l' }, 'CALLER'); wave(14, 17, 'tp', 0);
+      el(g, 'path', { d: 'M120 50 H168', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 2 }) });
+      el(g, 'text', { x: 144, y: 40, class: 'num a-pop', style: st({ '--i': 2.4 }) }, '0.72 s');
+      el(g, 'text', { x: 286, y: 18, class: 'cap r' }, 'TIRO'); wave(176, 7, 'lamp', 3);
+      el(g, 'rect', { x: 140, y: 88, width: 120, height: 34, rx: 17, class: 'bub a-pop', style: st({ '--i': 3.4 }) });
+      el(g, 'text', { x: 200, y: 110, class: 'bubt a-pop', style: st({ '--i': 3.4 }) }, 'Μάλιστα.');
+    },
+    'ti-en'(g) { // REQUIREMENTS: «For English, press 2», then the same call in English
+      const K = ['1', '2', '3', '4', '5', '6'];
+      K.forEach((k, i) => { const x = 14 + (i % 3) * 40, y = 18 + Math.floor(i / 3) * 40; el(g, 'rect', { x, y, width: 34, height: 34, rx: 9, class: 'key' + (k === '2' ? ' hit a-pop' : ''), style: st({ '--i': 1 }) }); el(g, 'text', { x: x + 17, y: y + 22, class: 'keyt' }, k); });
+      el(g, 'text', { x: 14, y: 124, class: 'cap l' }, 'FOR ENGLISH, PRESS 2');
+      el(g, 'rect', { x: 140, y: 30, width: 152, height: 76, rx: 14, class: 'bub a-pop', style: st({ '--i': 2.5 }) });
+      ['Of course, let’s', 'continue in English.'].forEach((l, i) => el(g, 'text', { x: 152, y: 60 + i * 20, class: 'bubt l a-pop', style: st({ '--i': 2.5 }) }, l));
+    },
+    'ti-date'(g) { // REQUIREMENTS: «την άλλη Τρίτη» is said back at once as a date
+      el(g, 'rect', { x: 100, y: 12, width: 190, height: 36, rx: 16, class: 'bub c' });
+      el(g, 'text', { x: 195, y: 36, class: 'bubt c' }, '…την άλλη Τρίτη…');
+      el(g, 'rect', { x: 10, y: 60, width: 230, height: 36, rx: 16, class: 'bub a-pop', style: st({ '--i': 2 }) });
+      el(g, 'text', { x: 125, y: 84, class: 'bubt a-pop', style: st({ '--i': 2 }) }, 'Για την Τρίτη 22 Δεκεμβρίου.');
+      el(g, 'text', { x: 10, y: 124, class: 'cap l a-pop', style: st({ '--i': 3 }) }, '“NEXT TUESDAY” BECOMES A DATE');
+    },
+    'ti-noted'(g) { // REQUIREMENTS: a question asked with an answer goes to staff with the booking
+      el(g, 'rect', { x: 60, y: 10, width: 230, height: 36, rx: 16, class: 'bub c' });
+      el(g, 'text', { x: 175, y: 34, class: 'bubt c' }, '…για τέσσερις, έχετε πάρκινγκ;');
+      el(g, 'rect', { x: 10, y: 60, width: 200, height: 68, rx: 12, class: 'note a-drop' });
+      el(g, 'text', { x: 24, y: 82, class: 'cap l a-drop' }, 'FOR THE STAFF');
+      el(g, 'text', { x: 24, y: 106, class: 'sm l a-drop' }, 'Asked: parking?');
+      el(g, 'text', { x: 286, y: 100, class: 'cap r a-in' }, 'NOTED,');
+      el(g, 'text', { x: 286, y: 114, class: 'cap r a-in' }, 'NOT PROMISED');
+    },
+    'ti-change'(g) { // REQUIREMENTS: found by name and day, read back before it is touched
+      [['Χαραλάμπους', 'Thu 21:00 · 6', 1], ['Χαραλαμπίδης', 'Thu 20:30 · 2', 0]].forEach(([n, d, hit], i) => {
+        const y = 20 + i * 44; el(g, 'rect', { x: 8, y, width: 284, height: 36, rx: 10, class: 'row' }); if (hit) el(g, 'rect', { x: 8, y, width: 284, height: 36, rx: 10, class: 'sel a-pop', style: st({ '--i': 2 }) });
+        el(g, 'text', { x: 22, y: y + 23, class: 'gr s l' + (hit ? '' : ' mute') }, n); el(g, 'text', { x: 280, y: y + 22, class: 'sm r' }, d);
+      });
+      el(g, 'text', { x: 150, y: 128, class: 'cap a-in' }, 'READ BACK BEFORE IT IS CHANGED');
+    },
+    'ti-ten'(g) { // REQUIREMENTS: the tenth reply in a row that gives nothing ends the call, with an outcome
+      for (let i = 0; i < 10; i++) el(g, 'rect', { x: 16 + i * 27, y: 34, width: 20, height: 34, rx: 6, class: 'tick a-lit', style: st({ '--i': i }) });
+      el(g, 'text', { x: 16, y: 24, class: 'cap l' }, 'REPLIES THAT GIVE NOTHING');
+      el(g, 'text', { x: 150, y: 108, class: 'name a-pop', style: st({ '--i': 11 }) }, 'The call ends, with a note for staff');
+      el(g, 'text', { x: 150, y: 128, class: 'cap a-pop', style: st({ '--i': 11 }) }, 'NOTHING BOOKED ON THEM');
+    },
   };
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.layout?.(); e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.3 });
