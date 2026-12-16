@@ -8,12 +8,18 @@
   <ul><li><a href="index.html#work" aria-current="page">Work</a></li><li><a href="index.html#studio">Studio</a></li><li><a href="index.html#about">About</a></li></ul></nav>
 
 <main>
-<section class="screen dark" data-band="dark" aria-labelledby="t"><div class="wrap work">
-  <div class="words"><p class="for">For riders</p><h1 class="name" id="t">Cinna</h1>
-    <p class="promise">Riders see the bus.</p>
-    <p class="line">A live map of every bus in Cyprus, and arrival times you can trust. When it can’t vouch for a bus, it says so.</p></div>
-  <div class="figure"><div class="phone"><img src="../assets/apps/cinna/leave-dark.webp" alt="Cinna: Leave 18:32, 19 minutes, with the walk to the stop and the 425 coming in." width="600" height="1333"></div></div>
-</div></section>
+<section class="film" data-band="dark" aria-labelledby="t" id="film">
+  <img class="poster" src="../assets/studio/cinna-larnaca-final-1696.webp" alt="The Kamares aqueduct in Larnaca, every arch holding Cinna's arches, a teal bus on the road" width="1696" height="2528">
+  <svg class="arches" viewBox="0 0 1024 1024" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <defs><mask id="door" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9024" height="9024"><rect x="-4000" y="-4000" width="9024" height="9024" fill="#fff"/><path d="M430 1024V850A82 82 0 0 1 594 850V1024Z" fill="#000"/></mask></defs>
+    <g mask="url(#door)"><rect x="-4000" y="-4000" width="9024" height="9024" fill="#0f3b40"/><path class="a0" d="M52 1024V556A460 460 0 0 1 972 556V1024Z" fill="#175f65"/><path class="a1" d="M133 1024V603A379 379 0 0 1 891 603V1024Z" fill="#22838a"/><path class="a2" d="M205 1024V659A307 307 0 0 1 819 659V1024Z" fill="#35a5ab"/><path class="a3" d="M272 1024V720A240 240 0 0 1 752 720V1024Z" fill="#6bc1c6"/><path class="a4" d="M328 1024V760A184 184 0 0 1 696 760V1024Z" fill="#a6dbde"/><path class="a5" d="M379 1024V805A133 133 0 0 1 645 805V1024Z" fill="#ddf1f0"/></g>
+  </svg>
+  <div class="title"><p class="for">For riders</p><h1 class="name" id="t">Cinna</h1><p class="promise">Every bus in Cyprus.</p></div>
+  <div class="phone rise"><img src="../assets/apps/cinna/leave-dark.webp" alt="Cinna: Leave 18:32, 19 minutes, with the walk to the stop and the 425 coming in." width="600" height="1333"></div>
+  <button class="replay" type="button">Play again</button>
+  <span class="ai">Poster made with Apelles</span>
+</section>
+
 
 <section class="moment" data-band="dark" aria-labelledby="m">
   <div class="head"><h2 id="m">One evening at the stop.</h2><p>A rider in Larnaca on a Saturday. The times are an example.</p></div>
@@ -91,4 +97,5 @@ const io = new IntersectionObserver((es) => {
 beats.forEach((b) => io.observe(b));
 </script>
 <script src="ascii-bg.js" defer></script>
+<script src="film.js" defer></script>
 </body></html>
