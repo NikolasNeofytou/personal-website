@@ -265,6 +265,53 @@
       el(g, 'path', { d: 'M96 106 H204', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 1 }) });
       el(g, 'text', { x: 150, y: 128, class: 'cap a-pop', style: st({ '--i': 1.6 }) }, 'GIVEN THE WAY THE TEXT IS');
     },
+    // ── Apelles (the apelles repo: CLAUDE.md, tools/ocr.mjs, colour.mjs, mark.mjs, look.mjs) ──
+    'ap-bill'(g) { // CLAUDE.md: balance, the bill line, an explicit yes before any job; get_cost is free
+      el(g, 'text', { x: 14, y: 26, class: 'cap l' }, 'BALANCE');
+      el(g, 'text', { x: 286, y: 26, class: 'mono r' }, '2528.17');
+      el(g, 'text', { x: 14, y: 56, class: 'sm l a-pop', style: st({ '--i': 1 }) }, '2 × gpt_image_2_6 at 0.25');
+      el(g, 'text', { x: 286, y: 56, class: 'mono r a-pop', style: st({ '--i': 1 }) }, '−0.50');
+      el(g, 'path', { d: 'M14 70 H286', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 2 }) + ';stroke:var(--fx-soft2)' });
+      el(g, 'rect', { x: 14, y: 90, width: 120, height: 34, rx: 17, class: 'btn a-fill' }); el(g, 'text', { x: 74, y: 112, class: 'btnt' }, 'Yes, go');
+      el(g, 'text', { x: 286, y: 112, class: 'cap r a-in' }, 'NOTHING RUNS BEFORE');
+    },
+    'ap-ocr'(g) { // tools/ocr.mjs: every draft read for stray letters
+      el(g, 'rect', { x: 14, y: 14, width: 120, height: 112, rx: 10, class: 'row' });
+      el(g, 'path', { d: 'M14 96 Q50 70 80 84 T134 76 V126 H14 Z', class: 'dot2' });
+      el(g, 'text', { x: 52, y: 52, class: 'gr s ox a-out' }, 'ΚΑΦE');
+      el(g, 'rect', { x: 14, y: 14, width: 4, height: 112, class: 'laser a-scan', style: 'transform-box:fill-box' });
+      el(g, 'text', { x: 216, y: 56, class: 'name a-out' }, '4 letters found');
+      el(g, 'text', { x: 216, y: 76, class: 'cap a-out' }, 'RETOUCHED');
+      el(g, 'text', { x: 216, y: 66, class: 'name a-in' }, 'Clean');
+    },
+    'ap-de'(g) { // tools/colour.mjs --against: ΔE00 ≤ 5 held, ≤ 10 near, else missed
+      const C = [['#9E4A2F', '#A34E31', '1.9', 'held'], ['#C79A3B', '#C49440', '3.2', 'held'], ['#1C1B1A', '#2A2622', '6.8', 'near'], ['#E9E2D0', '#D7CDB4', '11.4', 'missed']];
+      C.forEach(([a, b, d, w], i) => { const y = 14 + i * 30;
+        el(g, 'rect', { x: 14, y, width: 34, height: 22, rx: 5, style: `fill:${a}` }); el(g, 'rect', { x: 52, y, width: 34, height: 22, rx: 5, class: 'a-pop', style: `fill:${b};--i:${i}` });
+        el(g, 'text', { x: 104, y: y + 16, class: 'sm l a-pop', style: st({ '--i': i + .3 }) }, 'ΔE ' + d);
+        el(g, 'text', { x: 286, y: y + 15, class: 'cap r a-pop' + (w === 'missed' ? ' ox' : ''), style: st({ '--i': i + .3 }) }, w.toUpperCase()); });
+    },
+    'ap-mark'(g) { // tools/mark.mjs: a draft whose mark is stretched or whose inner arch is broken isn't shown
+      const arch = (cx, sx, o) => { [40, 30, 20].forEach((r, i) => el(g, 'path', { d: `M${cx - r * sx} 124 V${84 - r * 0.2} A${r * sx} ${r} 0 0 1 ${cx + r * sx} ${84 - r * 0.2} V124 Z`, class: o, style: `fill:${['#4A443D', '#8C7A5A', '#C79A3B'][i]}` })); el(g, 'path', { d: `M${cx - 9 * sx} 124 V94 A${9 * sx} 9 0 0 1 ${cx + 9 * sx} 94 V124 Z`, style: 'fill:#1C1B1A', class: o }); };
+      arch(80, 1.5, 'a-out'); arch(80, 1, 'a-in');
+      el(g, 'text', { x: 218, y: 64, class: 'name a-out' }, 'Stretched 1.5×'); el(g, 'text', { x: 218, y: 84, class: 'cap ox a-out' }, 'NOT SHOWN');
+      el(g, 'text', { x: 218, y: 64, class: 'name a-in' }, 'True to the icon'); el(g, 'text', { x: 218, y: 84, class: 'cap a-in' }, 'INNER ARCH COMPLETE');
+    },
+    'ap-box'(g) { // tools/look.mjs: grid to place, overlay to check, diff to prove
+      el(g, 'rect', { x: 14, y: 14, width: 150, height: 112, rx: 8, class: 'row' });
+      for (let i = 1; i < 5; i++) { el(g, 'path', { d: `M${14 + i * 30} 14 V126`, class: 'divide' }); if (i < 4) el(g, 'path', { d: `M14 ${14 + i * 28} H164`, class: 'divide' }); }
+      el(g, 'rect', { x: 74, y: 42, width: 60, height: 56, rx: 3, class: 'ln a-draw', pathLength: 1, style: st({ '--i': 1 }) });
+      el(g, 'text', { x: 104, y: 112, class: 'xs a-pop', style: st({ '--i': 1.6 }) }, '120, 60, 200, 186');
+      el(g, 'text', { x: 182, y: 40, class: 'sm l a-pop', style: st({ '--i': 2 }) }, 'grid · place');
+      el(g, 'text', { x: 182, y: 70, class: 'sm l a-pop', style: st({ '--i': 2.4 }) }, 'overlay · check');
+      el(g, 'text', { x: 182, y: 100, class: 'sm l a-pop', style: st({ '--i': 2.8 }) }, 'diff · prove');
+    },
+    'ap-free'(g) { // CLAUDE.md: only free (public domain, CC0) references go to a model; credit and look are described
+      [['free', 'public domain', 'TO THE MODEL', 0], ['credit', 'CC BY-SA', 'DESCRIBED', 1], ['look', 'in copyright', 'STUDIED', 1]].forEach(([k, l, w, d], i) => { const y = 26 + i * 40;
+        el(g, 'rect', { x: 14, y: y - 16, width: 62, height: 24, rx: 12, class: d ? 'row' : 'row hit' }); el(g, 'text', { x: 45, y: y + 1, class: 'xs', style: d ? '' : 'fill:#1C1B1A' }, k);
+        el(g, 'text', { x: 88, y: y + 1, class: 'sm l' }, l);
+        el(g, 'text', { x: 286, y: y + 1, class: 'cap r a-pop' + (d ? '' : ' live'), style: st({ '--i': i }) }, w); });
+    },
   };
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.layout?.(); e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.3 });
