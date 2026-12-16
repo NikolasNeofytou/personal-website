@@ -211,6 +211,60 @@
       el(g, 'text', { x: 150, y: 108, class: 'name a-pop', style: st({ '--i': 11 }) }, 'The call ends, with a note for staff');
       el(g, 'text', { x: 150, y: 128, class: 'cap a-pop', style: st({ '--i': 11 }) }, 'NOTHING BOOKED ON THEM');
     },
+    'go-place'(g) { // ADR-0008 (v0.3): his place is (slot, paragraph), found again at whatever size the screen has
+      el(g, 'text', { x: 14, y: 18, class: 'cap l' }, 'HIS PLACE');
+      el(g, 'rect', { x: 14, y: 30, width: 150, height: 52, rx: 12, class: 'row' });
+      el(g, 'text', { x: 24, y: 52, class: 'el s l' }, 'Σύμβολον τῆς Πίστεως');
+      el(g, 'text', { x: 24, y: 72, class: 'xs l' }, 'slot 27 · paragraph 2');
+      el(g, 'path', { d: 'M168 56 H182', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 1 }) });
+      [[190, 14, 96, 'A'], [206, 70, 80, 'B']].forEach(([x, y, w, t], j) => {
+        el(g, 'rect', { x, y, width: w, height: w * 0.52, rx: 10, class: 'row a-pop', style: st({ '--i': 1.6 + j }) });
+        el(g, 'rect', { x: x + 10, y: y + 10 + j * 4, width: 10, height: 10, class: 'door a-pop', style: st({ '--i': 1.6 + j }) });
+        el(g, 'text', { x: x + w - 8, y: y + w * 0.52 - 9, class: 'xs r a-pop', style: st({ '--i': 1.6 + j }) }, j ? 'larger type' : 'any size');
+      });
+      el(g, 'text', { x: 14, y: 124, class: 'cap l a-pop', style: st({ '--i': 3.4 }) }, 'THE SAME PARAGRAPH, EITHER WAY');
+    },
+    'go-gap'(g) { // FEATURES F4: named, even when not populated
+      el(g, 'text', { x: 14, y: 30, class: 'el l' }, 'Ἀπολυτίκιον τοῦ Ἀπ. Βαρνάβα');
+      el(g, 'text', { x: 14, y: 52, class: 'xs l ox a-pop', style: st({ '--i': 1 }) }, 'CHANTED NOW · THE TEXT ISN’T IN THE APP YET');
+      [70, 88].forEach((y, j) => el(g, 'path', { d: `M14 ${y} H${j ? 180 : 286}`, class: 'ln', style: 'stroke:var(--fx-soft2);stroke-dasharray:4 5' }));
+      el(g, 'rect', { x: 196, y: 104, width: 90, height: 28, rx: 14, class: 'row hit a-pop', style: st({ '--i': 2.2 }) });
+      el(g, 'text', { x: 241, y: 123, class: 'name s a-pop', style: st({ '--i': 2.2 + '; fill:#0E1420' }) }, 'tap · next');
+    },
+    'go-prov'(g) { // README: three sources, three licences; the provenance invariant
+      el(g, 'text', { x: 14, y: 26, class: 'el l' }, 'Τοῦ λίθου σφραγισθέντος…');
+      el(g, 'text', { x: 14, y: 46, class: 'xs l mute' }, 'ages:gr_GR_cog · Octoechos, tone 1');
+      el(g, 'text', { x: 14, y: 76, class: 'el l' }, 'Κυριακὴ Ϛʹ Λουκᾶ');
+      el(g, 'text', { x: 14, y: 96, class: 'xs l mute' }, 'Τυπικὴ Διάταξις Ὀκτ. 2026, σ. 379');
+      [[30, 0], [80, 1]].forEach(([y, j]) => el(g, 'rect', { x: 226, y: y - 16, width: 60, height: 22, rx: 11, class: 'row hit a-pop', style: st({ '--i': 1 + j }) }));
+      [[30, 'AGES', 0], [80, 'Τυπικόν', 1]].forEach(([y, t, j]) => el(g, 'text', { x: 256, y: y - 1, class: 'xs a-pop', style: st({ '--i': 1 + j }) + ';fill:#0E1420' }, t));
+      el(g, 'text', { x: 14, y: 128, class: 'cap l a-pop', style: st({ '--i': 2.6 }) }, 'EVERY LINE SAYS WHERE IT CAME FROM');
+    },
+    'go-light'(g) { // design/light.dart: brightness ≥ 0.65 → parchment; < 0.45 → lapis; read only between slots
+      el(g, 'rect', { x: 14, y: 20, width: 128, height: 76, rx: 12, style: 'fill:#0E1420;stroke:#2F477C' });
+      el(g, 'text', { x: 78, y: 64, class: 'el', style: 'fill:#EFE4C6' }, 'Κύριε, ἐλέησον.');
+      el(g, 'rect', { x: 158, y: 20, width: 128, height: 76, rx: 12, class: 'a-in', style: 'fill:#F7F3EA' });
+      el(g, 'text', { x: 222, y: 64, class: 'el a-in', style: 'fill:#0E1420' }, 'Κύριε, ἐλέησον.');
+      el(g, 'text', { x: 78, y: 118, class: 'xs' }, 'below 0.45');
+      el(g, 'text', { x: 222, y: 118, class: 'xs' }, '0.65 and above');
+      el(g, 'text', { x: 150, y: 136, class: 'cap' }, 'SCREEN BRIGHTNESS');
+    },
+    'go-golden'(g) { // ADRs: golden diffs, the engine's output checked against the published Τυπικόν
+      const rows = [['Κυριακὴ Ϛʹ Λουκᾶ', 'title'], ['Ἦχος δʹ', 'tone'], ['Γαλ. βʹ 16–20', 'apostle'], ['Λκ. ηʹ 26–39', 'gospel']];
+      el(g, 'text', { x: 14, y: 16, class: 'cap l' }, 'ENGINE'); el(g, 'text', { x: 286, y: 16, class: 'cap r' }, 'ΤΥΠΙΚΟΝ');
+      rows.forEach(([t], i) => {
+        const y = 38 + i * 26;
+        el(g, 'text', { x: 14, y, class: 'el s l' }, t); el(g, 'text', { x: 286, y, class: 'el s r' }, t);
+        el(g, 'circle', { cx: 150, cy: y - 5, r: 9, class: 'row hit a-pop', style: st({ '--i': 1 + i * 0.6 }) });
+        el(g, 'path', { d: `M145 ${y - 5} l3.5 3.5 l6 -7`, class: 'ln a-draw', pathLength: 1, style: st({ '--i': 1.2 + i * 0.6 }) + ';stroke:#0E1420' });
+      });
+    },
+    'go-free'(g) { // spike §R.2a: AGES text, worship use granted, sale restricted
+      el(g, 'text', { x: 150, y: 52, class: 'big' }, '€0');
+      el(g, 'text', { x: 150, y: 80, class: 'sm' }, 'worship use granted · sale restricted');
+      el(g, 'path', { d: 'M96 106 H204', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 1 }) });
+      el(g, 'text', { x: 150, y: 128, class: 'cap a-pop', style: st({ '--i': 1.6 }) }, 'GIVEN THE WAY THE TEXT IS');
+    },
   };
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.layout?.(); e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.3 });

@@ -173,12 +173,23 @@
     // darker, until the night of the church closes the corners.
     gorgias(g) {
       const U = 1024 / 288, C = 144 * U, FAR = 40000;
+      // past the icon every arm fades into the night, as a lamp's light does in a dark church, so the words beside
+      // it (to the right, or above on a phone) stand on the dark
+      const defs = el('defs', {});
+      const fader = (id, along) => {
+        const a = along === 'x', lg = el('linearGradient', { id: id + 'g', gradientUnits: 'userSpaceOnUse', x1: a ? -480 : 0, y1: a ? 0 : -480, x2: a ? 1504 : 0, y2: a ? 0 : 1504 });
+        [[0, 0.06], [480 / 1984, 1], [1504 / 1984, 1], [1, 0.06]].forEach(([o, op]) => lg.append(el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': op })));
+        const m = el('mask', { id, maskUnits: 'userSpaceOnUse', x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR });
+        m.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: `url(#${id}g)` }));
+        defs.append(lg, m);
+      };
+      fader('go-mx', 'x'); fader('go-my', 'y'); g.append(defs);
+      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: '#0E1420', 'data-k': 99 }));
       const cross = (hw, fill, k) => {
         const w = hw * U;
-        g.append(el('rect', { x: C - w, y: -FAR, width: 2 * w, height: 2 * FAR, fill, 'data-k': k }),
-          el('rect', { x: -FAR, y: C - w, width: 2 * FAR, height: 2 * w, fill, 'data-k': k }));
+        g.append(el('rect', { x: C - w, y: -FAR, width: 2 * w, height: 2 * FAR, fill, mask: 'url(#go-my)', 'data-k': k }),
+          el('rect', { x: -FAR, y: C - w, width: 2 * FAR, height: 2 * w, fill, mask: 'url(#go-mx)', 'data-k': k }));
       };
-      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: '#0E1420', 'data-k': 99 }));
       // past the outermost band (62) each step is wider than the last, as the icon's own steps grow outward
       const OUT = 11;
       for (let k = OUT; k >= 1; k--) {
