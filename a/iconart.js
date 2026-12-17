@@ -36,6 +36,30 @@
       }
       bands.forEach(({ Q, fill }) => g.append(el('path', { d: d(Q), fill, mask: 'url(#ap-fade)', 'data-k': 0 })));
     },
+    // Aiantas: the app's purple tile and its A, and round it the rings the club's website draws behind every card
+    // (squad-sheet site/assets/art-crest-rings.svg): gold hairline, purple band, dashed gold, lilac, wider purple.
+    // Outward they keep going, each ring a shade nearer the night, as the record reaches further: the match, the
+    // village, the league.
+    aiantas(g) {
+      const R = 512, C = 512, FAR = 40000;
+      g.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: '#0b0b0b', 'data-k': 99 }));
+      // far from the tile the rings fall away into the night, so the words beside it stand on the dark
+      const defs = el('defs', {}), rg = el('radialGradient', { id: 'ai-fg', gradientUnits: 'userSpaceOnUse', cx: C, cy: C, r: 6 * R });
+      [[0, 1], [0.3, 1], [0.6, 0.35], [1, 0.12]].forEach(([o, op]) => rg.append(el('stop', { offset: o, 'stop-color': '#fff', 'stop-opacity': op })));
+      const m = el('mask', { id: 'ai-fade', maskUnits: 'userSpaceOnUse', x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR });
+      m.append(el('rect', { x: -FAR, y: -FAR, width: 2 * FAR, height: 2 * FAR, fill: 'url(#ai-fg)' })); defs.append(rg, m); g.append(defs);
+      const rings = [[1.21, '#bc9b4a', 0.016], [1.38, '#5c2d91', 0.14], [1.58, '#bc9b4a', 0.008, 1], [1.89, '#8a5cc7', 0.011], [2.32, '#5c2d91', 0.24], [2.74, '#bc9b4a', 0.008], [3.21, '#8a5cc7', 0.011, 1], [3.79, '#5c2d91', 0.37]];
+      for (let k = 1; k <= 6; k++) { const u = k / 7, r = 3.79 * Math.pow(1.3, k); rings.push([r * 1.1, mix('#bc9b4a', '#0b0b0b', 0.35 + u * 0.55), 0.008], [r * 1.3, mix('#5c2d91', '#0b0b0b', 0.25 + u * 0.6), 0.37 * Math.pow(1.3, k)]); }
+      rings.forEach(([r, stroke, w, dash], i) => g.append(el('circle', { cx: C, cy: C, r: r * R, fill: 'none', stroke, 'stroke-width': Math.max(6, w * R), 'stroke-dasharray': dash ? `${R * 0.06} ${R * 0.2}` : 'none', mask: 'url(#ai-fade)', 'data-k': Math.min(14, 1 + Math.floor(i / 1.5)) })));
+      [-1, 1].forEach((s) => {
+        const x = C + s * 1.58 * R, r = R * 0.09, p = [];
+        for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = (i * 36 - 90) * Math.PI / 180; p.push(`${x + rr * Math.cos(a)} ${C + rr * Math.sin(a)}`); }
+        g.append(el('polygon', { points: p.join(' '), fill: '#bc9b4a', 'data-k': 2 }));
+      });
+      g.append(el('rect', { x: 0, y: 0, width: 1024, height: 1024, rx: 230, fill: '#6A1B9A', 'data-k': 0 }));
+      const A = (pts) => 'M' + pts.map(([x, y]) => `${512 + (x - 512) * 0.95} ${512 + (y - 512) * 0.95}`).join('L') + 'Z';
+      g.append(el('path', { d: A([[440, 250], [584, 250], [744, 780], [628, 780], [600, 668], [424, 668], [396, 780], [280, 780]]) + A([[446, 576], [578, 576], [512, 318]]), fill: '#fff', 'fill-rule': 'evenodd', 'data-k': 0 }));
+    },
     // VANA: the violin's scroll (apelles studies/2026-12-16-vana-mark, volute.mjs, 288 grid): a log spiral widening as
     // it unwinds, three bands round a dark eye, the pegbox running down. Outward the scroll repeats round the same eye,
     // each larger and a shade nearer the night, the pegboxes all running on down off the screen.
