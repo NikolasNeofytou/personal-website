@@ -56,8 +56,10 @@
       // Web3Forms relays the note to the inbox; reply-to is the visitor
       // never leave the visitor on "Sending…": give up after 10 s and fall back to the email app
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
-      const r = await fetch(SEND, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ access_key: W3F_KEY, subject: note.subject, from_name: 'nikolasneofytou.com', name: v('name'), email: v('email'), replyto: v('email'), message: note.body }) });
+      // sent as form data, a "simple" request with no CORS preflight to be refused
+      const fd = new FormData();
+      Object.entries({ access_key: W3F_KEY, subject: note.subject, from_name: 'nikolasneofytou.com', name: v('name'), email: v('email'), replyto: v('email'), message: note.body }).forEach(([k, x]) => fd.append(k, x));
+      const r = await fetch(SEND, { method: 'POST', signal: ctl.signal, headers: { Accept: 'application/json' }, body: fd });
       const j = await r.json().catch(() => ({})); clearTimeout(t);
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.querySelectorAll('.two, .when, .send, .fine, .to').forEach(x => x.hidden = true);
