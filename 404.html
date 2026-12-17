@@ -1,60 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#F5F4EF">
-    <!-- GitHub Pages serves this page at any missing path, so every URL resolves from the site root. -->
-    <base href="/">
-    <title>No such place — Nikolas Neofytou</title>
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-    <style>
-        @font-face { font-family: 'Instrument Serif'; font-display: swap; src: url('assets/fonts/instrument-serif.woff2') format('woff2'); }
-        @font-face { font-family: 'Instrument Serif'; font-style: italic; font-display: swap; src: url('assets/fonts/instrument-serif-italic.woff2') format('woff2'); }
-        @font-face { font-family: 'Inter'; font-weight: 300 600; font-display: swap; src: url('assets/fonts/inter-var.woff2') format('woff2'); }
-        @font-face { font-family: 'DM Mono'; font-weight: 400; font-display: swap; src: url('assets/fonts/dm-mono-400.woff2') format('woff2'); }
-        :root {
-            --bg: #F5F4EF; --text: #1A1A17; --text-dim: #494841; --text-faint: #66645A;
-            --accent: #1F3BFF; --line: rgba(26, 26, 23, 0.12); --line-strong: rgba(26, 26, 23, 0.20);
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.5rem;
-            background: var(--bg); color: var(--text);
-            font: 400 1rem/1.6 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-        main { width: 100%; max-width: 40rem; }
-        .plate { margin: 0; }
-        .plate img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border: 1px solid var(--line-strong); background: #D9B985; }
-        .plate figcaption { display: flex; justify-content: space-between; gap: 1rem; margin: 0.6rem 0 2rem; font: 400 0.75rem/1.4 'DM Mono', 'Courier New', monospace; letter-spacing: 0.04em; color: var(--text-faint); }
-        .plate figcaption b { color: var(--accent); font-weight: 400; }
-        h1 { margin: 0 0 0.6rem; font: 400 clamp(2.4rem, 7vw, 3.4rem)/1.05 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em; }
-        h1 em { font-style: italic; color: var(--accent); }
-        p { margin: 0 0 1.6rem; color: var(--text-dim); }
-        nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; font: 400 0.85rem/1.4 'DM Mono', 'Courier New', monospace; }
-        a { color: var(--accent); text-underline-offset: 0.2em; }
-        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    </style>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- GitHub Pages serves this page at any missing path, so every link is from the site root. -->
+<title>No one here · Nikolas Neofytou</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><meta name="theme-color" content="#F7F3EA">
+<link rel="stylesheet" href="/a/a.css?v=20261217i">
+<style>
+.lost { text-align: center; }
+.lost h1 { font: 400 clamp(48px, 7vw, 88px)/1 var(--display); margin: 0; }
+.lost .line { color: var(--mute); margin: var(--s3) auto 0; max-width: 36em; }
+.lost .build { margin: var(--s8) 0 var(--s3); font: 400 clamp(22px, 2.4vw, 30px)/1.2 var(--display); color: var(--mute); }
+.lost ol { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 10px; font: 400 clamp(20px, 2.2vw, 26px)/1.25 var(--display); }
+.lost ol a { color: var(--c); text-decoration: none; display: inline-flex; align-items: center; gap: .4em; }
+.lost ol a:hover { text-decoration: underline; text-underline-offset: .18em; }
+.lost ol img { width: 1.1em; height: 1.1em; border-radius: 22%; }
+</style></head>
 <body>
-    <main>
-        <figure class="plate">
-            <picture>
-                <source type="image/avif" srcset="assets/town/road-720.avif 720w, assets/town/road-1200.avif 1200w" sizes="(max-width: 43rem) calc(100vw - 3rem), 40rem">
-                <img src="assets/town/road-1200.webp" srcset="assets/town/road-720.webp 720w, assets/town/road-1200.webp 1200w" sizes="(max-width: 43rem) calc(100vw - 3rem), 40rem"
-                     width="1200" height="800" fetchpriority="high"
-                     alt="A painted stone road winding down past milestones to a small harbour at golden hour, with a lighthouse and a moored boat.">
-            </picture>
-            <figcaption><span><b>Plate 404</b> · The road down to the harbour</span></figcaption>
-        </figure>
-        <h1>No such place <em>in&nbsp;this&nbsp;town</em>.</h1>
-        <p>The link may be old, or the address mistyped. Every place there is starts from the front page.</p>
-        <nav aria-label="Where to go">
-            <a href="./">Back to the town</a>
-            <a href="./#work">Selected work</a>
-            <a href="./#contact">Contact</a>
-        </nav>
-    </main>
-</body>
-</html>
+<nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
+  <ul><li><a href="/#work">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="/#about">About</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
+<main>
+<section class="screen lost" aria-labelledby="h-lost"><div class="wrap">
+  <p class="for">404</p>
+  <h1 id="h-lost">No one lives here.</h1>
+  <p class="line">The link may be old, or the address mistyped. Try one of these instead.</p>
+  <p class="build">I build software for</p>
+  <ol aria-label="Who each work is for">
+    <li style="--c:#237A7E"><a href="/work/cinna.html"><img src="/assets/apps/cinna/icon.webp" alt="" width="44" height="44">riders waiting for the bus</a></li>
+    <li style="--c:#1E6E86"><a href="/work/ludi.html"><img src="/assets/apps/ludi/icon.webp" alt="" width="44" height="44">players after a pitch tonight</a></li>
+    <li style="--c:#6A1B9A"><a href="/work/aiantas.html"><img src="/assets/apps/aiantas/icon.webp" alt="" width="44" height="44">a village club, pitch-side</a></li>
+    <li style="--c:#7A1F24"><a href="/work/aristophanes.html"><img src="/assets/apps/aristophanes/icon.webp" alt="" width="44" height="44">my mother, as Lysistrata</a></li>
+    <li style="--c:#97404A"><a href="/work/vana.html"><img src="/assets/apps/vana/icon.webp" alt="" width="44" height="44">my cousin, learning the bouzouki</a></li>
+    <li style="--c:#2B5478"><a href="/work/plutarch.html"><img src="/assets/apps/plutarch/icon-nested.webp" alt="" width="44" height="44">anyone reading Greek</a></li>
+    <li style="--c:#33698C"><a href="/work/fons.html"><img src="/assets/apps/fons/icon.webp" alt="" width="44" height="44">a kitchen at closing time</a></li>
+    <li style="--c:#20568A"><a href="/work/tiro.html"><img src="/assets/apps/tiro/icon.webp" alt="" width="44" height="44">a restaurant at the dinner rush</a></li>
+    <li style="--c:#2F477C"><a href="/work/gorgias.html"><img src="/assets/apps/gorgias/icon-cross.webp" alt="" width="44" height="44">my father, on Sunday</a></li>
+    <li style="--c:#B23A2A"><a href="/work/apelles.html"><img src="/assets/apps/apelles/icon.webp" alt="" width="44" height="44">a studio that paints for them</a></li>
+  </ol>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="sig"><b>Nikolas Neofytou</b><span>Nicosia, Cyprus</span></div>
+  <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aiantas.html">Aiantas</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/vana.html">VANA</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a></nav>
+  <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href="/writing/memory-palace.html">Writing</a><a href="https://github.com/NikolasNeofytou">GitHub</a><a href="https://www.linkedin.com/in/nikolas-n-17078a201/">LinkedIn</a></nav>
+  <nav aria-label="Contact"><h3>Contact</h3><a href="/contact/">Get in touch</a><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
+</div><p class="fine wrap">© 2026 Nikolas Neofytou. Pictures marked as AI-made are labelled where they appear.</p></footer>
+</body></html>
