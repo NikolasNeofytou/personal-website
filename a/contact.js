@@ -2,7 +2,7 @@
 // Without JS each door is a plain mailto link with its subject set.
 (() => {
   const sec = document.getElementById('contact'); if (!sec) return;
-  const ADDR = 'nikolas@nikolasneofytou.com';
+  const ADDR = 'nikolas@nikolasneofytou.com', SEND = 'https://formsubmit.co/ajax/' + ADDR;
   const doors = [...sec.querySelectorAll('.door')], form = sec.querySelector('.note');
   const about = form.querySelector('[data-about]');
   const TITLE = { project: 'about a project', hire: 'about a role', app: 'about one of the apps', together: 'about making something together' };
@@ -19,24 +19,54 @@
   doors.forEach(d => d.addEventListener('click', e => { e.preventDefault(); open(d.dataset.door); }));
 
   const v = n => (form.elements[n] && !form.elements[n].disabled ? form.elements[n].value.trim() : '');
-  form.addEventListener('submit', e => {
-    e.preventDefault();
+  function compose() {
     const name = v('name'); let subject, lines;
     if (cur === 'project') { subject = 'A project' + (name ? ' from ' + name : ''); lines = [v('what'), '', 'When: ' + v('when')]; }
     else if (cur === 'hire') { subject = 'A role' + (v('role') ? ': ' + v('role') : '') + (v('company') ? ' at ' + v('company') : ''); lines = [v('hiremsg')]; }
     else if (cur === 'app') { subject = '[' + v('app') + '] ' + (v('happened').split(/[.\n]/)[0].slice(0, 60) || 'A note'); lines = [v('happened'), '', v('device') ? 'On: ' + v('device') : '']; }
     else { subject = 'Let’s make something' + (name ? ', from ' + name : ''); lines = [v('idea'), '', v('link')]; }
     const body = ['Hi Nikolas,', '', ...lines.filter((l, i, a) => l || (i && a[i - 1])), '', name || ''].join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    // RFC 6068 wants CRLF line breaks; some Windows mail apps drop the body otherwise
-    location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
-    // Some email apps ignore the written-in note, so show it here too, ready to copy
+    return { subject, body };
+  }
+  function showNote({ subject, body }, html) {
+    sent.querySelector('.h').innerHTML = html;
     sent.querySelector('.subj').textContent = subject;
     sent.querySelector('pre').textContent = body;
+    sent.querySelectorAll('.subj,pre,.send').forEach(x => x.hidden = false);
     sent.hidden = false; sent.scrollIntoView({ block: 'nearest' });
+  }
+  function viaMail(note) {
+    // RFC 6068 wants CRLF line breaks; some Windows mail apps drop the body otherwise
+    location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent(note.subject) + '&body=' + encodeURIComponent(note.body.replace(/\n/g, '\r\n'));
+    // and some ignore the written-in note entirely, so show it here too, ready to copy
+    showNote(note, 'Your email app should now be open with this note in it. If it came up empty, copy the note and paste it into an email to <b>' + ADDR + '</b>.');
+  }
+  const err = form.querySelector('.err'), go = form.querySelector('button[type=submit]');
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); err.hidden = true;
+    const nm = form.elements.name, em = form.elements.email;
+    if (!nm.value.trim()) { err.textContent = 'Your name, please.'; err.hidden = false; nm.focus(); return; }
+    if (!em.checkValidity() || !em.value.trim()) { err.textContent = 'An email I can write back to, please.'; err.hidden = false; em.focus(); return; }
+    const note = compose();
+    go.disabled = true; go.textContent = 'Sending…';
+    try {
+      // FormSubmit relays the note to the inbox; reply-to is the visitor
+      const r = await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ _subject: note.subject, _replyto: v('email'), _template: 'box', _captcha: 'false', name: v('name'), email: v('email'), message: note.body }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
+      form.querySelectorAll('.two, .when, .send, .fine, .to').forEach(x => x.hidden = true);
+      showNote(note, '<b>Sent.</b> Thank you, ' + v('name').split(' ')[0].replace(/[<&>]/g, '') + '. I’ll write back to <b>' + v('email').replace(/[<&>]/g, '') + '</b>.');
+      sent.querySelector('.send').hidden = true;
+    } catch (x) {
+      err.textContent = 'That didn’t go through from here. Your email app will open with the note instead.'; err.hidden = false;
+      viaMail(note);
+    } finally { go.disabled = false; go.textContent = 'Send'; }
   });
+  form.querySelector('.mail').addEventListener('click', () => viaMail(compose()));
 
   const sent = document.createElement('div'); sent.className = 'sent'; sent.hidden = true; sent.setAttribute('aria-live', 'polite');
-  sent.innerHTML = '<p class="h">Your email app should now be open with this note in it. If it came up empty, copy the note and paste it into an email to <b>' + ADDR + '</b>.</p>'
+  sent.innerHTML = '<p class="h"></p>'
     + '<p class="subj"></p><pre></pre><div class="send"><button class="pill cp" type="button">Copy the note</button><button class="quiet cpa" type="button">Copy the address</button></div>';
   form.append(sent);
   async function put(txt, btn, label) {
@@ -51,7 +81,7 @@
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(ADDR); copy.textContent = 'Copied'; }
     catch { getSelection().selectAllChildren(form.querySelector('.fine b')); copy.textContent = 'Selected, press copy'; }
-    setTimeout(() => copy.textContent = 'Copy the address', 2400);
+    setTimeout(() => copy.textContent = 'Copy', 2400);
   });
 
   // /contact/?for=app&app=VANA opens the right door with the app chosen
