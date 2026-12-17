@@ -93,5 +93,11 @@
 
   // /contact/?for=app&app=VANA opens the right door with the app chosen
   const q = new URLSearchParams(location.search), f = q.get('for');
-  if (TITLE[f]) { open(f, false); if (q.get('app')) form.elements.app.value = q.get('app'); }
+  if (TITLE[f]) {
+    open(f, false);
+    if (q.get('app')) form.elements.app.value = q.get('app');
+    // ?ask= fills the first box of that door, e.g. a TestFlight request from a story page
+    const box = form.querySelector(`.when[data-for="${f}"] textarea`);
+    if (q.get('ask') && box && !box.value) box.value = q.get('ask').slice(0, 300);
+  }
 })();

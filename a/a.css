@@ -1947,3 +1947,18 @@ footer.foot { padding-left: var(--s3); padding-right: var(--s3); }
 .fx-ai .card { fill: #0b0b0b; } .fx-ai .ring { fill: none; stroke: var(--ai-win); stroke-width: 6; } .fx-ai .ring2 { fill: none; stroke: #145c35; stroke-width: 3; }
 .fx-ai .cw { fill: var(--ai-cream); } .fx-ai .band { fill: #0b0b0b; }
 .fx-ai .row.hit + text, .fx-ai .t.in .row.hit + text { fill: #fff; }
+
+/* where it stands: the honest status, and a way to touch the thing */
+.stand { background: var(--cream); color: var(--ink); min-height: auto; text-align: center; padding: var(--s16) var(--s3) var(--s12); }
+.stand h2 { font: 400 clamp(40px, 6vw, 72px)/1.02 var(--display); margin: 0; letter-spacing: -0.01em; }
+.stand .line { max-width: 34em; margin: var(--s3) auto 0; color: var(--mute); font-size: 19px; }
+.stand .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s2); margin: var(--s6) 0 0; }
+.stand .acts a { padding: 14px 26px; border-radius: 999px; font: 600 16px var(--ui); text-decoration: none; }
+.stand .acts .go { background: var(--blue); color: #fff; }
+.stand .acts .go:hover { filter: brightness(1.08); }
+.stand .acts .alt { color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); }
+.stand .acts .alt:hover { background: rgba(13,94,175,.06); }
+.stand .acts a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.stand .code { margin: var(--s4) 0 0; font-size: 14px; color: var(--mute); }
+.stand .for { color: var(--mute); }
+.stand .line, .stand .code { text-wrap: balance; }
