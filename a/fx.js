@@ -354,6 +354,62 @@
       el(g, 'text', { x: 182, y: 70, class: 'sm l a-pop', style: st({ '--i': 2.4 }) }, 'overlay · check');
       el(g, 'text', { x: 182, y: 100, class: 'sm l a-pop', style: st({ '--i': 2.8 }) }, 'diff · prove');
     },
+    // ── Aiantas (aiantas-squad-sheet docs/adr 0017, 0032, 0038, 0036, 0034, 0035) ──
+    'ai-plan'(g) { // ADR 0017: a block stores a length, never a clock time; the times are worked out from the session's start
+      const B = [['Warm-up', 15], ['Rondos', 20], ['Finishing', 25], ['Game', 30]]; let t = 19 * 60 + 30, x = 14;
+      el(g, 'text', { x: 14, y: 20, class: 'cap l' }, 'TRAINING · MONDAY 19:30');
+      B.forEach(([n, m], i) => { const w = m * 2.9;
+        el(g, 'rect', { x, y: 40, width: w - 4, height: 30, rx: 8, class: 'barf a-grow' + (i === 3 ? ' hi' : ''), style: st({ '--i': i }) });
+        el(g, 'text', { x: x + 8, y: 60, class: 'xs l w a-pop', style: st({ '--i': i + 0.6 }) }, `${m}′`);
+        el(g, 'text', { x: x + 2, y: 90, class: 'xs l a-pop', style: st({ '--i': i + 0.6 }) }, n);
+        el(g, 'text', { x: x + 2, y: 106, class: 'cap l a-pop', style: st({ '--i': i + 0.9 }) }, `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+        t += m; x += w; });
+      el(g, 'text', { x: 286, y: 132, class: 'cap r a-pop', style: st({ '--i': 5 }) }, 'ENDS 21:00 · WORKED OUT');
+    },
+    'ai-sets'(g) { // ADR 0032: a job names a player, then a position; the first pick on the pitch takes it
+      el(g, 'text', { x: 14, y: 20, class: 'cap l' }, 'CORNER, LEFT · TAKER');
+      [['#19', 'NOT ON THE PITCH', 0], ['any ST', '#9 TAKES IT', 1], ['any WG', '', 0]].forEach(([p, w, hit], i) => { const y = 48 + i * 32;
+        el(g, 'rect', { x: 14, y: y - 14, width: 92, height: 26, rx: 13, class: 'row' + (hit ? ' hit a-hit' : '') });
+        el(g, 'text', { x: 60, y: y + 4, class: 'name s' + (hit ? ' w' : '') }, p);
+        el(g, 'text', { x: 120, y: y + 4, class: 'cap l a-pop' + (hit ? ' live' : ''), style: st({ '--i': i * 1.2 + 0.5 }) }, w);
+        if (i === 0) el(g, 'path', { d: `M24 ${y} H96`, class: 'strike a-draw', pathLength: 1, style: st({ '--i': 0.8 }) }); });
+    },
+    'ai-ban'(g) { // ADR 0038: who is suspended is worked out from the cards on record; it warns, it never refuses
+      el(g, 'text', { x: 14, y: 20, class: 'cap l' }, 'FOUR YELLOWS · ONE MATCH');
+      for (let i = 0; i < 4; i++) el(g, 'rect', { x: 18 + i * 30, y: 36, width: 20, height: 28, rx: 3, class: 'yc a-pop', style: st({ '--i': i * 0.7 }) });
+      el(g, 'path', { d: 'M140 50 H170', class: 'ln a-draw', pathLength: 1, style: st({ '--i': 3.2 }) });
+      el(g, 'rect', { x: 178, y: 34, width: 108, height: 32, rx: 16, class: 'row hit a-pop', style: st({ '--i': 3.6 }) });
+      el(g, 'text', { x: 232, y: 55, class: 'name s w a-pop', style: st({ '--i': 3.6 }) }, 'Suspended');
+      el(g, 'text', { x: 14, y: 100, class: 'sm l a-pop', style: st({ '--i': 4.2 }) }, 'Misses the next league match.');
+      el(g, 'text', { x: 14, y: 124, class: 'cap l a-pop', style: st({ '--i': 4.6 }) }, 'A WARNING ON THE LINEUP, NEVER A LOCK');
+    },
+    'ai-push'(g) { // ADR 0036: one notification per new moment, sent when a count rises; a correction sends nothing
+      el(g, 'rect', { x: 14, y: 14, width: 272, height: 64, rx: 16, class: 'field a-drop' });
+      el(g, 'rect', { x: 26, y: 26, width: 22, height: 22, rx: 6, class: 'dot a-drop' });
+      el(g, 'text', { x: 58, y: 42, class: 'name l a-drop', lang: 'el' }, 'Γκολ! Αίαντας 1–0');
+      el(g, 'text', { x: 58, y: 62, class: 'xs l a-drop', lang: 'el' }, 'Σκόρερ ο #9 · 24΄');
+      el(g, 'text', { x: 14, y: 106, class: 'sm l' }, 'Goals, cards, half and full time.');
+      el(g, 'text', { x: 14, y: 128, class: 'cap l' }, 'A CORRECTION NEVER BUZZES');
+    },
+    'ai-share'(g) { // ADR 0033 + 0034: the build makes the result card; the coach shares it through his phone's share sheet
+      el(g, 'rect', { x: 18, y: 8, width: 92, height: 115, rx: 8, class: 'card' });
+      el(g, 'circle', { cx: 64, cy: 56, r: 30, class: 'ring' }); el(g, 'circle', { cx: 64, cy: 56, r: 22, class: 'ring2' });
+      el(g, 'text', { x: 64, y: 63, class: 'big s cw' }, '4–0');
+      el(g, 'text', { x: 64, y: 108, class: 'cap cw' }, 'ΤΕΛΙΚΟ');
+      [['Instagram', 0], ['Facebook', 1], ['WhatsApp', 2]].forEach(([n, i]) => { const y = 34 + i * 34;
+        el(g, 'rect', { x: 140, y: y - 15, width: 146, height: 26, rx: 13, class: 'row a-pop' + (i === 0 ? ' hit' : ''), style: st({ '--i': i + 1 }) });
+        el(g, 'text', { x: 213, y: y + 3, class: 'sm a-pop' + (i === 0 ? ' w' : ''), style: st({ '--i': i + 1 }) }, n); });
+      el(g, 'text', { x: 213, y: 132, class: 'cap a-pop', style: st({ '--i': 4 }) }, 'HIS OWN SHARE SHEET');
+    },
+    'ai-live'(g) { // ADR 0035 + 0013: the site reads the clock from the periods, so the minute ticks with no writes
+      el(g, 'rect', { x: 14, y: 22, width: 272, height: 56, rx: 28, class: 'band' });
+      el(g, 'circle', { cx: 42, cy: 50, r: 6, class: 'urgent a-blink' });
+      el(g, 'text', { x: 58, y: 55, class: 'cap l', lang: 'el', style: 'fill:#fae7a6' }, 'ΖΩΝΤΑΝΑ');
+      el(g, 'text', { x: 196, y: 58, class: 'num', style: 'fill:#fae7a6' }, '0–3');
+      el(g, 'text', { x: 262, y: 56, class: 'sm a-out', style: 'fill:#bc9b4a' }, '67′'); el(g, 'text', { x: 262, y: 56, class: 'sm a-in', style: 'fill:#bc9b4a' }, '68′');
+      el(g, 'text', { x: 14, y: 110, class: 'sm l' }, 'The score from his phone, every 20 s.');
+      el(g, 'text', { x: 14, y: 130, class: 'cap l' }, 'THE MINUTE IS WORKED OUT, NEVER SENT');
+    },
     'ap-free'(g) { // CLAUDE.md: only free (public domain, CC0) references go to a model; credit and look are described
       [['free', 'public domain', 'TO THE MODEL', 0], ['credit', 'CC BY-SA', 'DESCRIBED', 1], ['look', 'in copyright', 'STUDIED', 1]].forEach(([k, l, w, d], i) => { const y = 26 + i * 40;
         el(g, 'rect', { x: 14, y: y - 16, width: 62, height: 24, rx: 12, class: d ? 'row' : 'row hit' }); el(g, 'text', { x: 45, y: y + 1, class: 'xs', style: d ? '' : 'fill:#1C1B1A' }, k);
