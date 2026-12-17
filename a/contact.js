@@ -4,7 +4,7 @@
   const sec = document.getElementById('contact'); if (!sec) return;
   const ADDR = 'nikolas@nikolasneofytou.com';
   // Web3Forms access key: public by design (it only lets this form send to the inbox it was made for)
-  const W3F_KEY = '', SEND = 'https://api.web3forms.com/submit';
+  const W3F_KEY = '3f7f5039-5dbf-4afc-9497-13cffed14b8f', SEND = 'https://api.web3forms.com/submit';
   const doors = [...sec.querySelectorAll('.door')], form = sec.querySelector('.note');
   const about = form.querySelector('[data-about]');
   const TITLE = { project: 'about a project', hire: 'about a role', app: 'about one of the apps', together: 'about making something together' };
