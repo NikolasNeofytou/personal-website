@@ -3,10 +3,10 @@
 <title>Nikolas Neofytou</title>
 <meta name="author" content="Nikolas Neofytou"><meta property="og:title" content="Nikolas Neofytou"><meta property="og:description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary."><meta property="og:type" content="website"><meta property="og:url" content="https://nikolasneofytou.com/"><meta property="og:site_name" content="Nikolas Neofytou"><meta name="twitter:card" content="summary">
 <meta name="description" content="Software for real places: a bus map for Cyprus, a pitch booking app, a theatre, a Greek dictionary.">
-<link rel="stylesheet" href="/a/a.css?v=20261216m"></head>
+<link rel="stylesheet" href="/a/a.css?v=20261217c"></head>
 <body>
 <nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
-  <ul><li><a href="#work">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="#about">About</a></li></ul></nav>
+  <ul><li><a href="#work">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
 
 <main>
 <section class="screen hero" aria-label="Introduction"><div class="wrap">
@@ -147,8 +147,39 @@
 <section class="screen close" id="contact" aria-labelledby="h-contact"><div class="wrap">
   <p class="build">I build software for</p>
   <h2 class="you" id="h-contact">you, next.</h2>
-  <p class="bio">I’m open to freelance work and collaborations: embedded, full-stack, or the messy bit in between. Email is the fastest way to reach me, and I read everything.</p>
-  <p class="acts"><a class="pill" href="mailto:nikolas@nikolasneofytou.com">Write to me</a><a class="quiet" href="/assets/cv.pdf">Résumé ›</a></p>
+  <p class="bio">I’m open to freelance work, roles and collaborations: embedded, full-stack, or the messy bit in between. Tell me which of these you are, and I’ll know where to start. I read everything.</p>
+  <ul class="doors" aria-label="What brings you here">
+    <li><a class="door" data-door="project" href="mailto:nikolas@nikolasneofytou.com?subject=A%20project" aria-expanded="false" aria-controls="note"><span class="k">For clients</span><b>I have a project</b><span class="x">An app, a device, or something that has to talk to both.</span></a></li>
+    <li><a class="door" data-door="hire" href="mailto:nikolas@nikolasneofytou.com?subject=A%20role" aria-expanded="false" aria-controls="note"><span class="k">For teams</span><b>I’m hiring</b><span class="x">A role, an internship, or a chat first.</span></a></li>
+    <li><a class="door" data-door="app" href="mailto:nikolas@nikolasneofytou.com?subject=About%20one%20of%20your%20apps" aria-expanded="false" aria-controls="note"><span class="k">For people using my apps</span><b>About one of the apps</b><span class="x">Something broke, something is missing, or you love it.</span></a></li>
+    <li><a class="door" data-door="together" href="mailto:nikolas@nikolasneofytou.com?subject=Let%E2%80%99s%20make%20something" aria-expanded="false" aria-controls="note"><span class="k">For makers</span><b>Let’s make something</b><span class="x">Research, open source, a side project, a talk.</span></a></li>
+  </ul>
+  <form class="note" id="note" hidden novalidate>
+    <p class="to">A note to Nikolas, <span data-about></span></p>
+    <label class="f"><span>Your name</span><input name="name" autocomplete="name" required></label>
+    <div class="when" data-for="project">
+      <label class="f"><span>What are you building?</span><textarea name="what" rows="4" placeholder="Who it’s for, and what it should do for them."></textarea></label>
+      <label class="f"><span>When would you like it?</span><select name="when"><option>No fixed date yet</option><option>In the next month</option><option>In the next three months</option><option>Later this year</option></select></label>
+    </div>
+    <div class="when" data-for="hire">
+      <label class="f"><span>Company or team</span><input name="company" autocomplete="organization"></label>
+      <label class="f"><span>The role</span><input name="role" placeholder="Embedded engineer, mobile developer, intern…"></label>
+      <label class="f"><span>Anything I should know</span><textarea name="hiremsg" rows="3" placeholder="A link to the post, the team, where it’s based."></textarea></label>
+      <p class="side">My résumé is <a href="/assets/cv.pdf">here</a>, and my work history is on <a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a>.</p>
+    </div>
+    <div class="when" data-for="app">
+      <label class="f"><span>Which app?</span><select name="app"><option value="Cinna">Cinna, the bus map</option><option value="Ludi">Ludi, pitch booking</option><option value="Aristophanes">Aristophanes, the theatre</option><option value="VANA">VANA, bouzouki and violin practice</option><option value="Plutarch">Plutarch, the Greek dictionary</option><option value="fons">fons, the kitchen</option><option value="Tiro">Tiro, the phone agent</option><option value="Gorgias">Gorgias, the liturgy</option><option value="Apelles">Apelles, the studio</option></select></label>
+      <label class="f"><span>What happened?</span><textarea name="happened" rows="4" placeholder="What you did, what you expected, what you saw."></textarea></label>
+      <label class="f"><span>Your phone or browser <i>(optional)</i></span><input name="device" placeholder="iPhone 14, Chrome on Windows…"></label>
+    </div>
+    <div class="when" data-for="together">
+      <label class="f"><span>The idea</span><textarea name="idea" rows="4" placeholder="What you’d like to make, and where I’d fit."></textarea></label>
+      <label class="f"><span>A link <i>(optional)</i></span><input name="link" type="url" placeholder="https://"></label>
+    </div>
+    <div class="send"><button class="pill" type="submit">Write it in my email</button><button class="quiet copy" type="button">Copy the address</button></div>
+    <p class="fine">This opens your own email app with the note written in, so nothing is sent from this page. No email app? Copy the address: <b>nikolas@nikolasneofytou.com</b></p>
+  </form>
+  <p class="elsewhere"><span>Or find me on</span> <a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a> <a href="https://github.com/NikolasNeofytou">GitHub</a> <a href="https://substack.com/@nikolasneofytou">Substack</a> <a href="/assets/cv.pdf">Résumé</a></p>
 </div></section>
 </main>
 
@@ -156,9 +187,10 @@
   <div class="sig"><b>Nikolas Neofytou</b><span>Nicosia, Cyprus</span></div>
   <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/vana.html">VANA</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a></nav>
   <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href="/writing/memory-palace.html">Writing</a><a href="https://github.com/NikolasNeofytou">GitHub</a><a href="https://www.linkedin.com/in/nikolasneofytou/">LinkedIn</a></nav>
-  <nav aria-label="Contact"><h3>Contact</h3><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
+  <nav aria-label="Contact"><h3>Contact</h3><a href="#contact">Get in touch</a><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
 </div><p class="fine wrap">© 2026 Nikolas Neofytou. Pictures marked as AI-made are labelled where they appear.</p></footer>
 <script src="/a/ascii-bg.js?v=20261216m" defer></script>
 <script src="/a/hero.js?v=20261216m" defer></script>
 <script src="/a/iconart.js?v=20261216m" defer></script>
+<script src="/a/contact.js?v=20261217c" defer></script>
 </body></html>
