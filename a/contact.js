@@ -27,8 +27,25 @@
     else if (cur === 'app') { subject = '[' + v('app') + '] ' + (v('happened').split(/[.\n]/)[0].slice(0, 60) || 'A note'); lines = [v('happened'), '', v('device') ? 'On: ' + v('device') : '']; }
     else { subject = 'Let’s make something' + (name ? ', from ' + name : ''); lines = [v('idea'), '', v('link')]; }
     const body = ['Hi Nikolas,', '', ...lines.filter((l, i, a) => l || (i && a[i - 1])), '', name || ''].join('\n').replace(/\n{3,}/g, '\n\n').trim();
-    location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    // RFC 6068 wants CRLF line breaks; some Windows mail apps drop the body otherwise
+    location.href = 'mailto:' + ADDR + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body.replace(/\n/g, '\r\n'));
+    // Some email apps ignore the written-in note, so show it here too, ready to copy
+    sent.querySelector('.subj').textContent = subject;
+    sent.querySelector('pre').textContent = body;
+    sent.hidden = false; sent.scrollIntoView({ block: 'nearest' });
   });
+
+  const sent = document.createElement('div'); sent.className = 'sent'; sent.hidden = true; sent.setAttribute('aria-live', 'polite');
+  sent.innerHTML = '<p class="h">Your email app should now be open with this note in it. If it came up empty, copy the note and paste it into an email to <b>' + ADDR + '</b>.</p>'
+    + '<p class="subj"></p><pre></pre><div class="send"><button class="pill cp" type="button">Copy the note</button><button class="quiet cpa" type="button">Copy the address</button></div>';
+  form.append(sent);
+  async function put(txt, btn, label) {
+    try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(sent.querySelector('pre')); btn.textContent = 'Selected, press copy'; }
+    setTimeout(() => btn.textContent = label, 2400);
+  }
+  sent.querySelector('.cp').addEventListener('click', e => put('Subject: ' + sent.querySelector('.subj').textContent + '\n\n' + sent.querySelector('pre').textContent, e.target, 'Copy the note'));
+  sent.querySelector('.cpa').addEventListener('click', e => put(ADDR, e.target, 'Copy the address'));
 
   const copy = form.querySelector('.copy');
   copy.addEventListener('click', async () => {
