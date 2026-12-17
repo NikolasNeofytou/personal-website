@@ -2,7 +2,9 @@
 // Without JS each door is a plain mailto link with its subject set.
 (() => {
   const sec = document.getElementById('contact'); if (!sec) return;
-  const ADDR = 'nikolas@nikolasneofytou.com', SEND = 'https://formsubmit.co/ajax/' + ADDR;
+  const ADDR = 'nikolas@nikolasneofytou.com';
+  // Web3Forms access key: public by design (it only lets this form send to the inbox it was made for)
+  const W3F_KEY = '', SEND = 'https://api.web3forms.com/submit';
   const doors = [...sec.querySelectorAll('.door')], form = sec.querySelector('.note');
   const about = form.querySelector('[data-about]');
   const TITLE = { project: 'about a project', hire: 'about a role', app: 'about one of the apps', together: 'about making something together' };
@@ -48,13 +50,14 @@
     if (!nm.value.trim()) { err.textContent = 'Your name, please.'; err.hidden = false; nm.focus(); return; }
     if (!em.checkValidity() || !em.value.trim()) { err.textContent = 'An email I can write back to, please.'; err.hidden = false; em.focus(); return; }
     const note = compose();
+    if (!W3F_KEY) { viaMail(note); return; } // no sending service set up: the email app it is
     go.disabled = true; go.textContent = 'Sending…';
     try {
-      // FormSubmit relays the note to the inbox; reply-to is the visitor
+      // Web3Forms relays the note to the inbox; reply-to is the visitor
       // never leave the visitor on "Sending…": give up after 10 s and fall back to the email app
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
       const r = await fetch(SEND, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ _subject: note.subject, _replyto: v('email'), _template: 'box', _captcha: 'false', name: v('name'), email: v('email'), message: note.body }) });
+        body: JSON.stringify({ access_key: W3F_KEY, subject: note.subject, from_name: 'nikolasneofytou.com', name: v('name'), email: v('email'), replyto: v('email'), message: note.body }) });
       const j = await r.json().catch(() => ({})); clearTimeout(t);
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.querySelectorAll('.two, .when, .send, .fine, .to').forEach(x => x.hidden = true);
