@@ -1940,3 +1940,10 @@ footer.foot { padding-left: var(--s3); padding-right: var(--s3); }
 .ai-league .club text { font: 400 17px var(--display); fill: var(--ai-ink); } .ai-league .us text { fill: var(--ai-purple); }
 .ai-league .club .pts { font: 600 12px var(--ui); fill: var(--ai-mute); } .ai-league .club text.top .pts { fill: var(--ai-gold); }
 @media (max-width: 560px) { .ai-league .club text { font-size: 14px; } .ai-village .sc { font-size: 14px; } }
+
+.fx-ai { --fx-bg: var(--ai-paper); --fx-tile: #fff; --fx-ink: #141414; --fx-mute: #5b5751; --fx-acc: #5c2d91; --fx-soft: #EEE8F5; --fx-soft2: #DCD0EA; --fx-live: #5c2d91; --fx-urgent: #FF7A62; }
+.fx-ai .w { fill: #fff; } .fx-ai .barf.hi { fill: var(--ai-lilac); }
+.fx-ai .yc { fill: #F2C230; stroke: rgba(0,0,0,.15); }
+.fx-ai .card { fill: #0b0b0b; } .fx-ai .ring { fill: none; stroke: var(--ai-win); stroke-width: 6; } .fx-ai .ring2 { fill: none; stroke: #145c35; stroke-width: 3; }
+.fx-ai .cw { fill: var(--ai-cream); } .fx-ai .band { fill: #0b0b0b; }
+.fx-ai .row.hit + text, .fx-ai .t.in .row.hit + text { fill: #fff; }
