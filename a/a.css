@@ -1837,3 +1837,14 @@ footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
 footer.foot { padding-left: var(--s3); padding-right: var(--s3); }
 .nav .me { white-space: nowrap; }
 @media (max-width: 430px) { .nav ul { gap: 12px; font-size: 13px; } .nav .me { font-size: 17px; margin-right: 12px; } }
+.close .note .sent { margin-top: var(--s2); padding: var(--s3); border-radius: 16px; background: #fff; border: 1px solid rgba(13,94,175,.3); display: grid; gap: var(--s1); }
+.close .note .sent[hidden] { display: none; }
+.close .note .sent .h { margin: 0; font-size: 15px; color: var(--ink); } .close .note .sent .h b { font-weight: 600; }
+.close .note .sent .subj { margin: var(--s1) 0 0; font: 600 14px var(--ui); }
+.close .note .sent pre { margin: 0; white-space: pre-wrap; font: 400 18px/1.45 var(--display); color: var(--ink); max-height: 16em; overflow: auto; }
+.close .note .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.close .note .two[hidden], .close .note [hidden] { display: none !important; }
+.close .note .err { margin: 0; color: #A3322A; font-size: 15px; }
+.close .note .fine .copy { font-size: 13px; margin-left: 6px; color: var(--blue); }
+.close .note button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 560px) { .close .note .two { grid-template-columns: 1fr; } }
