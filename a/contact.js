@@ -51,9 +51,11 @@
     go.disabled = true; go.textContent = 'Sending…';
     try {
       // FormSubmit relays the note to the inbox; reply-to is the visitor
-      const r = await fetch(SEND, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      // never leave the visitor on "Sending…": give up after 10 s and fall back to the email app
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+      const r = await fetch(SEND, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ _subject: note.subject, _replyto: v('email'), _template: 'box', _captcha: 'false', name: v('name'), email: v('email'), message: note.body }) });
-      const j = await r.json().catch(() => ({}));
+      const j = await r.json().catch(() => ({})); clearTimeout(t);
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       form.querySelectorAll('.two, .when, .send, .fine, .to').forEach(x => x.hidden = true);
       showNote(note, '<b>Sent.</b> Thank you, ' + v('name').split(' ')[0].replace(/[<&>]/g, '') + '. I’ll write back to <b>' + v('email').replace(/[<&>]/g, '') + '</b>.');
