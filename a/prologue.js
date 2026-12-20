@@ -131,6 +131,7 @@
         const bl = cut === 'smoke' ? (1 - iris) * 18 : 0;
         p.f.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px) brightness(${(0.6 + 0.4 * iris).toFixed(2)})` : '';
       }
+      p.a = vis * (i > 0 && cut !== 'smoke' ? iris : 1);
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
       if (vis <= 0.001) return;
@@ -192,6 +193,78 @@
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   const spawn = () => sparks.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - 0.5) * 0.4, vy: -(0.6 + Math.random() * 1.6), r: Math.random() < 0.9 ? 0.6 + Math.random() * 1.4 : 1.8 + Math.random() * 1.6, life: 0, max: 180 + Math.random() * 260, ph: Math.random() * 6.28 });
+  // the small life in each picture: the moon's haze, torches and candles that flicker, glitter on the sea,
+  // wind, snow, drifting dust and mist. Points are given in the painting's own coordinates (data-lights,
+  // data-glitter, % of the 16:9 frame) and mapped onto the screen through the layer's current box, so they
+  // stay on their torch while the picture pushes in; data-m0 is where the phone crop starts (px of 3840).
+  const pts = (v) => (v ? v.split(',').map((s) => s.trim().split(/\s+/).map(Number)) : []);
+  parts.forEach((p) => {
+    const d = p.f.dataset;
+    p.fx = (d.fx || '').split(/\s+/).filter(Boolean); p.lights = pts(d.lights); p.glit = pts(d.glitter); p.m0 = +(d.m0 || 0);
+    p.motes = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), v: 0.2 + Math.random() * 0.6, r: 0.5 + Math.random() * 1.3, ph: Math.random() * 6.3 }));
+  });
+  const toScreen = (p, x, y) => {
+    const l = p.lays[0], im = l.querySelector('img'); if (!im || !im.naturalWidth) return null;
+    const r = l.getBoundingClientRect(), sr = stage.getBoundingClientRect(), iw = im.naturalWidth, ih = im.naturalHeight;
+    const mob = iw < ih;   // the phone crop: a 1420 px wide slice of the 3840 px painting, from m0
+    let fx = x / 100, fy = y / 100;
+    if (mob) fx = (fx * 3840 - p.m0) / 1420;
+    const s = Math.max(r.width / iw, r.height / ih), at = (getComputedStyle(p.f).getPropertyValue('--at') || '50% 50%').trim().split(/\s+/).map((v) => parseFloat(v) / 100);
+    return [r.left - sr.left + (r.width - iw * s) * (at[0] || 0.5) + fx * iw * s, r.top - sr.top + (r.height - ih * s) * (at[1] || 0.5) + fy * ih * s, s * iw / 2560];
+  };
+  const drawFx = (now, dt) => {
+    parts.forEach((p, i) => {
+      const a = p.a || 0; if (a < 0.01) return;
+      // the moon breathes: a soft halo that swells and fades
+      const m = toScreen(p, ...(p.moon));
+      if (m) {
+        const R = 160 * m[2] * (1 + 0.06 * Math.sin(now / 1300 + i));
+        const g = cx.createRadialGradient(m[0], m[1], R * 0.25, m[0], m[1], R * 1.6);
+        g.addColorStop(0, `rgba(247,243,234,${(0.24 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(247,243,234,0)');
+        cx.fillStyle = g; cx.fillRect(m[0] - R * 1.6, m[1] - R * 1.6, R * 3.2, R * 3.2);
+      }
+      // torches and candles: a warm glow that flickers, each on its own beat
+      p.lights.forEach(([x, y, k = 1], n) => {
+        const q = toScreen(p, x, y); if (!q) return;
+        const f = 0.7 + 0.18 * Math.sin(now / 90 + n * 1.7) + 0.12 * Math.sin(now / 37 + n * 3.1);
+        const R = 70 * k * q[2] * f;
+        const g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+        g.addColorStop(0, `rgba(255,214,140,${(0.75 * a * f).toFixed(3)})`); g.addColorStop(0.35, `rgba(255,160,70,${(0.3 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(255,140,60,0)');
+        cx.fillStyle = g; cx.fillRect(q[0] - R, q[1] - R, R * 2, R * 2);
+      });
+      // glitter on the water under the moon
+      p.glit.forEach(([x, y, w = 14]) => {
+        const q = toScreen(p, x, y); if (!q) return;
+        const span = w / 100 * 2560 * q[2];
+        for (let n = 0; n < 18; n++) {
+          const tw = Math.sin(now / 260 + n * 7.3) * Math.sin(now / 610 + n * 2.1); if (tw < 0.4) continue;
+          const px = q[0] + (((n * 0.618) % 1) - 0.5) * span, py = q[1] + (((n * 0.382) % 1) - 0.5) * span * 0.18;
+          cx.fillStyle = `rgba(247,243,234,${(a * (tw - 0.4) * 1.2).toFixed(3)})`; cx.fillRect(px, py, 6 + n % 5 * 2, 1.4);
+        }
+      });
+      p.motes.forEach((d) => {
+        if (p.fx.includes('snow')) {
+          d.y += 0.0016 * d.v * dt; d.x += 0.0011 * d.v * dt + Math.sin(now / 900 + d.ph) * 0.0003;
+          if (d.y > 1) { d.y = -0.02; d.x = Math.random(); } if (d.x > 1) d.x = 0;
+          cx.fillStyle = `rgba(247,243,234,${(0.7 * a).toFixed(3)})`; cx.beginPath(); cx.arc(d.x * W, d.y * H, d.r * 2, 0, 6.283); cx.fill();
+        } else if (p.fx.includes('wind')) {
+          d.x += 0.004 * d.v * dt; if (d.x > 1.1) { d.x = -0.1; d.y = Math.random(); }
+          cx.strokeStyle = `rgba(247,243,234,${(0.22 * a * d.v).toFixed(3)})`; cx.lineWidth = 1;
+          cx.beginPath(); cx.moveTo(d.x * W, d.y * H * 0.7); cx.lineTo(d.x * W + 60 * d.v, d.y * H * 0.7 - 4); cx.stroke();
+        } else if (p.fx.includes('motes')) {
+          d.y -= 0.00025 * d.v * dt; d.x += Math.sin(now / 2000 + d.ph) * 0.0002 * dt; if (d.y < 0) d.y = 1;
+          cx.fillStyle = `rgba(255,236,190,${(0.6 * a * (0.5 + 0.5 * Math.sin(now / 700 + d.ph))).toFixed(3)})`; cx.fillRect(d.x * W, d.y * H, d.r * 1.6, d.r * 1.6);
+        }
+      });
+      // low mist that drifts across the bottom of the picture
+      if (p.fx.includes('mist')) for (let n = 0; n < 3; n++) {
+        const x = ((now / (40000 + n * 9000) + n * 0.37) % 1.4 - 0.2) * W, y = H * (0.62 + n * 0.07), rx = W * 0.45, ry = H * 0.07;
+        const g = cx.createRadialGradient(x, y, 0, x, y, rx);
+        g.addColorStop(0, `rgba(200,214,236,${(0.1 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(200,214,236,0)');
+        cx.save(); cx.translate(x, y); cx.scale(1, ry / rx); cx.translate(-x, -y); cx.fillStyle = g; cx.fillRect(x - rx, y - rx, rx * 2, rx * 2); cx.restore();
+      }
+    });
+  };
   let last = 0;
   const tick = (now) => {
     requestAnimationFrame(tick);
@@ -204,6 +277,7 @@
     const want = Math.round(fire * 140);
     for (let k = 0; k < 4 && sparks.length < want; k++) spawn();
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over'; drawFx(now, dt);
     cx.globalCompositeOperation = 'lighter';
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.life += dt; s.ph += 0.03 * dt;
