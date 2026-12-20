@@ -2044,3 +2044,5 @@ body.in-pro .nav ul a { opacity: .8; }
 /* the moon cut between prologue frames */
 .pro-ring { position: absolute; z-index: 3; pointer-events: none; opacity: 0; border-radius: 50%; transform: translate(-50%, -50%);
   border: 2px solid rgba(247, 243, 234, .9); box-shadow: 0 0 40px 10px rgba(247, 243, 234, .45), inset 0 0 60px 14px rgba(247, 243, 234, .35); }
+.pro-edge { position: absolute; z-index: 3; pointer-events: none; opacity: 0; width: 3px; background: linear-gradient(#f7f3ea, #e9c77b 50%, #f7f3ea);
+  box-shadow: 0 0 18px 4px rgba(233, 199, 123, .55), 0 0 60px 12px rgba(247, 243, 234, .25); }

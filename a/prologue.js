@@ -79,11 +79,28 @@
     moon: (f.dataset.moon || '50 12').split(' ').map(Number), moonm: f.dataset.moonm ? f.dataset.moonm.split(' ').map(Number) : null,
     credit: f.querySelector('.pro-credit'), out: f.dataset.out ? f.dataset.out.split(' ').map(Number) : null,
   }));
-  // the cut between frames goes through the moon, which hangs over every scene: the camera flies into the
-  // moon of one frame while its hero finishes his move toward us, and the next frame opens out of that moon
-  // as a widening circle with a ring of moonlight at its edge
+  // each cut between frames is its own move, matched to the beat of the story (data-cut on the frame that
+  // comes in): the next scene opens out of the moon, a spear-thrust slash, the horse's doors opening, a
+  // line of fire burning upward, or smoke that clears. The frame going out moves with its cut.
   const ring = document.createElement('div'); ring.className = 'pro-ring'; stage.append(ring);
+  const edges = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'pro-edge'; stage.append(e); return e; });
   const moonOf = (p) => (innerWidth / innerHeight < 0.8 ? (p.moonm || [50, 12]) : p.moon);
+  const cutOf = (i) => (parts[i] && parts[i].f.dataset.cut) || 'moon';
+  // the ragged top of the fire line, fixed so it does not jitter
+  const teeth = Array.from({ length: 25 }, (_, n) => (n % 2 ? 6 : 0) + Math.sin(n * 2.7) * 4);
+  const clipFor = (cut, r, i, now) => {
+    if (r >= 1) return 'none';
+    if (cut === 'slash') { const e = -25 + 150 * r; return `polygon(0 0, ${e + 12}% 0, ${e - 12}% 100%, 0 100%)`; }
+    if (cut === 'gates') { const g = (50 - 50 * r).toFixed(2); return `inset(0 ${g}% 0 ${g}%)`; }
+    if (cut === 'burn') {
+      const top = 108 - 128 * r, f = (now || 0) / 120;
+      const pts = teeth.map((d, n) => `${(n * 100 / 24).toFixed(1)}% ${(top + d + Math.sin(f + n) * 1.5).toFixed(1)}%`);
+      return `polygon(0 100%, ${pts.join(', ')}, 100% 100%)`;
+    }
+    if (cut === 'smoke') return 'none';
+    const [mx, my] = moonOf(parts[i - 1]);
+    return `circle(${(r * Math.hypot(innerWidth, innerHeight) * 1.05).toFixed(1)}px at ${mx}% ${my}%)`;
+  };
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => t * t * (3 - 2 * t);
@@ -94,7 +111,7 @@
   const startRigs = () => rigs().forEach((p) => { p.rig.size(); p.rig.start(); });
   if (document.readyState === 'complete') setTimeout(startRigs, 400); else addEventListener('load', () => setTimeout(startRigs, 400));
   const idx = [...stage.querySelectorAll('.pro-idx li')];
-  let P = 0, fire = 0, on = false;
+  let P = 0, fire = 0, on = false, burnCut = 0;
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
@@ -105,13 +122,14 @@
   const draw = () => {
     parts.forEach((p, i) => {
       const t = P - i;                       // 0..1 while this frame is the one on stage
-      const iris = i === 0 ? 1 : band(t, -0.16, 0.08);
-      const vin = i === 0 || t > -0.16 ? 1 : 0;
+      const cut = cutOf(i), iris = i === 0 ? 1 : band(t, -0.16, 0.08);
+      const vin = i === 0 ? 1 : cut === 'smoke' ? iris : t > -0.16 ? 1 : 0;
       const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 1.06, 1.1);
       const vis = vin * vout;
       if (i > 0) {
-        const [mx, my] = moonOf(parts[i - 1]);
-        p.f.style.clipPath = iris >= 1 ? 'none' : `circle(${(iris * Math.hypot(innerWidth, innerHeight) * 1.05).toFixed(1)}px at ${mx}% ${my}%)`;
+        p.f.style.clipPath = clipFor(cut, iris, i, performance.now());
+        const bl = cut === 'smoke' ? (1 - iris) * 18 : 0;
+        p.f.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px) brightness(${(0.6 + 0.4 * iris).toFixed(2)})` : '';
       }
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
@@ -122,8 +140,16 @@
       p.lays.forEach((l, j) => {
         const [s0, s1, x0, x1, y0, y1] = p.mv[j];
         let x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, sc = s0 + (s1 - s0) * k;
-        if (j === 0) { const [mx, my] = moonOf(p); l.style.transformOrigin = `${mx}% ${my}%`; sc *= 1 + 0.35 * ex * ex; }
-        else { x += ox * ex; y += oy * ex; sc *= 1 + os * ex + 0.35 * ex * ex; }
+        const nx = cutOf(i + 1), e2 = ex * ex;
+        if (j === 0) {
+          const [mx, my] = moonOf(p);
+          l.style.transformOrigin = nx === 'moon' ? `${mx}% ${my}%` : nx === 'burn' ? '50% 100%' : '50% 50%';
+          if (nx === 'moon') sc *= 1 + 0.35 * e2;
+          else if (nx === 'slash') { x -= 7 * ex; sc *= 1 + 0.06 * ex; }
+          else if (nx === 'gates') sc *= 1 + 0.3 * e2;
+          else if (nx === 'burn') { sc *= 1 + 0.08 * ex; x += Math.sin(performance.now() / 45) * 0.25 * ex; }
+          else if (nx === 'smoke') { y -= 5 * ex; sc *= 1 + 0.05 * ex; }
+        } else { x += ox * ex; y += oy * ex; sc *= 1 + os * ex + (nx === 'moon' || nx === 'gates' ? 0.35 : 0.12) * e2; }
         l.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       });
       if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
@@ -136,14 +162,25 @@
         w.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
       });
     });
-    // the ring of moonlight around the opening circle
-    const c = Math.floor(P + 0.16), tc = P - c;
-    if (c > 0 && c < N && tc > -0.16 && tc < 0.08) {
-      const r = band(tc, -0.16, 0.08), R = r * Math.hypot(innerWidth, innerHeight) * 1.05, [mx, my] = moonOf(parts[c - 1]);
-      ring.style.cssText = `opacity:${Math.sin(Math.PI * Math.min(1, r * 1.15)).toFixed(3)};width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${mx}%;top:${my}%`;
+    // the light at the edge of the cut: a ring of moonlight, a gold spear line, the bright seams of the doors
+    const c = Math.floor(P + 0.16), tc = P - c, live = c > 0 && c < N && tc > -0.16 && tc < 0.08;
+    const r = live ? band(tc, -0.16, 0.08) : 0, a = live ? Math.sin(Math.PI * Math.min(1, r * 1.15)) : 0, cut = live ? cutOf(c) : '';
+    burnCut = cut === 'burn' ? a : 0;
+    if (cut === 'moon') {
+      const R = r * Math.hypot(innerWidth, innerHeight) * 1.05, [mx, my] = moonOf(parts[c - 1]);
+      ring.style.cssText = `opacity:${a.toFixed(3)};width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${mx}%;top:${my}%`;
     } else ring.style.opacity = '0';
+    if (cut === 'slash') {
+      const e = -25 + 150 * r, ang = Math.atan2(0.24 * innerWidth, innerHeight) * 180 / Math.PI;
+      edges[0].style.cssText = `opacity:${a.toFixed(3)};left:${e}%;top:50%;height:160vh;transform:translate(-50%,-50%) rotate(${ang.toFixed(2)}deg)`;
+      edges[1].style.opacity = '0';
+    } else if (cut === 'gates') {
+      const g = 50 - 50 * r;
+      edges[0].style.cssText = `opacity:${a.toFixed(3)};left:${g}%;top:0;height:100%;transform:translateX(-50%)`;
+      edges[1].style.cssText = `opacity:${a.toFixed(3)};left:${100 - g}%;top:0;height:100%;transform:translateX(-50%)`;
+    } else edges.forEach((e) => { e.style.opacity = '0'; });
     // how much fire is on stage now, for the embers and the flicker
-    fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0);
+    fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0) + burnCut * 0.8;
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));
     // the manifesto down the side: each article lights as its frame arrives and stays lit
     stage.style.setProperty('--idx', (1 - band(P, N - 0.95, N - 0.75)).toFixed(3));
@@ -161,6 +198,7 @@
     if (!on) return;
     parts.forEach((p, i) => { if (p.rig && +p.f.style.opacity > 0.001) p.rig.draw(now, P - i); });
     const dt = Math.min(2, (now - last) / 16.7 || 1); last = now;
+    if (burnCut > 0) draw();
     // flicker of the firelight
     glow.style.opacity = (fire * (0.55 + 0.25 * Math.sin(now / 130) * Math.sin(now / 370) + 0.1 * Math.random())).toFixed(3);
     const want = Math.round(fire * 140);
