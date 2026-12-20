@@ -1,0 +1,16 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <title>Sun and serpent emblem</title>
+  <desc>A gold line sun with twelve straight rays encircled by a single serpent, on a transparent background.</desc>
+  <g fill="none" stroke="#d9a86a" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <g id="sun">
+      <circle cx="512" cy="540" r="196" />
+      <path d="M512 344V208 M610 370L678 252 M682 442L800 374 M708 540H844 M682 638L800 706 M610 710L678 828 M512 736V872 M414 710L346 828 M342 638L224 706 M316 540H180 M342 442L224 374 M414 370L346 252" />
+    </g>
+    <g id="serpent">
+      <path d="M590 116         C549 137 498 139 449 120         C472 146 506 163 544 167         C744 179 902 342 902 540         C902 755 727 930 512 930         C297 930 122 755 122 540         C122 359 247 205 416 162         C452 152 477 177 512 174         M449 120         C495 143 552 139 590 116         C607 106 609 126 594 135         L555 153         M416 162         C394 157 374 157 357 162         C210 212 58 358 58 540         C58 791 261 994 512 994         C763 994 966 791 966 540         C966 338 834 167 651 108         C616 60 566 30 508 30         C453 30 405 56 369 108         C190 167 58 338 58 540" />
+      <path d="M466 85Q501 55 536 85Q501 113 466 85Z" />
+      <path d="M501 80V89" />
+      <path d="M525 145L568 191 M568 191L589 197 M568 191L573 214" />
+    </g>
+  </g>
+</svg>
