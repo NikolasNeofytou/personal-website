@@ -1969,3 +1969,80 @@ footer.foot { padding-left: var(--s3); padding-right: var(--s3); }
 .lapse .k.h { background: var(--ink); }
 .lapse .k.c { background: var(--blue); opacity: .55; margin-left: var(--s2); }
 .lapse .k.h:first-child { margin-left: 0; }
+
+/* ── the prologue: the Iliad in old paintings, frame by frame on scroll, before "I build software for" ── */
+.pro { position: relative; background: #050302; color: #f3e6cf; }
+.pro-stage { position: relative; }
+.pro-f { position: relative; height: 100svh; overflow: hidden; display: grid; }
+.pro-f .lay, .pro-f picture, .pro-f img, .pro-f canvas.rig { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pro-f img { object-fit: cover; object-position: var(--at, 50% 50%); }
+.pro-f .lay { transform-origin: var(--at, 50% 50%); will-change: transform; }
+.pro-f .lay + .lay img { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)); }
+.pro-f::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 55%, transparent 45%, rgba(0,0,0,.72) 100%),
+              linear-gradient(to bottom, rgba(0,0,0,.55), transparent 26%, transparent 64%, rgba(0,0,0,.8)); }
+.pro-cap { position: relative; z-index: 2; align-self: var(--cap, end); text-align: center; padding: 18vh var(--s3) 14vh; max-width: 1000px; margin: 0 auto;
+  text-shadow: 0 2px 24px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6); }
+.pro-cap .k { font: 600 13px/1 var(--ui); letter-spacing: .38em; text-transform: uppercase; color: #d9a86a; margin: 0 0 var(--s2); }
+.pro-cap .l { font: italic 400 clamp(28px, 3.9vw, 54px)/1.16 var(--display); margin: 0; }
+.pro-cap .l + .l { margin-top: .25em; }
+.pro-cap .gr { font: 400 clamp(26px, 3.6vw, 48px)/1.2 var(--display); margin: 0; color: #f6e8cf; }
+.pro-cap .en { font: italic 400 clamp(19px, 2vw, 26px)/1.3 var(--display); margin: var(--s2) 0 0; color: #e3c9a0; }
+.pro-cap .by { font: 400 12px/1 var(--ui); letter-spacing: .3em; text-transform: uppercase; color: #b98d5c; margin: var(--s2) 0 0; }
+.pro-cap .big { font: 400 clamp(46px, 7.6vw, 128px)/1 var(--display); letter-spacing: .12em; white-space: nowrap; text-transform: uppercase; margin: 0; padding-left: .12em; color: #f8ecd8; text-shadow: 0 0 60px rgba(255,110,30,.45), 0 2px 24px rgba(0,0,0,.8); }
+.pro-cap .w { display: inline-block; }
+.pro-credit { position: absolute; z-index: 2; right: var(--s2); bottom: var(--s2); font: 400 11px/1.3 var(--ui); color: rgba(243,230,207,.45); text-align: right; max-width: 40ch; }
+.pro-glow, .pro-embers, .pro-clear { display: none; }
+
+/* live: the stage is pinned and the frames are stacked on it */
+.pro.live { height: calc(var(--n) * 150svh + 100svh); }
+.pro.live .pro-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.pro.live .pro-f { position: absolute; inset: 0; height: auto; opacity: 0; visibility: hidden; }
+.pro.live .pro-f:first-child { opacity: 1; visibility: visible; }
+.pro.live .pro-cap .w, .pro.live .pro-cap > :not([data-words]) { opacity: 0; will-change: transform, opacity, filter; }
+.pro.live .pro-glow { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+  background: radial-gradient(90% 60% at 50% 100%, #ff7a1a, transparent 70%); }
+.pro.live .pro-embers { display: block; position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }
+.pro.live .pro-clear { display: block; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: var(--cream); opacity: var(--clear, 0); }
+.pro.live .pro-cap { z-index: 6; }
+
+/* while the prologue is on screen the nav sits dark over the paintings */
+.nav { transition: background-color .4s, border-color .4s; }
+body.in-pro .nav { background: rgba(8,5,3,.35); border-bottom-color: rgba(243,230,207,.08); }
+body.in-pro .nav .me, body.in-pro .nav ul a { color: #f3e6cf; }
+body.in-pro .nav ul a { opacity: .8; }
+.pro + .hero { position: relative; }
+@media (max-aspect-ratio: 4/5) { .pro-cap .big { white-space: normal; font-size: clamp(46px, 15vw, 80px); } }
+/* the manifesto down the side of the prologue: one article per frame, lit as it arrives */
+.pro-idx { position: absolute; z-index: 3; left: clamp(20px, 3.4vw, 56px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; opacity: calc(1 - var(--clear, 0)); pointer-events: none; }
+.pro-idx li { --on: 0; display: flex; align-items: baseline; gap: 14px; font: 500 12px/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: rgba(248, 236, 216, calc(.22 + .5 * var(--on))); padding: 11px 0; transition: color .3s; }
+.pro-idx li b { width: 2.4em; font: 400 15px/1 var(--display); letter-spacing: .08em; color: rgba(217, 168, 106, calc(.3 + .7 * var(--on))); }
+.pro-idx li::after { content: ''; height: 1px; width: calc(28px * var(--on)); background: #d9a86a; align-self: center; }
+.pro-idx li.now { color: #f8ecd8; }
+.pro-cap .k + .big { margin-top: 0; }
+.pro-cap .big + .en { margin-top: var(--s3); }
+@media (max-width: 900px) { .pro-idx { top: auto; bottom: auto; top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
+  .pro-idx li { padding: 0; gap: 0; } .pro-idx li span, .pro-idx li::after { display: none; } .pro-idx li { font-size: 0; letter-spacing: 0; } .pro-idx li b { width: auto; font-size: 13px; } }
+.pro-cap .l.sm { font-size: clamp(24px, 2.8vw, 38px); margin-top: var(--s3); }
+.pro-cap .vg { font: italic 400 clamp(22px, 2.4vw, 32px)/1.2 var(--display); color: #f1dcb8; margin: 0; }
+.pro-cap .by + .big { margin-top: var(--s4, 32px); }
+.pro-idx { opacity: calc(var(--idx, 1) * (1 - var(--clear, 0))); }
+.pro-cap .big.m { font-size: clamp(44px, 6vw, 104px); }
+/* Populares signs the prologue: the card's blue chip, its six symbols turning over one at a time (ADR 0027 of the club site: 2.5 s each, 15 s loop) */
+.pro-pop { position: absolute; z-index: 4; left: clamp(20px, 3.4vw, 56px); bottom: clamp(18px, 3.2vh, 34px); display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 16px 0 11px; background: #0d5eaf; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); opacity: calc(1 - var(--clear, 0)); pointer-events: none; }
+.pro-pop .sym { position: relative; width: 22px; height: 22px; perspective: 160px; }
+.pro-pop .sym i { position: absolute; inset: 0; background: #f7f3ea; -webkit-mask: var(--s) center / contain no-repeat; mask: var(--s) center / contain no-repeat; opacity: 0; animation: pop-turn 15s linear infinite; animation-delay: calc(var(--k) * 2.5s); }
+.pro-pop .wm { width: 104px; height: 13px; background: #f7f3ea; -webkit-mask: url(/assets/populares/wordmark.png) center / contain no-repeat; mask: url(/assets/populares/wordmark.png) center / contain no-repeat; }
+@keyframes pop-turn { 0% { opacity: 0; transform: rotateY(-90deg); } 2.5%, 14% { opacity: 1; transform: rotateY(0); } 16.6%, 100% { opacity: 0; transform: rotateY(90deg); } }
+@media (prefers-reduced-motion: reduce) { .pro-pop .sym i { animation: none; } .pro-pop .sym i:first-child { opacity: 1; } }
+/* the one accent is Populares blue: numerals and the lit article */
+.pro-cap .k { color: #8fb0d6; }
+.pro-idx li b { color: rgba(143, 176, 214, calc(.35 + .65 * var(--on))); }
+.pro-idx li::after { background: #8fb0d6; }
+@media (max-width: 700px) { .pro-pop { height: 32px; gap: 9px; padding: 0 12px 0 9px; } .pro-pop .sym { width: 18px; height: 18px; } .pro-pop .wm { width: 84px; height: 11px; } .pro-credit { max-width: 52%; } }
+
+/* the moon cut between prologue frames */
+.pro-ring { position: absolute; z-index: 3; pointer-events: none; opacity: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid rgba(247, 243, 234, .9); box-shadow: 0 0 40px 10px rgba(247, 243, 234, .45), inset 0 0 60px 14px rgba(247, 243, 234, .35); }
+.pro-edge { position: absolute; z-index: 3; pointer-events: none; opacity: 0; width: 3px; background: linear-gradient(#f7f3ea, #e9c77b 50%, #f7f3ea);
+  box-shadow: 0 0 18px 4px rgba(233, 199, 123, .55), 0 0 60px 12px rgba(247, 243, 234, .25); }
