@@ -4,10 +4,18 @@
    cream of the hero. Without JavaScript, or with reduced motion, the frames simply stand one under another. */
 (() => {
   const pro = document.querySelector('.pro'); if (!pro) return;
-  // the later paintings load once the page has settled, so the first frame is all the opening waits for
-  const later = () => pro.querySelectorAll('[data-srcset]').forEach((s) => { s.srcset = s.dataset.srcset; s.removeAttribute('data-srcset'); });
-  if (document.readyState === 'complete') setTimeout(later, 300); else addEventListener('load', () => setTimeout(later, 300));
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // the paintings load as they come near: the first frame is all the opening waits for, the next one
+  // follows once the page has settled, and each later one two frames before it is on stage
+  const allF = [...pro.querySelectorAll('.pro-f')];
+  let loaded = -1;
+  const loadUpTo = (k) => {
+    for (let i = loaded + 1; i <= Math.min(k, allF.length - 1); i++) allF[i].querySelectorAll('[data-srcset]').forEach((s) => { s.srcset = s.dataset.srcset; s.removeAttribute('data-srcset'); });
+    loaded = Math.max(loaded, Math.min(k, allF.length - 1));
+  };
+  const settle = () => setTimeout(() => loadUpTo(reduce ? allF.length : 1), 300);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.readyState === 'complete') settle(); else addEventListener('load', settle);
+  if (reduce) return;
   const stage = pro.querySelector('.pro-stage'), frames = [...pro.querySelectorAll('.pro-f')];
   const glow = pro.querySelector('.pro-glow'), cv = pro.querySelector('.pro-embers'), cx = cv.getContext('2d');
   const N = frames.length;
@@ -115,6 +123,7 @@
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
+    if (document.readyState === 'complete') loadUpTo(Math.floor(P) + 2);
     on = r.bottom > 0 && r.top < innerHeight;
     document.body.classList.toggle('in-pro', r.bottom > 60 && P < N - 0.1);
   };
