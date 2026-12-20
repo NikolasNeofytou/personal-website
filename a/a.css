@@ -2028,6 +2028,24 @@ body.in-pro .nav ul a { opacity: .8; }
 .pro-cap .by + .big { margin-top: var(--s4, 32px); }
 .pro-idx { opacity: calc(var(--idx, 1) * (1 - var(--clear, 0))); }
 .pro-cap .big.m { font-size: clamp(44px, 6vw, 104px); }
+/* Populares signs the prologue: the card's blue chip, its six symbols turning over one at a time (ADR 0027 of the club site: 2.5 s each, 15 s loop) */
+.pro-pop { position: absolute; z-index: 4; left: clamp(20px, 3.4vw, 56px); bottom: clamp(18px, 3.2vh, 34px); display: flex; align-items: center; gap: 12px; height: 38px; padding: 0 16px 0 11px; background: #0d5eaf; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); opacity: calc(1 - var(--clear, 0)); pointer-events: none; }
+.pro-pop .sym { position: relative; width: 22px; height: 22px; perspective: 160px; }
+.pro-pop .sym i { position: absolute; inset: 0; background: #f7f3ea; -webkit-mask: var(--s) center / contain no-repeat; mask: var(--s) center / contain no-repeat; opacity: 0; animation: pop-turn 15s linear infinite; animation-delay: calc(var(--k) * 2.5s); }
+.pro-pop .wm { width: 104px; height: 13px; background: #f7f3ea; -webkit-mask: url(/assets/populares/wordmark.png) center / contain no-repeat; mask: url(/assets/populares/wordmark.png) center / contain no-repeat; }
+@keyframes pop-turn { 0% { opacity: 0; transform: rotateY(-90deg); } 2.5%, 14% { opacity: 1; transform: rotateY(0); } 16.6%, 100% { opacity: 0; transform: rotateY(90deg); } }
+@media (prefers-reduced-motion: reduce) { .pro-pop .sym i { animation: none; } .pro-pop .sym i:first-child { opacity: 1; } }
+/* the one accent is Populares blue: numerals and the lit article */
+.pro-cap .k { color: #8fb0d6; }
+.pro-idx li b { color: rgba(143, 176, 214, calc(.35 + .65 * var(--on))); }
+.pro-idx li::after { background: #8fb0d6; }
+@media (max-width: 700px) { .pro-pop { height: 32px; gap: 9px; padding: 0 12px 0 9px; } .pro-pop .sym { width: 18px; height: 18px; } .pro-pop .wm { width: 84px; height: 11px; } .pro-credit { max-width: 52%; } }
+
+/* the moon cut between prologue frames */
+.pro-ring { position: absolute; z-index: 3; pointer-events: none; opacity: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid rgba(247, 243, 234, .9); box-shadow: 0 0 40px 10px rgba(247, 243, 234, .45), inset 0 0 60px 14px rgba(247, 243, 234, .35); }
+.pro-edge { position: absolute; z-index: 3; pointer-events: none; opacity: 0; width: 3px; background: linear-gradient(#f7f3ea, #e9c77b 50%, #f7f3ea);
+  box-shadow: 0 0 18px 4px rgba(233, 199, 123, .55), 0 0 60px 12px rgba(247, 243, 234, .25); }
 /* the Populares prologue: same stage, Populares blue in place of the Troy gold */
 .pro.pop .pro-cap .k { color: var(--blue-on-dark); }
 .pro.pop .pro-cap .by { color: #9db3cf; }

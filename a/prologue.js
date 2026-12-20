@@ -1,4 +1,4 @@
-/* The prologue: the Iliad told in old paintings, one frame per scroll step, before "I build software for".
+/* The prologue: the Iliad told in poster frames, one frame per scroll step, before "I build software for".
    The stage is pinned while the section scrolls past; each frame pushes in slowly and pans, its words rise out
    of blur one by one and lift away, embers drift up over the fire frames, and the last frame clears to the
    cream of the hero. Without JavaScript, or with reduced motion, the frames simply stand one under another. */
@@ -76,7 +76,31 @@
     f, lays: [...f.querySelectorAll('.lay')], imgs: [...f.querySelectorAll('img')], mv: [path(f.dataset.bg), path(f.dataset.fg)],
     rig: f.querySelector('canvas.rig') ? makeRig(f.querySelector('canvas.rig')) : null, sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
     words: [...f.querySelectorAll('.w, .pro-cap > :not([data-words])')],
+    moon: (f.dataset.moon || '50 12').split(' ').map(Number), moonm: f.dataset.moonm ? f.dataset.moonm.split(' ').map(Number) : null,
+    credit: f.querySelector('.pro-credit'), out: f.dataset.out ? f.dataset.out.split(' ').map(Number) : null,
   }));
+  // each cut between frames is its own move, matched to the beat of the story (data-cut on the frame that
+  // comes in): the next scene opens out of the moon, a spear-thrust slash, the horse's doors opening, a
+  // line of fire burning upward, or smoke that clears. The frame going out moves with its cut.
+  const ring = document.createElement('div'); ring.className = 'pro-ring'; stage.append(ring);
+  const edges = [0, 1].map(() => { const e = document.createElement('div'); e.className = 'pro-edge'; stage.append(e); return e; });
+  const moonOf = (p) => (innerWidth / innerHeight < 0.8 ? (p.moonm || [50, 12]) : p.moon);
+  const cutOf = (i) => (parts[i] && parts[i].f.dataset.cut) || 'moon';
+  // the ragged top of the fire line, fixed so it does not jitter
+  const teeth = Array.from({ length: 25 }, (_, n) => (n % 2 ? 6 : 0) + Math.sin(n * 2.7) * 4);
+  const clipFor = (cut, r, i, now) => {
+    if (r >= 1) return 'none';
+    if (cut === 'slash') { const e = -25 + 150 * r; return `polygon(0 0, ${e + 12}% 0, ${e - 12}% 100%, 0 100%)`; }
+    if (cut === 'gates') { const g = (50 - 50 * r).toFixed(2); return `inset(0 ${g}% 0 ${g}%)`; }
+    if (cut === 'burn') {
+      const top = 108 - 128 * r, f = (now || 0) / 120;
+      const pts = teeth.map((d, n) => `${(n * 100 / 24).toFixed(1)}% ${(top + d + Math.sin(f + n) * 1.5).toFixed(1)}%`);
+      return `polygon(0 100%, ${pts.join(', ')}, 100% 100%)`;
+    }
+    if (cut === 'smoke') return 'none';
+    const [mx, my] = moonOf(parts[i - 1]);
+    return `circle(${(r * Math.hypot(innerWidth, innerHeight) * 1.05).toFixed(1)}px at ${mx}% ${my}%)`;
+  };
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => t * t * (3 - 2 * t);
@@ -87,7 +111,7 @@
   const startRigs = () => rigs().forEach((p) => { p.rig.size(); p.rig.start(); });
   if (document.readyState === 'complete') setTimeout(startRigs, 400); else addEventListener('load', () => setTimeout(startRigs, 400));
   const idx = [...stage.querySelectorAll('.pro-idx li')];
-  let P = 0, fire = 0, on = false;
+  let P = 0, fire = 0, on = false, burnCut = 0;
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
@@ -98,16 +122,36 @@
   const draw = () => {
     parts.forEach((p, i) => {
       const t = P - i;                       // 0..1 while this frame is the one on stage
-      const vin = i === 0 ? 1 : band(t, -0.12, 0.1);
-      const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 0.9, 1.1);
+      const cut = cutOf(i), iris = i === 0 ? 1 : band(t, -0.16, 0.08);
+      const vin = i === 0 ? 1 : cut === 'smoke' ? iris : t > -0.16 ? 1 : 0;
+      const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 1.06, 1.1);
       const vis = vin * vout;
+      if (i > 0) {
+        p.f.style.clipPath = clipFor(cut, iris, i, performance.now());
+        const bl = cut === 'smoke' ? (1 - iris) * 18 : 0;
+        p.f.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px) brightness(${(0.6 + 0.4 * iris).toFixed(2)})` : '';
+      }
+      p.a = vis * (i > 0 && cut !== 'smoke' ? iris : 1);
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
       if (vis <= 0.001) return;
       const k = ease(clamp(t + 0.1, 0, 1.2) / 1.2);
+      const ex = i === N - 1 ? 0 : band(t, 0.74, 1.08), [ox, oy, os] = p.out || [0, 0, 0];
+      if (p.credit) p.credit.style.opacity = (1 - band(t, 0.8, 0.95)).toFixed(3);
       p.lays.forEach((l, j) => {
         const [s0, s1, x0, x1, y0, y1] = p.mv[j];
-        l.style.transform = `translate3d(${(x0 + (x1 - x0) * k).toFixed(2)}%, ${(y0 + (y1 - y0) * k).toFixed(2)}%, 0) scale(${(s0 + (s1 - s0) * k).toFixed(4)})`;
+        let x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, sc = s0 + (s1 - s0) * k;
+        const nx = cutOf(i + 1), e2 = ex * ex;
+        if (j === 0) {
+          const [mx, my] = moonOf(p);
+          l.style.transformOrigin = nx === 'moon' ? `${mx}% ${my}%` : nx === 'burn' ? '50% 100%' : '50% 50%';
+          if (nx === 'moon') sc *= 1 + 0.35 * e2;
+          else if (nx === 'slash') { x -= 7 * ex; sc *= 1 + 0.06 * ex; }
+          else if (nx === 'gates') sc *= 1 + 0.3 * e2;
+          else if (nx === 'burn') { sc *= 1 + 0.08 * ex; x += Math.sin(performance.now() / 45) * 0.25 * ex; }
+          else if (nx === 'smoke') { y -= 5 * ex; sc *= 1 + 0.05 * ex; }
+        } else { x += ox * ex; y += oy * ex; sc *= 1 + os * ex + (nx === 'moon' || nx === 'gates' ? 0.35 : 0.12) * e2; }
+        l.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       });
       if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
       const n = p.words.length;
@@ -119,8 +163,25 @@
         w.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
       });
     });
+    // the light at the edge of the cut: a ring of moonlight, a gold spear line, the bright seams of the doors
+    const c = Math.floor(P + 0.16), tc = P - c, live = c > 0 && c < N && tc > -0.16 && tc < 0.08;
+    const r = live ? band(tc, -0.16, 0.08) : 0, a = live ? Math.sin(Math.PI * Math.min(1, r * 1.15)) : 0, cut = live ? cutOf(c) : '';
+    burnCut = cut === 'burn' ? a : 0;
+    if (cut === 'moon') {
+      const R = r * Math.hypot(innerWidth, innerHeight) * 1.05, [mx, my] = moonOf(parts[c - 1]);
+      ring.style.cssText = `opacity:${a.toFixed(3)};width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${mx}%;top:${my}%`;
+    } else ring.style.opacity = '0';
+    if (cut === 'slash') {
+      const e = -25 + 150 * r, ang = Math.atan2(0.24 * innerWidth, innerHeight) * 180 / Math.PI;
+      edges[0].style.cssText = `opacity:${a.toFixed(3)};left:${e}%;top:50%;height:160vh;transform:translate(-50%,-50%) rotate(${ang.toFixed(2)}deg)`;
+      edges[1].style.opacity = '0';
+    } else if (cut === 'gates') {
+      const g = 50 - 50 * r;
+      edges[0].style.cssText = `opacity:${a.toFixed(3)};left:${g}%;top:0;height:100%;transform:translateX(-50%)`;
+      edges[1].style.cssText = `opacity:${a.toFixed(3)};left:${100 - g}%;top:0;height:100%;transform:translateX(-50%)`;
+    } else edges.forEach((e) => { e.style.opacity = '0'; });
     // how much fire is on stage now, for the embers and the flicker
-    fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0);
+    fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0) + burnCut * 0.8;
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));
     // the manifesto down the side: each article lights as its frame arrives and stays lit
     stage.style.setProperty('--idx', (1 - band(P, N - 0.95, N - 0.75)).toFixed(3));
@@ -132,17 +193,91 @@
   let W = 0, H = 0, dpr = 1;
   const size = () => { dpr = Math.min(1.5, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   const spawn = () => sparks.push({ x: Math.random() * W, y: H + 10, vx: (Math.random() - 0.5) * 0.4, vy: -(0.6 + Math.random() * 1.6), r: Math.random() < 0.9 ? 0.6 + Math.random() * 1.4 : 1.8 + Math.random() * 1.6, life: 0, max: 180 + Math.random() * 260, ph: Math.random() * 6.28 });
+  // the small life in each picture: the moon's haze, torches and candles that flicker, glitter on the sea,
+  // wind, snow, drifting dust and mist. Points are given in the painting's own coordinates (data-lights,
+  // data-glitter, % of the 16:9 frame) and mapped onto the screen through the layer's current box, so they
+  // stay on their torch while the picture pushes in; data-m0 is where the phone crop starts (px of 3840).
+  const pts = (v) => (v ? v.split(',').map((s) => s.trim().split(/\s+/).map(Number)) : []);
+  parts.forEach((p) => {
+    const d = p.f.dataset;
+    p.fx = (d.fx || '').split(/\s+/).filter(Boolean); p.lights = pts(d.lights); p.glit = pts(d.glitter); p.m0 = +(d.m0 || 0);
+    p.motes = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), v: 0.2 + Math.random() * 0.6, r: 0.5 + Math.random() * 1.3, ph: Math.random() * 6.3 }));
+  });
+  const toScreen = (p, x, y) => {
+    const l = p.lays[0], im = l.querySelector('img'); if (!im || !im.naturalWidth) return null;
+    const r = l.getBoundingClientRect(), sr = stage.getBoundingClientRect(), iw = im.naturalWidth, ih = im.naturalHeight;
+    const mob = iw < ih;   // the phone crop: a 1420 px wide slice of the 3840 px painting, from m0
+    let fx = x / 100, fy = y / 100;
+    if (mob) fx = (fx * 3840 - p.m0) / 1420;
+    const s = Math.max(r.width / iw, r.height / ih), at = (getComputedStyle(p.f).getPropertyValue('--at') || '50% 50%').trim().split(/\s+/).map((v) => parseFloat(v) / 100);
+    return [r.left - sr.left + (r.width - iw * s) * (at[0] || 0.5) + fx * iw * s, r.top - sr.top + (r.height - ih * s) * (at[1] || 0.5) + fy * ih * s, s * iw / 2560];
+  };
+  const drawFx = (now, dt) => {
+    parts.forEach((p, i) => {
+      const a = p.a || 0; if (a < 0.01) return;
+      // the moon breathes: a soft halo that swells and fades
+      const m = toScreen(p, ...(p.moon));
+      if (m) {
+        const R = 160 * m[2] * (1 + 0.06 * Math.sin(now / 1300 + i));
+        const g = cx.createRadialGradient(m[0], m[1], R * 0.25, m[0], m[1], R * 1.6);
+        g.addColorStop(0, `rgba(247,243,234,${(0.24 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(247,243,234,0)');
+        cx.fillStyle = g; cx.fillRect(m[0] - R * 1.6, m[1] - R * 1.6, R * 3.2, R * 3.2);
+      }
+      // torches and candles: a warm glow that flickers, each on its own beat
+      p.lights.forEach(([x, y, k = 1], n) => {
+        const q = toScreen(p, x, y); if (!q) return;
+        const f = 0.7 + 0.18 * Math.sin(now / 90 + n * 1.7) + 0.12 * Math.sin(now / 37 + n * 3.1);
+        const R = 70 * k * q[2] * f;
+        const g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R);
+        g.addColorStop(0, `rgba(255,214,140,${(0.75 * a * f).toFixed(3)})`); g.addColorStop(0.35, `rgba(255,160,70,${(0.3 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(255,140,60,0)');
+        cx.fillStyle = g; cx.fillRect(q[0] - R, q[1] - R, R * 2, R * 2);
+      });
+      // glitter on the water under the moon
+      p.glit.forEach(([x, y, w = 14]) => {
+        const q = toScreen(p, x, y); if (!q) return;
+        const span = w / 100 * 2560 * q[2];
+        for (let n = 0; n < 18; n++) {
+          const tw = Math.sin(now / 260 + n * 7.3) * Math.sin(now / 610 + n * 2.1); if (tw < 0.4) continue;
+          const px = q[0] + (((n * 0.618) % 1) - 0.5) * span, py = q[1] + (((n * 0.382) % 1) - 0.5) * span * 0.18;
+          cx.fillStyle = `rgba(247,243,234,${(a * (tw - 0.4) * 1.2).toFixed(3)})`; cx.fillRect(px, py, 6 + n % 5 * 2, 1.4);
+        }
+      });
+      p.motes.forEach((d) => {
+        if (p.fx.includes('snow')) {
+          d.y += 0.0016 * d.v * dt; d.x += 0.0011 * d.v * dt + Math.sin(now / 900 + d.ph) * 0.0003;
+          if (d.y > 1) { d.y = -0.02; d.x = Math.random(); } if (d.x > 1) d.x = 0;
+          cx.fillStyle = `rgba(247,243,234,${(0.7 * a).toFixed(3)})`; cx.beginPath(); cx.arc(d.x * W, d.y * H, d.r * 2, 0, 6.283); cx.fill();
+        } else if (p.fx.includes('wind')) {
+          d.x += 0.004 * d.v * dt; if (d.x > 1.1) { d.x = -0.1; d.y = Math.random(); }
+          cx.strokeStyle = `rgba(247,243,234,${(0.22 * a * d.v).toFixed(3)})`; cx.lineWidth = 1;
+          cx.beginPath(); cx.moveTo(d.x * W, d.y * H * 0.7); cx.lineTo(d.x * W + 60 * d.v, d.y * H * 0.7 - 4); cx.stroke();
+        } else if (p.fx.includes('motes')) {
+          d.y -= 0.00025 * d.v * dt; d.x += Math.sin(now / 2000 + d.ph) * 0.0002 * dt; if (d.y < 0) d.y = 1;
+          cx.fillStyle = `rgba(255,236,190,${(0.6 * a * (0.5 + 0.5 * Math.sin(now / 700 + d.ph))).toFixed(3)})`; cx.fillRect(d.x * W, d.y * H, d.r * 1.6, d.r * 1.6);
+        }
+      });
+      // low mist that drifts across the bottom of the picture
+      if (p.fx.includes('mist')) for (let n = 0; n < 3; n++) {
+        const x = ((now / (40000 + n * 9000) + n * 0.37) % 1.4 - 0.2) * W, y = H * (0.62 + n * 0.07), rx = W * 0.45, ry = H * 0.07;
+        const g = cx.createRadialGradient(x, y, 0, x, y, rx);
+        g.addColorStop(0, `rgba(200,214,236,${(0.1 * a).toFixed(3)})`); g.addColorStop(1, 'rgba(200,214,236,0)');
+        cx.save(); cx.translate(x, y); cx.scale(1, ry / rx); cx.translate(-x, -y); cx.fillStyle = g; cx.fillRect(x - rx, y - rx, rx * 2, rx * 2); cx.restore();
+      }
+    });
+  };
   let last = 0;
   const tick = (now) => {
     requestAnimationFrame(tick);
     if (!on) return;
     parts.forEach((p, i) => { if (p.rig && +p.f.style.opacity > 0.001) p.rig.draw(now, P - i); });
     const dt = Math.min(2, (now - last) / 16.7 || 1); last = now;
+    if (burnCut > 0) draw();
     // flicker of the firelight
     glow.style.opacity = (fire * (0.55 + 0.25 * Math.sin(now / 130) * Math.sin(now / 370) + 0.1 * Math.random())).toFixed(3);
     const want = Math.round(fire * 140);
     for (let k = 0; k < 4 && sparks.length < want; k++) spawn();
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over'; drawFx(now, dt);
     cx.globalCompositeOperation = 'lighter';
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.life += dt; s.ph += 0.03 * dt;
