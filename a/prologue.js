@@ -1,4 +1,4 @@
-/* The prologue: the Iliad told in old paintings, one frame per scroll step, before "I build software for".
+/* The prologue: the Iliad told in poster frames, one frame per scroll step, before "I build software for".
    The stage is pinned while the section scrolls past; each frame pushes in slowly and pans, its words rise out
    of blur one by one and lift away, embers drift up over the fire frames, and the last frame clears to the
    cream of the hero. Without JavaScript, or with reduced motion, the frames simply stand one under another. */
@@ -76,7 +76,14 @@
     f, lays: [...f.querySelectorAll('.lay')], imgs: [...f.querySelectorAll('img')], mv: [path(f.dataset.bg), path(f.dataset.fg)],
     rig: f.querySelector('canvas.rig') ? makeRig(f.querySelector('canvas.rig')) : null, sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
     words: [...f.querySelectorAll('.w, .pro-cap > :not([data-words])')],
+    moon: (f.dataset.moon || '50 12').split(' ').map(Number), moonm: f.dataset.moonm ? f.dataset.moonm.split(' ').map(Number) : null,
+    credit: f.querySelector('.pro-credit'), out: f.dataset.out ? f.dataset.out.split(' ').map(Number) : null,
   }));
+  // the cut between frames goes through the moon, which hangs over every scene: the camera flies into the
+  // moon of one frame while its hero finishes his move toward us, and the next frame opens out of that moon
+  // as a widening circle with a ring of moonlight at its edge
+  const ring = document.createElement('div'); ring.className = 'pro-ring'; stage.append(ring);
+  const moonOf = (p) => (innerWidth / innerHeight < 0.8 ? (p.moonm || [50, 12]) : p.moon);
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const ease = (t) => t * t * (3 - 2 * t);
@@ -98,16 +105,26 @@
   const draw = () => {
     parts.forEach((p, i) => {
       const t = P - i;                       // 0..1 while this frame is the one on stage
-      const vin = i === 0 ? 1 : band(t, -0.12, 0.1);
-      const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 0.9, 1.1);
+      const iris = i === 0 ? 1 : band(t, -0.16, 0.08);
+      const vin = i === 0 || t > -0.16 ? 1 : 0;
+      const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 1.06, 1.1);
       const vis = vin * vout;
+      if (i > 0) {
+        const [mx, my] = moonOf(parts[i - 1]);
+        p.f.style.clipPath = iris >= 1 ? 'none' : `circle(${(iris * Math.hypot(innerWidth, innerHeight) * 1.05).toFixed(1)}px at ${mx}% ${my}%)`;
+      }
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
       if (vis <= 0.001) return;
       const k = ease(clamp(t + 0.1, 0, 1.2) / 1.2);
+      const ex = i === N - 1 ? 0 : band(t, 0.74, 1.08), [ox, oy, os] = p.out || [0, 0, 0];
+      if (p.credit) p.credit.style.opacity = (1 - band(t, 0.8, 0.95)).toFixed(3);
       p.lays.forEach((l, j) => {
         const [s0, s1, x0, x1, y0, y1] = p.mv[j];
-        l.style.transform = `translate3d(${(x0 + (x1 - x0) * k).toFixed(2)}%, ${(y0 + (y1 - y0) * k).toFixed(2)}%, 0) scale(${(s0 + (s1 - s0) * k).toFixed(4)})`;
+        let x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, sc = s0 + (s1 - s0) * k;
+        if (j === 0) { const [mx, my] = moonOf(p); l.style.transformOrigin = `${mx}% ${my}%`; sc *= 1 + 0.35 * ex * ex; }
+        else { x += ox * ex; y += oy * ex; sc *= 1 + os * ex + 0.35 * ex * ex; }
+        l.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       });
       if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
       const n = p.words.length;
@@ -119,6 +136,12 @@
         w.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
       });
     });
+    // the ring of moonlight around the opening circle
+    const c = Math.floor(P + 0.16), tc = P - c;
+    if (c > 0 && c < N && tc > -0.16 && tc < 0.08) {
+      const r = band(tc, -0.16, 0.08), R = r * Math.hypot(innerWidth, innerHeight) * 1.05, [mx, my] = moonOf(parts[c - 1]);
+      ring.style.cssText = `opacity:${Math.sin(Math.PI * Math.min(1, r * 1.15)).toFixed(3)};width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${mx}%;top:${my}%`;
+    } else ring.style.opacity = '0';
     // how much fire is on stage now, for the embers and the flicker
     fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0);
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));

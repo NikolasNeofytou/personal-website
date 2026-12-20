@@ -2040,3 +2040,7 @@ body.in-pro .nav ul a { opacity: .8; }
 .pro-idx li b { color: rgba(143, 176, 214, calc(.35 + .65 * var(--on))); }
 .pro-idx li::after { background: #8fb0d6; }
 @media (max-width: 700px) { .pro-pop { height: 32px; gap: 9px; padding: 0 12px 0 9px; } .pro-pop .sym { width: 18px; height: 18px; } .pro-pop .wm { width: 84px; height: 11px; } .pro-credit { max-width: 52%; } }
+
+/* the moon cut between prologue frames */
+.pro-ring { position: absolute; z-index: 3; pointer-events: none; opacity: 0; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid rgba(247, 243, 234, .9); box-shadow: 0 0 40px 10px rgba(247, 243, 234, .45), inset 0 0 60px 14px rgba(247, 243, 234, .35); }
