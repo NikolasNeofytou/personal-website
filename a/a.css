@@ -2024,3 +2024,7 @@ body.in-pro .nav ul a { opacity: .8; }
 @media (max-width: 900px) { .pro-idx { top: auto; bottom: auto; top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
   .pro-idx li { padding: 0; gap: 0; } .pro-idx li span, .pro-idx li::after { display: none; } .pro-idx li { font-size: 0; letter-spacing: 0; } .pro-idx li b { width: auto; font-size: 13px; } }
 .pro-cap .l.sm { font-size: clamp(24px, 2.8vw, 38px); margin-top: var(--s3); }
+.pro-cap .vg { font: italic 400 clamp(22px, 2.4vw, 32px)/1.2 var(--display); color: #f1dcb8; margin: 0; }
+.pro-cap .by + .big { margin-top: var(--s4, 32px); }
+.pro-idx { opacity: calc(var(--idx, 1) * (1 - var(--clear, 0))); }
+.pro-cap .big.m { font-size: clamp(44px, 6vw, 104px); }

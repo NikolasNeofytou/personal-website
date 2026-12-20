@@ -123,6 +123,7 @@
     fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0);
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));
     // the manifesto down the side: each article lights as its frame arrives and stays lit
+    stage.style.setProperty('--idx', (1 - band(P, N - 0.95, N - 0.75)).toFixed(3));
     idx.forEach((li, i) => { li.style.setProperty('--on', band(P - i, 0.1, 0.35).toFixed(3)); li.classList.toggle('now', P - i > 0.1 && P - i < 1.05); });
   };
 
