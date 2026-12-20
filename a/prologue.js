@@ -86,6 +86,7 @@
   const rigs = () => parts.filter((p) => p.rig);
   const startRigs = () => rigs().forEach((p) => { p.rig.size(); p.rig.start(); });
   if (document.readyState === 'complete') setTimeout(startRigs, 400); else addEventListener('load', () => setTimeout(startRigs, 400));
+  const idx = [...stage.querySelectorAll('.pro-idx li')];
   let P = 0, fire = 0, on = false;
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
@@ -121,6 +122,8 @@
     // how much fire is on stage now, for the embers and the flicker
     fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0);
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));
+    // the manifesto down the side: each article lights as its frame arrives and stays lit
+    idx.forEach((li, i) => { li.style.setProperty('--on', band(P - i, 0.1, 0.35).toFixed(3)); li.classList.toggle('now', P - i > 0.1 && P - i < 1.05); });
   };
 
   // embers: a few hundred sparks that rise, sway and die; denser when a frame is burning

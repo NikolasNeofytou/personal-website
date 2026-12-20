@@ -2013,3 +2013,13 @@ body.in-pro .nav .me, body.in-pro .nav ul a { color: #f3e6cf; }
 body.in-pro .nav ul a { opacity: .8; }
 .pro + .hero { position: relative; }
 @media (max-aspect-ratio: 4/5) { .pro-cap .big { white-space: normal; font-size: clamp(46px, 15vw, 80px); } }
+/* the manifesto down the side of the prologue: one article per frame, lit as it arrives */
+.pro-idx { position: absolute; z-index: 3; left: clamp(20px, 3.4vw, 56px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; opacity: calc(1 - var(--clear, 0)); pointer-events: none; }
+.pro-idx li { --on: 0; display: flex; align-items: baseline; gap: 14px; font: 500 12px/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: rgba(248, 236, 216, calc(.22 + .5 * var(--on))); padding: 11px 0; transition: color .3s; }
+.pro-idx li b { width: 2.4em; font: 400 15px/1 var(--display); letter-spacing: .08em; color: rgba(217, 168, 106, calc(.3 + .7 * var(--on))); }
+.pro-idx li::after { content: ''; height: 1px; width: calc(28px * var(--on)); background: #d9a86a; align-self: center; }
+.pro-idx li.now { color: #f8ecd8; }
+.pro-cap .k + .big { margin-top: 0; }
+.pro-cap .big + .en { margin-top: var(--s3); }
+@media (max-width: 900px) { .pro-idx { top: auto; bottom: auto; top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
+  .pro-idx li { padding: 0; gap: 0; } .pro-idx li span, .pro-idx li::after { display: none; } .pro-idx li { font-size: 0; letter-spacing: 0; } .pro-idx li b { width: auto; font-size: 13px; } }
