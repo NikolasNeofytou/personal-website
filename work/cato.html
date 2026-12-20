@@ -145,6 +145,34 @@
 
 .ca-page .figures b { font-family: var(--mono); font-weight: 600; letter-spacing: -.05em; font-size: clamp(56px, 8vw, 104px); }
 
+/* how it's built: the decision records */
+.ca-adr .track { height: 640svh; }
+.ca-adr .sub { margin: var(--s2) 0 0; color: var(--mu); max-width: 34ch; font-size: 17px; }
+.ca-adr .caps { height: 3em; } .ca-adr .caps li { font: 500 14px/1.4 var(--mono) !important; color: var(--ac) !important; }
+.ca-adr .stage { position: relative; width: min(560px, 44vw); height: min(560px, 74svh); }
+.ca-adr .adr { position: absolute; inset: 0; margin: auto 0; height: max-content; background: var(--pn); border: 1px solid var(--ln2); border-radius: 6px; padding: 24px 26px 22px; box-shadow: 0 22px 48px -28px rgba(20,24,29,.5);
+  opacity: 0; transform: translateY(24px) rotate(.6deg); transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.ca-adr[data-step="0"] .a0 { opacity: 1; transform: none; }
+.ca-adr[data-step="1"] .a1 { opacity: 1; transform: none; }
+.ca-adr[data-step="2"] .a2 { opacity: 1; transform: none; }
+.ca-adr[data-step="3"] .a3 { opacity: 1; transform: none; }
+.ca-adr[data-step="4"] .a4 { opacity: 1; transform: none; }
+.ca-adr[data-step="5"] .a5 { opacity: 1; transform: none; }
+.ca-adr .adr h3 { margin: 0; padding-bottom: 12px; border-bottom: 1.5px solid var(--k); font: 600 22px/1.2 'IBM Plex Sans', var(--ui); letter-spacing: -.02em; }
+.ca-adr .big { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 16px; }
+.ca-adr .big b { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--mono); letter-spacing: -.04em; color: var(--fl); white-space: nowrap; }
+.ca-adr .big span { font: 12px/1.4 var(--mono); color: var(--mu); }
+.ca-adr dl { margin: 0; display: grid; gap: 10px; }
+.ca-adr dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; border-top: 1px solid var(--ln); padding-top: 10px; }
+.ca-adr dt { font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dm); padding-top: 3px; }
+.ca-adr dd { margin: 0; font-size: 15px; line-height: 1.45; }
+@media (max-width: 860px) {
+  .ca-adr .sub { display: none; } .ca-adr .caps { height: 2.6em; }
+  .ca-adr .stage { width: 100%; height: 62svh; }
+  .ca-adr .adr { padding: 16px 16px 14px; } .ca-adr .adr h3 { font-size: 18px; padding-bottom: 8px; }
+  .ca-adr .big { margin: 10px 0 10px; } .ca-adr dl { gap: 6px; } .ca-adr dl div { grid-template-columns: 1fr; gap: 2px; padding-top: 6px; } .ca-adr dd { font-size: 13.5px; }
+}
+
 @media (max-width: 860px) {
   .ca-film .ca-mk { left: 34px; bottom: auto; top: 96px; }
   .ca-film .title { left: 34px; right: 34px; bottom: 48px; text-align: left; }
@@ -297,30 +325,42 @@
 
 <section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
   <details class="curious"><summary>For the curious</summary><div class="body">
-    <dl><dt>Made by</dt><dd>Nikolas Neofytou, with Claude Code, July to September 2026, during an internship at SignalGeneriX, Limassol</dd>
+    <dl><dt>Made by</dt><dd>Nikolas Neofytou, July to September 2026, during an internship at SignalGeneriX, Limassol</dd>
       <dt>Bench</dt><dd>A Siglent vector network analyser driven over LAN by its own SCPI driver, with a guarded capture server and an operator screen</dd>
       <dt>Grader</dt><dd>One HTML file that opens from disk: offline, nothing installed, no data leaves the bench</dd>
-      <dt>Care</dt><dd>17 versions in seven weeks, each planned and written down before it shipped; the instrument’s quirks measured and kept as runnable evidence</dd>
+      <dt>Care</dt><dd>17 versions in seven weeks, 22 written decisions, and every quirk of the instrument measured and kept as a runnable probe</dd>
       <dt>Status</dt><dd>Used on real batches at the bench. Private: it belongs to the bench it was built for, and I walk through it on request</dd></dl>
     <p><a href="mailto:nikolas@nikolasneofytou.com?subject=Walkthrough%3A%20Cato">Ask for a walkthrough ›</a></p>
   </div></details>
 </div></section>
 
-<!-- lapse -->
-<section class="screen paper lapse" data-band="paper" aria-labelledby="lapse"><div class="wrap">
-  <p class="for">How it was made</p>
-  <h2 id="lapse">210 commits over 7 weeks.</h2>
-  <figure class="tl" data-first="2026-07-16" data-last="2026-09-03">
-    <p class="clock" aria-hidden="true"><b data-day>3 Sep 2026</b> <span data-count>210</span> commits</p>
-    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Commits per day from 16 Jul 2026 to 3 Sep 2026: 8 by hand, 202 with Claude Code.">
-      <line x1="0" x2="1000" y1="196.5" y2="196.5"/>
-      <g data-d="2026-07-16" data-n="1"><rect class="h" x="0.00" y="190.7" width="18.00" height="5.3"/></g><g data-d="2026-07-17" data-n="4"><rect class="c" x="20.00" y="174.8" width="18.00" height="21.2"/></g><g data-d="2026-07-22" data-n="4"><rect class="c" x="120.00" y="174.8" width="18.00" height="21.2"/></g><g data-d="2026-07-24" data-n="2"><rect class="c" x="160.00" y="185.4" width="18.00" height="10.6"/></g><g data-d="2026-07-25" data-n="11"><rect class="c" x="180.00" y="137.8" width="18.00" height="58.2"/></g><g data-d="2026-07-27" data-n="18"><rect class="c" x="220.00" y="100.7" width="18.00" height="95.3"/></g><g data-d="2026-07-28" data-n="9"><rect class="c" x="240.00" y="148.4" width="18.00" height="47.6"/></g><g data-d="2026-07-29" data-n="2"><rect class="c" x="260.00" y="185.4" width="18.00" height="10.6"/></g><g data-d="2026-07-30" data-n="9"><rect class="c" x="280.00" y="148.4" width="18.00" height="47.6"/></g><g data-d="2026-07-31" data-n="2"><rect class="c" x="300.00" y="185.4" width="18.00" height="10.6"/></g><g data-d="2026-08-01" data-n="11"><rect class="c" x="320.00" y="137.8" width="18.00" height="58.2"/></g><g data-d="2026-08-02" data-n="27"><rect class="h" x="340.00" y="190.7" width="18.00" height="5.3"/><rect class="c" x="340.00" y="53.1" width="18.00" height="137.6"/></g><g data-d="2026-08-03" data-n="18"><rect class="c" x="360.00" y="100.7" width="18.00" height="95.3"/></g><g data-d="2026-08-04" data-n="34"><rect class="h" x="380.00" y="180.1" width="18.00" height="15.9"/><rect class="c" x="380.00" y="16.0" width="18.00" height="164.1"/></g><g data-d="2026-08-05" data-n="4"><rect class="h" x="400.00" y="180.1" width="18.00" height="15.9"/><rect class="c" x="400.00" y="174.8" width="18.00" height="5.3"/></g><g data-d="2026-08-06" data-n="2"><rect class="c" x="420.00" y="185.4" width="18.00" height="10.6"/></g><g data-d="2026-08-21" data-n="30"><rect class="c" x="720.00" y="37.2" width="18.00" height="158.8"/></g><g data-d="2026-08-27" data-n="4"><rect class="c" x="840.00" y="174.8" width="18.00" height="21.2"/></g><g data-d="2026-08-28" data-n="3"><rect class="c" x="860.00" y="180.1" width="18.00" height="15.9"/></g><g data-d="2026-09-02" data-n="10"><rect class="c" x="960.00" y="143.1" width="18.00" height="52.9"/></g><g data-d="2026-09-03" data-n="5"><rect class="h" x="980.00" y="180.1" width="18.00" height="15.9"/><rect class="c" x="980.00" y="169.5" width="18.00" height="10.6"/></g>
-    </svg>
-    <div class="ends"><span>16 Jul 2026</span><span>3 Sep 2026</span></div>
-    <figcaption><span class="k h"></span>By hand 8 <span class="k c"></span>With Claude Code 202<br>Every commit to Cato and Domitor, one column a day, played as a time-lapse. The blue ones were written with Claude Code, and say so in the commit.</figcaption>
-  </figure>
-</div></section>
-<!-- /lapse -->
+<section class="scene lt ca-adr" aria-labelledby="hb">
+  <div class="track" data-steps="6"><div class="sticky">
+    <div class="txt">
+      <p class="for">How it’s built</p>
+      <h2 id="hb">Twenty-two decisions, written down first.</h2>
+      <p class="sub">Each one records the call, what I turned down, and the measurement that settled it. Six of them:</p>
+      <ol class="caps">
+        <li data-k="0" class="on">1 of 6 · The file that passed with nothing plugged in.</li><li data-k="1">2 of 6 · Trust the readback, not the manual.</li><li data-k="2">3 of 6 · Never subtract the fixture.</li><li data-k="3">4 of 6 · Matched to each other, not to the middle.</li><li data-k="4">5 of 6 · No claim finer than the bench can make.</li><li data-k="5">6 of 6 · The feature that didn’t ship.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <article class="adr a0"><p class="eb"><span>Decision 004 · 16 Jul 2026</span><span>not reversible</span></p><h3>The file that passed with nothing plugged in.</h3>
+          <p class="big"><b>0.096 dB</b><span>the margin it passed by, measuring an empty fixture</span></p>
+          <dl><div><dt>The call</dt><dd>Refuse any capture that matches a known failure, loudly and by name. A refused capture is the system working.</dd></div><div><dt>Turned down</dt><dd>Warnings the operator can click past.</dd></div><div><dt>Evidence</dt><dd>The phase slope gave it away: 2.478 ns of delay is 490 mm of fixture, not a 945 mm cable.</dd></div></dl></article><article class="adr a1"><p class="eb"><span>Decision 003 · 16 Jul 2026</span><span>forced by the hardware</span></p><h3>Trust the readback, not the manual.</h3>
+          <p class="big"><b>3</b><span>errors found in the programming guide in one day</span></p>
+          <dl><div><dt>The call</dt><dd>A setting counts only once the instrument reads it back. Magnitude and phase come from one trace, read twice.</dd></div><div><dt>Turned down</dt><dd>The instrument’s error queue, which reports failures on commands that succeeded.</dd></div><div><dt>Evidence</dt><dd>One documented averaging command shuts the remote port down until the analyser is power-cycled.</dd></div></dl></article><article class="adr a2"><p class="eb"><span>Decision 002 · 16 Jul 2026</span><span>not reversible</span></p><h3>Never subtract the fixture.</h3>
+          <p class="big"><b>3.385 GHz</b><span>a resonance that moves when a cable goes in</span></p>
+          <dl><div><dt>The call</dt><dd>Use the fixture’s delay to check presence and length. Never use its trace.</dd></div><div><dt>Turned down</dt><dd>Capture minus fixture, the obvious fix.</dd></div><div><dt>Evidence</dt><dd>Mismatch doesn’t add. Put a cable in and the dip moves, so subtracting it creates artefacts instead of removing them.</dd></div></dl></article><article class="adr a3"><p class="eb"><span>Decision 006 · 24 Jul 2026</span><span>reversible</span></p><h3>Matched to each other, not to the middle.</h3>
+          <p class="big"><b>5.8°</b><span>apart, though each was within 3° of the reference</span></p>
+          <dl><div><dt>The call</dt><dd>Measure a group from a reference at its edge, so every cable matches every other and you can tell who leads and who lags.</dd></div><div><dt>Turned down</dt><dd>Distance from a central cable, which let −2.9° and +2.9° both pass.</dd></div><div><dt>Evidence</dt><dd>Found on the first real batch, before a single group was signed.</dd></div></dl></article><article class="adr a4"><p class="eb"><span>Decision 011 · 4 Aug 2026</span><span>not reversible</span></p><h3>No claim finer than the bench can make.</h3>
+          <p class="big"><b>±2.2°</b><span>what repeat sweeps showed the bench can tell apart</span></p>
+          <dl><div><dt>The call</dt><dd>No threshold may sit beneath the measured floor. The tool refuses a spec that asks for more.</dd></div><div><dt>Turned down</dt><dd>The “coincident” sign at 1.0°, already shipping: a claim four times finer than the measurement.</dd></div><div><dt>Evidence</dt><dd>Repeat sweeps showed the error is systematic, so averaging more sweeps buys no precision.</dd></div></dl></article><article class="adr a5"><p class="eb"><span>Decision 007 · 4 Aug 2026</span><span>closed by evidence</span></p><h3>The feature that didn’t ship.</h3>
+          <p class="big"><b>G2</b><span>the bench test that ended it</span></p>
+          <dl><div><dt>The call</dt><dd>Gate software calibration on a bench test before any of it was built.</dd></div><div><dt>Turned down</dt><dd>Building it first and finding out later.</dd></div><div><dt>Evidence</dt><dd>The analyser couldn’t support it, so it stopped at the gate, and the original method stood.</dd></div></dl></article>
+    </div>
+  </div></div>
+</section>
 
 <section class="peek"><p class="for">Next · For a relay module in the field</p><a href="/work/augur.html" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">Augur</span></a></section>
 </main>
@@ -333,5 +373,4 @@
 </div><p class="fine wrap">© 2026 Nikolas Neofytou. Cato was built at SignalGeneriX; the numbers here come from its own test batch, and its code stays private.</p></footer>
 
 <script src="/a/cato.js?v=20261220a" defer></script>
-<script src="/a/lapse.js?v=20261220a" defer></script>
 </body></html>
