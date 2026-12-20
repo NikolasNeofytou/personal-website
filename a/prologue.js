@@ -19,8 +19,13 @@
     el.textContent = '';
     words.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.append(s); if (i < words.length - 1) el.append(' '); });
   }));
+  // each frame has a painting (bg) and, where the figures were cut out of it, a figure layer (fg) that moves
+  // more than the painting behind it, so the scene has depth as you scroll: "s0 s1 x0 x1 y0 y1" = scale and
+  // translate (in %) at the start and the end of the frame
+  const path = (v) => (v || '1 1 0 0 0 0').split(/\s+/).map(Number);
   const parts = frames.map((f) => ({
-    f, img: f.querySelector('img'), pan: +(f.dataset.pan || 0), sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
+    f, lays: [...f.querySelectorAll('.lay')], imgs: [...f.querySelectorAll('img')], mv: [path(f.dataset.bg), path(f.dataset.fg)],
+    glint: f.querySelector('.glint'), sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
     words: [...f.querySelectorAll('.w, .pro-cap > :not([data-words])')],
   }));
 
@@ -45,9 +50,13 @@
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
       if (vis <= 0.001) return;
-      const k = clamp(t, -0.2, 1.2);
-      p.img.style.transform = `translate3d(${(p.pan * (k - 0.5) * 3).toFixed(2)}%, ${((0.5 - k) * 1.2).toFixed(2)}%, 0) scale(${(1.17 - 0.12 * k).toFixed(4)})`;
-      if (p.sweep) p.img.style.objectPosition = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : '';
+      const k = ease(clamp(t + 0.1, 0, 1.2) / 1.2);
+      p.lays.forEach((l, j) => {
+        const [s0, s1, x0, x1, y0, y1] = p.mv[j];
+        l.style.transform = `translate3d(${(x0 + (x1 - x0) * k).toFixed(2)}%, ${(y0 + (y1 - y0) * k).toFixed(2)}%, 0) scale(${(s0 + (s1 - s0) * k).toFixed(4)})`;
+      });
+      if (p.glint) { p.glint.style.setProperty('--g', clamp((t - 0.05) / 0.8).toFixed(3)); }
+      if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
       const n = p.words.length;
       p.words.forEach((w, j) => {
         const a = 0.1 + (j / Math.max(1, n)) * 0.3, rise = band(t, a, a + 0.14), lift = band(t, 0.76 + j * 0.004, 0.9);
