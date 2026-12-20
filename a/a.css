@@ -2101,5 +2101,5 @@ body.in-pro .nav ul a { opacity: .8; }
 @media (min-aspect-ratio: 4/5) { .pro-f.ink .pro-cap { text-shadow: 0 0 24px rgba(247,243,234,.95), 0 0 2px rgba(247,243,234,.8); }
   .pro-f[data-place] .pro-cap .big { font-size: clamp(40px, 5vw, 84px); white-space: normal; padding-left: 0; } }
 @media (min-aspect-ratio: 4/5) { .pro-f[data-place="c"] .pro-cap::before { inset: -45% -12%; background: radial-gradient(closest-side, rgba(3,9,22,.88), rgba(3,9,22,.55) 55%, transparent); }
-  .pro-f[data-place="c"] .lay img { filter: brightness(.82); } }
+  .pro-f[data-place="c"] .lay img { filter: brightness(.92); } }
 .pro-f.ink .lay + .lay img { filter: none; }
