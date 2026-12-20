@@ -2023,3 +2023,4 @@ body.in-pro .nav ul a { opacity: .8; }
 .pro-cap .big + .en { margin-top: var(--s3); }
 @media (max-width: 900px) { .pro-idx { top: auto; bottom: auto; top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
   .pro-idx li { padding: 0; gap: 0; } .pro-idx li span, .pro-idx li::after { display: none; } .pro-idx li { font-size: 0; letter-spacing: 0; } .pro-idx li b { width: auto; font-size: 13px; } }
+.pro-cap .l.sm { font-size: clamp(24px, 2.8vw, 38px); margin-top: var(--s3); }
