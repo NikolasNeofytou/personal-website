@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="canonical" href="https://nikolasneofytou.com/2026/"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2026, the year in work · Nikolas Neofytou</title>
+<meta name="description" content="Everything I built in 2026, in the order it happened: thirteen works and {{TOTAL}} commits, including Cato and Augur, two tools for the engineers at SignalGeneriX.">
+<meta property="og:title" content="2026, the year in work · Nikolas Neofytou"><meta property="og:description" content="Thirteen works and {{TOTAL}} commits, in the order they happened. Including Cato and Augur, built at SignalGeneriX."><meta property="og:type" content="article"><meta property="og:url" content="https://nikolasneofytou.com/2026/"><meta property="og:site_name" content="Nikolas Neofytou"><meta property="og:image" content="https://nikolasneofytou.com/assets/og/home.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2"><meta name="theme-color" content="#F7F3EA">
+<link rel="stylesheet" href="/a/a.css?v=20261220sk">
+<style>
+/* the year in work: page-only rules on top of the site's grammar */
+.yr-open { text-align: center; }
+.yr-open .yr { font: 400 clamp(120px, 26vw, 300px)/.85 var(--display); letter-spacing: -.02em; margin: 0; }
+.yr-open .promise { margin-top: var(--s3); }
+.yr-open .line { margin: var(--s3) auto 0; }
+.yr-figs, .yr-ch, .yr-page .close { min-height: auto; }
+.yr-lapse .months { position: relative; height: 18px; margin-top: var(--s1); font-size: 12px; color: var(--mute); }
+.yr-lapse .months span { position: absolute; top: 0; }
+.yr-lapse .ends { display: none; }
+.yr-works h2, .yr-sgx h2, .yr-ch h2 { font: 400 clamp(36px, 5vw, 60px)/1.05 var(--display); margin: 0 0 var(--s2); }
+.yr-works .line { margin-bottom: var(--s6); }
+.strip { list-style: none; margin: 0; padding: 0; }
+.strip li { border-top: 1px solid var(--line); }
+.strip li:last-child { border-bottom: 1px solid var(--line); }
+.strip a { display: grid; grid-template-columns: 250px 1fr 64px; gap: var(--s3); align-items: center; padding: 12px 0; text-decoration: none; }
+.strip a:hover .wn b { color: var(--c); }
+.strip .wn { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; }
+.strip .wn img, .strip .wn .ph { grid-row: span 2; width: 28px; height: 28px; border-radius: 7px; }
+.strip .wn .ph { display: grid; place-items: center; background: var(--c); color: #fff; font: 400 18px var(--display); }
+.strip .wn b { font: 400 22px/1.1 var(--display); }
+.strip .wn em { font: 600 10px var(--ui); letter-spacing: .12em; text-transform: uppercase; font-style: normal; color: var(--c); margin-left: 6px; vertical-align: 3px; }
+.strip .wn .f { font-size: 13px; color: var(--mute); grid-column: 2; }
+.strip .wk { display: grid; grid-template-columns: repeat(53, 1fr); gap: 2px; height: 22px; }
+.strip .wk i { border-radius: 2px; background: var(--line); opacity: .5; }
+.strip .wk i[style] { background: var(--c); opacity: calc(.18 + .82 * var(--a)); }
+.strip .n { text-align: right; font: 400 15px var(--ui); color: var(--mute); font-variant-numeric: tabular-nums; }
+.strip-axis { display: grid; grid-template-columns: 250px 1fr 64px; gap: var(--s3); margin-bottom: var(--s1); font-size: 12px; color: var(--mute); }
+.strip-axis .m { display: grid; grid-template-columns: repeat(12, 1fr); }
+.yr-ch .eras { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s4); margin-top: var(--s6); }
+.yr-ch .eras p.k { font: 600 12px var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin: 0 0 var(--s1); }
+.yr-ch .eras h3 { font: 400 26px/1.15 var(--display); margin: 0 0 var(--s1); }
+.yr-ch .eras p { margin: 0; color: var(--mute); font-size: 15px; }
+.yr-ch .eras a { color: var(--ink); }
+.yr-sgx .line { margin-bottom: var(--s8); }
+.yr-sgx .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); }
+.yr-sgx article { border-top: 1px solid rgba(247,243,234,.18); padding-top: var(--s4); }
+.yr-sgx .nm { font: 400 clamp(48px, 6vw, 72px)/1 var(--display); margin: 0; }
+.yr-sgx .pr { font: 400 italic 24px/1.25 var(--display); margin: var(--s2) 0 var(--s3); color: var(--cream); }
+.yr-sgx ul { margin: 0; padding: 0 0 0 1.1em; color: var(--night-mute); }
+.yr-sgx li { margin: 0 0 var(--s1); }
+.yr-sgx .rm { margin: var(--s3) 0 0; font-size: 15px; color: var(--night-mute); }
+.yr-sgx .rm i { color: var(--cream); }
+.yr-sgx dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: var(--s4) 0 0; }
+.yr-sgx dt { font: 400 clamp(32px, 4vw, 44px)/1 var(--display); color: var(--cream); }
+.yr-sgx dd { margin: 6px 0 0; font-size: 13px; color: var(--night-mute); }
+.yr-sgx .go { margin-top: var(--s4); font-size: 15px; }
+.yr-sgx .go a { color: var(--blue-on-dark); }
+.yr-sgx .fine { margin-top: var(--s8); font-size: 13px; color: var(--night-mute); max-width: 60ch; }
+@media (max-width: 860px) {
+  .strip a, .strip-axis { grid-template-columns: 1fr 48px; row-gap: 8px; }
+  .strip .wk { grid-column: 1 / -1; grid-row: 2; }
+  .strip .n { grid-row: 1; grid-column: 2; }
+  .strip-axis > span:first-child, .strip-axis > span:last-child { display: none; }
+  .strip-axis .m { grid-column: 1 / -1; }
+  .yr-ch .eras { grid-template-columns: 1fr 1fr; }
+  .yr-sgx .pair { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .yr-ch .eras { grid-template-columns: 1fr; } .strip-axis .m span:nth-child(even) { visibility: hidden; } }
+</style></head>
+<body class="yr-page">
+<nav class="nav" aria-label="Main"><a class="me" href="/"><img class="mk" src="/assets/favicon.svg" alt="" width="26" height="26">Nikolas Neofytou</a>
+  <ul><li><a href="/#work">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="/#about">About</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
+
+<main>
+<section class="screen dark yr-open" data-band="dark" aria-labelledby="t"><div class="wrap">
+  <p class="for">The year in work</p>
+  <h1 class="yr" id="t">2026</h1>
+  <p class="promise">Thirteen works. One year.</p>
+  <p class="line">Everything I built this year, in the order it happened: for riders, players, a theatre, a kitchen, my father on Sunday, and the engineers I worked beside at SignalGeneriX.</p>
+</div></section>
+
+<section class="screen yr-figs" aria-label="In numbers"><div class="wrap">
+  <div class="figures">
+    <div><b>{{TOTAL}}</b><span>commits, every one of them dated</span></div>
+    <div><b>13</b><span>works, from a bus app to a cable grader</span></div>
+    <div><b>{{NDAYS}}</b><span>days of the year with work on them</span></div>
+  </div>
+</div></section>
+
+<section class="screen paper lapse yr-lapse" data-band="paper" aria-labelledby="lapse"><div class="wrap">
+  <p class="for">How the year went</p>
+  <h2 id="lapse">Slow in winter. Then it caught.</h2>
+  <figure class="tl" data-first="2026-01-01" data-last="2026-12-20">
+    <p class="clock" aria-hidden="true"><b data-day>20 Dec 2026</b> <span data-count>{{TOTAL}}</span> commits</p>
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Commits per day through 2026, {{TOTAL}} in all, rising from a few a week in winter to over a hundred a day in the autumn. The busiest day was {{BUSY_D}}, with {{BUSY_N}}.">
+      <line x1="0" x2="1000" y1="196.5" y2="196.5"/>
+      {{COLS}}
+    </svg>
+    <div class="months" aria-hidden="true">{{TICKS}}</div>
+    <div class="ends"><span>1 Jan 2026</span><span>20 Dec 2026</span></div>
+    <figcaption>Every commit to every repository on my laptop this year, one column a day, played as a time-lapse. The busiest day was {{BUSY_D}}: {{BUSY_N}} commits, the week WisePrint went to the counter.</figcaption>
+  </figure>
+</div></section>
+
+<section class="screen yr-ch" aria-labelledby="ch"><div class="wrap">
+  <p class="for">Five chapters</p>
+  <h2 id="ch">One year, five rooms.</h2>
+  <div class="eras">
+    <div><p class="k">Jan · Feb</p><h3>The bus stop</h3><p><a href="/work/cinna.html">Cinna</a>, for riders waiting in the heat with no idea when the bus will come.</p></div>
+    <div><p class="k">Mar – Jun</p><h3>The pitch and the stage</h3><p><a href="/work/plutarch.html">Plutarch</a>, <a href="/work/ludi.html">Ludi</a>, and <a href="/work/aristophanes.html">Aristophanes</a> for my mother’s Lysistrata.</p></div>
+    <div><p class="k">Jul · Aug</p><h3>The bench</h3><p>An internship at SignalGeneriX, and two tools for the engineers there: <a href="#sgx">Cato and Augur</a>.</p></div>
+    <div><p class="k">Sep – Nov</p><h3>The counter</h3><p><a href="/work/wiseprint.html">WisePrint</a> at the till, <a href="/work/fons.html">fons</a>, <a href="/work/tiro.html">Tiro</a>, <a href="/work/vana.html">VANA</a> and <a href="/work/aiantas.html">Aiantas</a>.</p></div>
+    <div><p class="k">December</p><h3>The studio</h3><p><a href="/work/apelles.html">Apelles</a> paints for all of them, and this site puts them in one place.</p></div>
+  </div>
+</div></section>
+
+<section class="screen paper yr-works" data-band="paper" aria-labelledby="wks"><div class="wrap">
+  <p class="for">Week by week</p>
+  <h2 id="wks">Who I was building for, and when.</h2>
+  <p class="line">One square a week. The darker it is, the more I built that week.</p>
+  <div class="strip-axis" aria-hidden="true"><span></span><span class="m"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></span><span></span></div>
+  <ol class="strip">
+    {{ROWS}}
+  </ol>
+</div></section>
+
+<section class="screen dark yr-sgx" id="sgx" data-band="dark" aria-labelledby="sg"><div class="wrap">
+  <p class="for">Summer · SignalGeneriX, Limassol</p>
+  <h2 id="sg">Two tools for the bench.</h2>
+  <p class="line">At an RF and embedded company, on an ΙΔΕΚ scholarship. Not apps for the public: tools for the engineers beside me, who needed an instrument they could trust and a board that could decide for itself.</p>
+  <div class="pair">
+    <article aria-labelledby="cato">
+      <p class="for">For an engineer at the QA bench</p>
+      <h3 class="nm" id="cato">Cato</h3>
+      <p class="pr">A cable that looks right and isn’t never gets through.</p>
+      <ul>
+        <li>Grades each cable’s sweep from the analyser against the datasheet, and proposes the pairs that match in phase.</li>
+        <li>Its other half, Domitor, holds the instrument and refuses to write a file when nothing is connected, when the length disagrees with the label, or when a sweep repeats the last one.</li>
+        <li>Every record it signs carries a fingerprint, and it runs offline from a single file on the bench.</li>
+      </ul>
+      <p class="rm">Named for <i>Cato the Censor</i>, who audited the rolls and could not be bent. The tool refuses; that is the point.</p>
+      <dl><div><dt>17</dt><dd>versions in seven weeks</dd></div><div><dt>210</dt><dd>commits</dd></div><div><dt>0</dt><dd>files that look right and aren’t</dd></div></dl>
+      <p class="go"><a href="mailto:nikolas@nikolasneofytou.com?subject=Walkthrough%3A%20Cato">Private · ask for a walkthrough ›</a></p>
+    </article>
+    <article aria-labelledby="augur">
+      <p class="for">For a relay module in the field</p>
+      <h3 class="nm" id="augur">Augur</h3>
+      <p class="pr">A relay that knows where it is.</p>
+      <ul>
+        <li>Decodes GNSS on the module itself and switches a relay from a geofence, with no computer in the chain.</li>
+        <li>Builds and flashes the board from the command line: the same bytes the vendor’s IDE would write, and no clicks simulated.</li>
+        <li>A simulator shows the states that are hard to make on a bench: no fix, 100 m outside the fence, a lost link.</li>
+      </ul>
+      <p class="rm">Named for the Roman <i>augur</i>, who marked out his region of sky first and reported only what appeared inside it.</p>
+      <dl><div><dt>6</dt><dd>days, start to finish</dd></div><div><dt>97</dt><dd>fields the module publishes</dd></div><div><dt>81</dt><dd>of them declared and documented</dd></div></dl>
+      <p class="go"><a href="/work/augur.html">Read the case study ›</a></p>
+    </article>
+  </div>
+  <p class="fine">Both were built during my internship and belong to their bench. What’s here is what they do, not how; the code stays private.</p>
+</div></section>
+
+<section class="screen close" aria-labelledby="nx"><div class="wrap">
+  <p class="build">Next year, I build software for</p>
+  <h2 class="you" id="nx">you, next.</h2>
+  <p class="bio">If one of these is close to something you need, tell me. <a href="/contact/">Get in touch ›</a></p>
+</div></section>
+
+<section class="peek"><p class="for">Back to the work</p><a href="/#work" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">All the work</span></a></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="sig"><b>Nikolas Neofytou</b><span>Nicosia, Cyprus</span></div>
+  <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aiantas.html">Aiantas</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/vana.html">VANA</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a></nav>
+  <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href="/2026/">2026, the year in work</a><a href="/writing/memory-palace.html">Writing</a><a href="https://github.com/NikolasNeofytou">GitHub</a><a href="https://www.linkedin.com/in/nikolas-n-17078a201/">LinkedIn</a></nav>
+  <nav aria-label="Contact"><h3>Contact</h3><a href="/contact/">Get in touch</a><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
+</div><p class="fine wrap">© 2026 Nikolas Neofytou. Commit counts are from the repositories on my own laptop, merged and de-duplicated.</p></footer>
+
+<script src="/a/lapse.js?v=20261220a" defer></script>
+</body></html>
