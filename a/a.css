@@ -2037,3 +2037,5 @@ body.in-pro .nav ul a { opacity: .8; }
 .pro.pop .pro-idx li b { color: rgba(143, 193, 255, calc(.3 + .7 * var(--on))); }
 .pro.pop .pro-idx li::after { background: var(--blue-on-dark); }
 .pro.pop .pro-cap .big { font-size: clamp(42px, 6.4vw, 112px); letter-spacing: .1em; }
+.pro.pop .pro-cap .by + .l { margin-top: var(--s2); }
+.pro.pop .pro-cap .en + .by + .l { margin-top: var(--s3); }
