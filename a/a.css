@@ -1793,6 +1793,9 @@ footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
 .about-me { background: var(--paper); }
 .about-me .wrap { width: 100%; }
 .about-me h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: var(--s1) 0 0; }
+.about-me .joined { margin: var(--s6) 0 0; }
+.about-me .joined img { width: 100%; height: auto; }
+.about-me .joined figcaption { margin-top: var(--s2); font: 400 14px/1.4 var(--ui); color: var(--mute); }
 .about-me .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s8); margin-top: var(--s6); align-items: start; }
 .about-me .prose p { font: 400 clamp(19px, 1.6vw, 22px)/1.55 var(--display); margin: 0 0 var(--s3); }
 .about-me .essay { display: block; margin-top: var(--s4); padding: var(--s3); border-radius: 20px; background: var(--cream); text-decoration: none; border: 1px solid var(--line); }
