@@ -105,7 +105,7 @@
       const pts = teeth.map((d, n) => `${(n * 100 / 24).toFixed(1)}% ${(top + d + Math.sin(f + n) * 1.5).toFixed(1)}%`);
       return `polygon(0 100%, ${pts.join(', ')}, 100% 100%)`;
     }
-    if (cut === 'smoke') return 'none';
+    if (cut === 'smoke' || cut === 'rise' || cut === 'cloud') return 'none';
     const [mx, my] = moonOf(parts[i - 1]);
     return `circle(${(r * Math.hypot(innerWidth, innerHeight) * 1.05).toFixed(1)}px at ${mx}% ${my}%)`;
   };
@@ -119,7 +119,8 @@
   const startRigs = () => rigs().forEach((p) => { p.rig.size(); p.rig.start(); });
   if (document.readyState === 'complete') setTimeout(startRigs, 400); else addEventListener('load', () => setTimeout(startRigs, 400));
   const idx = [...stage.querySelectorAll('.pro-idx li')];
-  let P = 0, fire = 0, on = false, burnCut = 0;
+  let P = 0, fire = 0, on = false, burnCut = 0, riseAt = null, cloudAt = null;
+  const alts = parts.map((p) => +(p.f.dataset.alt || 0)), altV = stage.querySelector('.pro-alt .v b'), eagle = stage.querySelector('.pro-eagle');
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
@@ -131,8 +132,8 @@
   const draw = () => {
     parts.forEach((p, i) => {
       const t = P - i;                       // 0..1 while this frame is the one on stage
-      const cut = cutOf(i), iris = i === 0 ? 1 : band(t, -0.16, 0.08);
-      const vin = i === 0 ? 1 : cut === 'smoke' ? iris : t > -0.16 ? 1 : 0;
+      const cut = cutOf(i), w0 = cut === 'cloud' ? -0.34 : -0.16, iris = i === 0 ? 1 : band(t, w0, cut === 'cloud' ? 0.1 : 0.08);
+      const vin = i === 0 ? 1 : cut === 'smoke' ? iris : cut === 'cloud' ? band(t, -0.17, -0.08) : t > w0 ? 1 : 0;
       const vout = i === N - 1 ? 1 - band(t, 0.86, 1) : 1 - band(t, 1.06, 1.1);
       const vis = vin * vout;
       if (i > 0) {
@@ -140,7 +141,12 @@
         const bl = cut === 'smoke' ? (1 - iris) * 18 : 0;
         p.f.style.filter = bl > 0.3 ? `blur(${bl.toFixed(1)}px) brightness(${(0.6 + 0.4 * iris).toFixed(2)})` : '';
       }
-      p.a = vis * (i > 0 && cut !== 'smoke' ? iris : 1);
+      // the climb: a 'rise' frame comes down from above while the one below sinks away, as if the camera
+      // climbed the mountain; the frame going out sinks slower than the new one comes in
+      let ty = i > 0 && cut === 'rise' ? -(1 - iris) * 100 : 0;
+      if (i < N - 1 && cutOf(i + 1) === 'rise') ty += band(t - 1, -0.16, 0.08) * 55;
+      p.f.style.transform = ty ? `translate3d(0, ${ty.toFixed(2)}%, 0)` : '';
+      p.a = vis * (i > 0 && cut !== 'smoke' && cut !== 'cloud' && cut !== 'rise' ? iris : 1);
       p.f.style.opacity = vis.toFixed(3);
       p.f.style.visibility = vis > 0.001 ? 'visible' : 'hidden';
       if (vis <= 0.001) return;
@@ -163,6 +169,7 @@
         l.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
       });
       if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
+      p.f.style.setProperty('--capa', (band(t, 0.08, 0.3) * (1 - band(t, 0.74, 0.88))).toFixed(3));
       const n = p.words.length;
       p.words.forEach((w, j) => {
         const a = 0.1 + (j / Math.max(1, n)) * 0.3, rise = band(t, a, a + 0.14), lift = band(t, 0.76 + j * 0.004, 0.9);
@@ -176,6 +183,13 @@
     const c = Math.floor(P + 0.16), tc = P - c, live = c > 0 && c < N && tc > -0.16 && tc < 0.08;
     const r = live ? band(tc, -0.16, 0.08) : 0, a = live ? Math.sin(Math.PI * Math.min(1, r * 1.15)) : 0, cut = live ? cutOf(c) : '';
     burnCut = cut === 'burn' ? a : 0;
+    riseAt = cut === 'rise' ? [r, a] : null;
+    // the cloud layer you climb through: from the frame before a 'cloud' frame up into it
+    cloudAt = null;
+    parts.forEach((q, i) => { if (i && cutOf(i) === 'cloud') { const cr = band(P - i, -0.34, 0.1); if (cr > 0 && cr < 1) cloudAt = cr; } });
+    // the altitude on the side: it climbs while you pass from one stop to the next
+    const fi = Math.min(N - 1, Math.floor(P)), nx = Math.min(N - 1, fi + 1), al = alts[fi] + (alts[nx] - alts[fi]) * ease(clamp((P - fi - 0.6) / 0.5));
+    if (altV) { altV.textContent = (Math.round(al / 10) * 10 >= 2910 ? 2918 : Math.round(al / 10) * 10).toLocaleString('en-US'); stage.style.setProperty('--alt', (al / 2918).toFixed(4)); }
     if (cut === 'moon') {
       const R = r * Math.hypot(innerWidth, innerHeight) * 1.05, [mx, my] = moonOf(parts[c - 1]);
       ring.style.cssText = `opacity:${a.toFixed(3)};width:${(2 * R).toFixed(0)}px;height:${(2 * R).toFixed(0)}px;left:${mx}%;top:${my}%`;
@@ -192,6 +206,7 @@
     // how much fire is on stage now, for the embers and the flicker
     fire = parts.reduce((s, p) => s + p.fire * (+p.f.style.opacity || 0), 0) + burnCut * 0.8;
     stage.style.setProperty('--clear', band(P, N - 0.18, N).toFixed(3));
+    const cur = parts[Math.min(N - 1, Math.max(0, Math.floor(P + 0.1)))]; stage.dataset.place = cur.f.dataset.place || '';
     // the manifesto down the side: each article lights as its frame arrives and stays lit
     stage.style.setProperty('--idx', (1 - band(P, N - 0.95, N - 0.75)).toFixed(3));
     idx.forEach((li, i) => { li.style.setProperty('--on', band(P - i, 0.1, 0.35).toFixed(3)); li.classList.toggle('now', P - i > 0.1 && P - i < 1.05); });
@@ -221,7 +236,33 @@
     const s = Math.max(r.width / iw, r.height / ih), at = (getComputedStyle(p.f).getPropertyValue('--at') || '50% 50%').trim().split(/\s+/).map((v) => parseFloat(v) / 100);
     return [r.left - sr.left + (r.width - iw * s) * (at[0] || 0.5) + fx * iw * s, r.top - sr.top + (r.height - ih * s) * (at[1] || 0.5) + fy * ih * s, s * iw / 2560];
   };
+  // the sculptor's hammer: every strike throws chips of stone off the chisel (data-chips, a point in the
+  // painting); scrolling strikes, and while the page waits at the top he strikes now and then on his own
+  const chips = []; let strike = -1, flash = 0, lastStrike = 0, bolt = 0, lastP = 0;
+  const hit = (now) => {
+    const p = parts[0], c = p.f.dataset.chips; if (!c || (p.a || 0) < 0.05) return;
+    const q = toScreen(p, ...c.split(' ').map(Number)); if (!q) return;
+    lastStrike = now; flash = 1;
+    for (let n = 0; n < 22; n++) chips.push({ x: q[0], y: q[1], vx: 1 + Math.random() * 5, vy: -2 - Math.random() * 5, r: 1 + Math.random() * 3.2, rot: Math.random() * 6, life: 0, max: 50 + Math.random() * 40, s: q[2] });
+  };
   const drawFx = (now, dt) => {
+    if (P < 0.9) {
+      const k = Math.floor(P * 9);
+      if (k !== strike) { if (strike >= 0 && P > lastP) hit(now); strike = k; }
+      if (P < 0.12 && now - lastStrike > 2600) hit(now);
+    }
+    lastP = P;
+    if (flash > 0.01 && parts[0].f.dataset.chips) {
+      const q = toScreen(parts[0], ...parts[0].f.dataset.chips.split(' ').map(Number));
+      if (q) { const R = 90 * q[2] * (1 + flash); const g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.addColorStop(0, `rgba(255,240,205,${(0.7 * flash * (parts[0].a || 0)).toFixed(3)})`); g.addColorStop(1, 'rgba(255,240,205,0)'); cx.fillStyle = g; cx.fillRect(q[0] - R, q[1] - R, 2 * R, 2 * R); }
+      flash *= Math.pow(0.86, dt);
+    }
+    for (let i = chips.length - 1; i >= 0; i--) {
+      const c = chips[i]; c.life += dt; c.vy += 0.22 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += 0.2 * dt;
+      if (c.life > c.max) { chips.splice(i, 1); continue; }
+      cx.save(); cx.translate(c.x, c.y); cx.rotate(c.rot); cx.fillStyle = `rgba(232,224,206,${(1 - c.life / c.max) * (parts[0].a || 0)})`;
+      cx.fillRect(-c.r, -c.r * 0.6, c.r * 2, c.r * 1.2); cx.restore();
+    }
     parts.forEach((p, i) => {
       const a = p.a || 0; if (a < 0.01) return;
       // the moon breathes: a soft halo that swells and fades
@@ -265,6 +306,11 @@
           cx.fillStyle = `rgba(255,236,190,${(0.6 * a * (0.5 + 0.5 * Math.sin(now / 700 + d.ph))).toFixed(3)})`; cx.fillRect(d.x * W, d.y * H, d.r * 1.6, d.r * 1.6);
         }
       });
+      // the storm: now and then the lightning lights the whole sky
+      if (p.fx.includes('storm')) {
+        if (bolt < 0.02 && Math.random() < 0.006 * dt) bolt = 1;
+        if (bolt > 0.02) { cx.fillStyle = `rgba(226,236,255,${(0.32 * bolt * a * (Math.random() < 0.3 ? 0.4 : 1)).toFixed(3)})`; cx.fillRect(0, 0, W, H); bolt *= Math.pow(0.8, dt); }
+      }
       // low mist that drifts across the bottom of the picture
       if (p.fx.includes('mist')) for (let n = 0; n < 3; n++) {
         const x = ((now / (40000 + n * 9000) + n * 0.37) % 1.4 - 0.2) * W, y = H * (0.62 + n * 0.07), rx = W * 0.45, ry = H * 0.07;
@@ -273,6 +319,35 @@
         cx.save(); cx.translate(x, y); cx.scale(1, ry / rx); cx.translate(-x, -y); cx.fillStyle = g; cx.fillRect(x - rx, y - rx, rx * 2, rx * 2); cx.restore();
       }
     });
+    // the seam of the climb: a band of mist where the frame from above meets the one sinking away
+    if (riseAt && riseAt[1] > 0.01) {
+      const y = riseAt[0] * H, h = H * 0.22, g = cx.createLinearGradient(0, y - h, 0, y + h);
+      g.addColorStop(0, 'rgba(200,214,236,0)'); g.addColorStop(0.5, `rgba(214,226,244,${(0.55 * riseAt[1]).toFixed(3)})`); g.addColorStop(1, 'rgba(200,214,236,0)');
+      cx.fillStyle = g; cx.fillRect(0, y - h, W, 2 * h);
+    }
+    // the clouds: a bank of cloud rises up the screen and you come out above it
+    if (cloudAt !== null) {
+      const r = cloudAt, b = Math.sin(Math.PI * r);
+      cx.fillStyle = `rgba(236,240,247,${(0.9 * b * b).toFixed(3)})`; cx.fillRect(0, 0, W, H);
+      for (let n = 0; n < 26; n++) {
+        const x = (((n * 0.377) % 1) * 1.3 - 0.15) * W + Math.sin(now / 3000 + n) * 20, y = H * (1.45 - 2.1 * r) + ((n * 0.613) % 1) * H * 0.7, R = Math.max(W, H) * (0.12 + ((n * 0.29) % 1) * 0.14);
+        const g = cx.createRadialGradient(x, y, R * 0.1, x, y, R);
+        g.addColorStop(0, `rgba(247,243,234,${(0.95 * Math.min(1, b * 1.6)).toFixed(3)})`); g.addColorStop(0.6, `rgba(232,236,245,${(0.6 * Math.min(1, b * 1.6)).toFixed(3)})`); g.addColorStop(1, 'rgba(225,232,244,0)');
+        cx.fillStyle = g; cx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      }
+    }
+  };
+  // the eagle of Zarathustra, the serpent in its talons, flies with you between the stops: across the sky
+  // after the storm, and at the end ahead of you into the open doors of Olympus
+  const flights = [[3.5, 4.4, (u) => [-22 + 145 * u, 70 - 50 * u - 10 * Math.sin(Math.PI * u), 0.75 + 0.3 * u]],
+                   [5.5, 6.35, (u) => [-18 + 75 * u, 72 - 24 * u, 1 - 0.85 * u]]];
+  const fly = (now) => {
+    if (!eagle) return;
+    const f = flights.find(([a, b]) => P > a && P < b);
+    if (!f) { eagle.style.opacity = '0'; return; }
+    const u = (P - f[0]) / (f[1] - f[0]), [x, y, s] = f[2](u), beat = Math.sin(now / 170);
+    eagle.style.opacity = Math.min(1, Math.sin(Math.PI * u) * 2.2).toFixed(3);
+    eagle.style.transform = `translate(-50%, -50%) translate(${x.toFixed(2)}vw, ${(y + beat * 0.6).toFixed(2)}vh) rotate(${(-8 + 6 * u).toFixed(1)}deg) scale(${s.toFixed(3)}, ${(s * (1 + 0.06 * beat)).toFixed(3)})`;
   };
   let last = 0;
   const tick = (now) => {
@@ -286,7 +361,7 @@
     const want = Math.round(fire * 140);
     for (let k = 0; k < 4 && sparks.length < want; k++) spawn();
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    cx.globalCompositeOperation = 'source-over'; drawFx(now, dt);
+    cx.globalCompositeOperation = 'source-over'; drawFx(now, dt); fly(now);
     cx.globalCompositeOperation = 'lighter';
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]; s.life += dt; s.ph += 0.03 * dt;
