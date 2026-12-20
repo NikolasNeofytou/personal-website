@@ -33,7 +33,7 @@
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
     on = r.bottom > 0 && r.top < innerHeight;
-    document.body.classList.toggle('in-pro', r.bottom > 60);
+    document.body.classList.toggle('in-pro', r.bottom > 60 && P < N - 0.1);
   };
 
   const draw = () => {
