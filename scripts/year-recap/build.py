@@ -14,7 +14,7 @@ W = [
  ('aristophanes','Aristophanes','my mother, as Lysistrata','#7A1F24','/work/aristophanes.html','/assets/apps/aristophanes/icon.webp'),
  ('gorgias','Gorgias','my father, on Sunday','#2F477C','/work/gorgias.html','/assets/apps/gorgias/icon-cross.webp'),
  ('aiantas','Aiantas','a village club, pitch-side','#6A1B9A','/work/aiantas.html','/assets/apps/aiantas/icon.webp'),
- ('cato','Cato','an engineer at the QA bench','#5E5A52','#sgx',None),
+ ('cato','Cato','an engineer at the QA bench','#5E5A52','/work/cato.html',None),
  ('augur','Augur','a relay module in the field','#9A6B1F','#sgx','/assets/apps/augur/icon.webp'),
  ('vana','VANA','my cousin, learning the bouzouki','#97404A','/work/vana.html','/assets/apps/vana/icon.webp'),
  ('fons','fons','a kitchen at closing time','#33698C','/work/fons.html','/assets/apps/fons/icon.webp'),
