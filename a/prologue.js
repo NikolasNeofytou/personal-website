@@ -19,13 +19,62 @@
     el.textContent = '';
     words.forEach((w, i) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.append(s); if (i < words.length - 1) el.append(' '); });
   }));
+  // Agamemnon's rig: the painting's figure in three cut-out parts (cloak, helmet, the golden spine). The helmet
+  // lifts toward the burning city as you scroll; the spine rides on the helmet and, below the neck, hangs free
+  // as a tail of vertebrae that sways joint by joint, and a glint runs down it.
+  const makeRig = (cv) => {
+    const base = cv.dataset.rig, cx = cv.getContext('2d'), img = {}, off = document.createElement('canvas'), ox2 = off.getContext('2d');
+    let meta = null, ready = false;
+    const load = (n) => new Promise((r) => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = base + n + '.webp'; img[n] = i; });
+    const start = () => fetch(base + 'agam.json').then((r) => r.json()).then((m) => { meta = m; return Promise.all(['body', 'helm', 'spine'].map(load)); }).then(() => { ready = true; });
+    let cw = 0, ch = 0, dpr = 1;
+    const size = () => { dpr = Math.min(2, devicePixelRatio || 1); cw = cv.clientWidth; ch = cv.clientHeight; cv.width = cw * dpr; cv.height = ch * dpr; off.width = cv.width; off.height = cv.height; };
+    const draw = (now, t) => {
+      if (!ready) return;
+      if (cv.width !== Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1))) size();
+      const { W, H, neck, parts } = meta, sc = Math.max(cw / W, ch / H) * dpr, ox = (cv.width - W * sc) * 0.5, oy = (cv.height - H * sc) * 0.45;
+      const k = clamp(t, 0, 1), px = 1362, py = neck;
+      const tilt = (-3 + 4.2 * ease(k)) * Math.PI / 180, lift = -14 * ease(k);   // the head comes up to look at Troy
+      const put = (c, n) => { const [x, y, w, h] = parts[n]; c.drawImage(img[n], x, y, w, h); };
+      const toImg = (c) => c.setTransform(sc, 0, 0, sc, ox, oy);
+      const headT = (c) => { toImg(c); c.translate(px, py + lift); c.rotate(tilt); c.translate(-px, -py); };
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+      toImg(cx); put(cx, 'body');
+      headT(cx); put(cx, 'helm');
+      // the spine, drawn on its own sheet so the glint can be laid on it alone
+      ox2.setTransform(1, 0, 0, 1, 0, 0); ox2.clearRect(0, 0, off.width, off.height);
+      const [sx, sy, sw, sh] = parts.spine, sp = img.spine;
+      headT(ox2); ox2.drawImage(sp, 0, 0, sw, py - sy, sx, sy, sw, py - sy);      // the part on the helmet rides with it
+      // the tail: slices below the neck, each turned a little more than the one above
+      const n = 14, tailH = sy + sh - py, sl = tailH / n, ph = now / 900 + k * 7;
+      let ang = tilt, jx = px, jy = py;
+      // where the neck joint lands after the head's turn
+      jy = py + lift;
+      for (let i = 0; i < n; i++) {
+        const w = (i + 1) / n;
+        ang += (Math.sin(ph - i * 0.55) * 0.9 + Math.sin(ph * 0.43 - i * 0.3) * 0.5) * 1.7 * w * w * Math.PI / 180 + (k - 0.5) * 0.25 * w * Math.PI / 180;
+        toImg(ox2); ox2.translate(jx, jy); ox2.rotate(ang - tilt * (1 - w));
+        ox2.drawImage(sp, 0, py - sy + i * sl, sw, sl + 2, sx - px, 0, sw, sl + 2);
+        jx += -Math.sin(ang - tilt * (1 - w)) * sl; jy += Math.cos(ang - tilt * (1 - w)) * sl;
+      }
+      // glint: a band of light that runs down the vertebrae with the scroll
+      const gy = oy + (sy + (sh + 120) * clamp((t - 0.05) / 0.75) - 60) * sc;
+      ox2.setTransform(1, 0, 0, 1, 0, 0); ox2.globalCompositeOperation = 'source-atop';
+      const g = ox2.createLinearGradient(0, gy - 110 * sc, 0, gy + 110 * sc);
+      g.addColorStop(0, 'rgba(255,230,170,0)'); g.addColorStop(0.5, 'rgba(255,214,130,0.32)'); g.addColorStop(1, 'rgba(255,230,170,0)');
+      ox2.fillStyle = g; ox2.fillRect(0, gy - 110 * sc, off.width, 220 * sc); ox2.globalCompositeOperation = 'source-over';
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(off, 0, 0);
+    };
+    return { start, size, draw };
+  };
+
   // each frame has a painting (bg) and, where the figures were cut out of it, a figure layer (fg) that moves
   // more than the painting behind it, so the scene has depth as you scroll: "s0 s1 x0 x1 y0 y1" = scale and
   // translate (in %) at the start and the end of the frame
   const path = (v) => (v || '1 1 0 0 0 0').split(/\s+/).map(Number);
   const parts = frames.map((f) => ({
     f, lays: [...f.querySelectorAll('.lay')], imgs: [...f.querySelectorAll('img')], mv: [path(f.dataset.bg), path(f.dataset.fg)],
-    glint: f.querySelector('.glint'), sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
+    rig: f.querySelector('canvas.rig') ? makeRig(f.querySelector('canvas.rig')) : null, sweep: 'sweep' in f.dataset, fire: +(f.dataset.fire || 0),
     words: [...f.querySelectorAll('.w, .pro-cap > :not([data-words])')],
   }));
 
@@ -33,6 +82,10 @@
   const ease = (t) => t * t * (3 - 2 * t);
   const band = (p, a, b) => ease(clamp((p - a) / (b - a)));
 
+
+  const rigs = () => parts.filter((p) => p.rig);
+  const startRigs = () => rigs().forEach((p) => { p.rig.size(); p.rig.start(); });
+  if (document.readyState === 'complete') setTimeout(startRigs, 400); else addEventListener('load', () => setTimeout(startRigs, 400));
   let P = 0, fire = 0, on = false;
   const measure = () => {
     const r = pro.getBoundingClientRect(), run = pro.offsetHeight - innerHeight;
@@ -55,7 +108,6 @@
         const [s0, s1, x0, x1, y0, y1] = p.mv[j];
         l.style.transform = `translate3d(${(x0 + (x1 - x0) * k).toFixed(2)}%, ${(y0 + (y1 - y0) * k).toFixed(2)}%, 0) scale(${(s0 + (s1 - s0) * k).toFixed(4)})`;
       });
-      if (p.glint) { p.glint.style.setProperty('--g', clamp((t - 0.05) / 0.8).toFixed(3)); }
       if (p.sweep) { const op = innerWidth / innerHeight < 1 ? `${(clamp(t, 0, 0.85) / 0.85 * 100).toFixed(1)}% 50%` : ''; p.imgs.forEach((im) => { im.style.objectPosition = op; }); }
       const n = p.words.length;
       p.words.forEach((w, j) => {
@@ -80,6 +132,7 @@
   const tick = (now) => {
     requestAnimationFrame(tick);
     if (!on) return;
+    parts.forEach((p, i) => { if (p.rig && +p.f.style.opacity > 0.001) p.rig.draw(now, P - i); });
     const dt = Math.min(2, (now - last) / 16.7 || 1); last = now;
     // flicker of the firelight
     glow.style.opacity = (fire * (0.55 + 0.25 * Math.sin(now / 130) * Math.sin(now / 370) + 0.1 * Math.random())).toFixed(3);
@@ -100,6 +153,6 @@
   let queued = false;
   const onScroll = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; measure(); draw(); }); };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { size(); onScroll(); });
+  addEventListener('resize', () => { size(); rigs().forEach((p) => p.rig.size()); onScroll(); });
   size(); measure(); draw(); requestAnimationFrame(tick);
 })();
