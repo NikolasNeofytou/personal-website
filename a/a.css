@@ -1793,6 +1793,9 @@ footer.foot .fine { margin-top: var(--s5); font-size: 12px; }
 .about-me { background: var(--paper); }
 .about-me .wrap { width: 100%; }
 .about-me h2 { font: 400 clamp(40px, 6vw, 76px)/1.02 var(--display); letter-spacing: -0.01em; margin: var(--s1) 0 0; }
+.about-me .joined { margin: var(--s6) 0 0; }
+.about-me .joined img { width: 100%; height: auto; }
+.about-me .joined figcaption { margin-top: var(--s2); font: 400 14px/1.4 var(--ui); color: var(--mute); }
 .about-me .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s8); margin-top: var(--s6); align-items: start; }
 .about-me .prose p { font: 400 clamp(19px, 1.6vw, 22px)/1.55 var(--display); margin: 0 0 var(--s3); }
 .about-me .essay { display: block; margin-top: var(--s4); padding: var(--s3); border-radius: 20px; background: var(--cream); text-decoration: none; border: 1px solid var(--line); }
@@ -1947,3 +1950,22 @@ footer.foot { padding-left: var(--s3); padding-right: var(--s3); }
 .fx-ai .card { fill: #0b0b0b; } .fx-ai .ring { fill: none; stroke: var(--ai-win); stroke-width: 6; } .fx-ai .ring2 { fill: none; stroke: #145c35; stroke-width: 3; }
 .fx-ai .cw { fill: var(--ai-cream); } .fx-ai .band { fill: #0b0b0b; }
 .fx-ai .row.hit + text, .fx-ai .t.in .row.hit + text { fill: #fff; }
+
+/* how it was made: the commit time-lapse at the end of each story */
+.lapse { min-height: auto; }
+.lapse h2 { font: 400 clamp(36px, 5vw, 60px)/1.05 var(--display); margin: 0 0 var(--s6); }
+.lapse .tl { margin: 0; }
+.lapse .clock { margin: 0 0 var(--s2); font: 400 15px var(--ui); color: var(--mute); font-variant-numeric: tabular-nums; }
+.lapse .clock b { font: 400 22px var(--display); color: var(--ink); margin-right: var(--s1); }
+.lapse svg { display: block; width: 100%; height: clamp(140px, 22vw, 240px); }
+.lapse svg line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lapse .h { fill: var(--ink); }
+.lapse .c { fill: var(--blue); opacity: .55; }
+.lapse .tl.ready g { opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+.lapse .tl.ready g.on { opacity: 1; transform: none; }
+.lapse .ends { display: flex; justify-content: space-between; margin-top: var(--s1); font-size: 13px; color: var(--mute); }
+.lapse figcaption { margin-top: var(--s3); font-size: 15px; line-height: 1.6; color: var(--mute); max-width: 60ch; }
+.lapse .k { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 6px 0 0; vertical-align: 0; }
+.lapse .k.h { background: var(--ink); }
+.lapse .k.c { background: var(--blue); opacity: .55; margin-left: var(--s2); }
+.lapse .k.h:first-child { margin-left: 0; }

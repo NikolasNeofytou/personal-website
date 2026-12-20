@@ -4,7 +4,7 @@
 <meta name="description" content="fons: a restaurant says what’s left tonight and until when; fons prices it from the stock and shows it to people nearby. Starting in Kozani.">
 <meta property="og:title" content="fons · Nikolas Neofytou"><meta property="og:description" content="fons: a restaurant says what’s left tonight and until when; fons prices it from the stock and shows it to people nearby. Starting in Kozani."><meta property="og:type" content="article"><meta property="og:url" content="https://nikolasneofytou.com/work/fons.html"><meta property="og:site_name" content="Nikolas Neofytou"><meta property="og:image" content="https://nikolasneofytou.com/assets/og/fons.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="fons: its icon and one line."><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><meta name="theme-color" content="#F7F3EA">
-<link rel="stylesheet" href="/a/a.css?v=20261217i"></head>
+<link rel="stylesheet" href="/a/a.css?v=20261220a"></head>
 <body class="fons-page">
 <nav class="nav" aria-label="Main"><a class="me" href="/">Nikolas Neofytou</a>
   <ul><li><a href="/#work" aria-current="page">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="/#about">About</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
@@ -114,7 +114,7 @@
 
 <section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
   <details class="curious"><summary>For the curious</summary><div class="body">
-    <dl><dt>Made by</dt><dd>Nikolas Neofytou, alone, since September 2026</dd>
+    <dl><dt>Made by</dt><dd>Nikolas Neofytou, with Claude Code, since September 2026</dd>
       <dt>App</dt><dd>Expo and expo-router, for iOS, Android and the web, in Greek</dd>
       <dt>Dashboard</dt><dd>Next.js and Tailwind, for the restaurant at the till</dd>
       <dt>Engine</dt><dd>The pricing engine and the holds are plain TypeScript, shared by both sides: sales an hour needed against the item’s normal pace, capped at 50%, never under the owner’s floor</dd>
@@ -122,6 +122,22 @@
       <dt>Status</dt><dd>A working prototype on demo data, iOS on TestFlight; no restaurant is live yet</dd></dl>
   </div></details>
 </div></section>
+
+<!-- lapse -->
+<section class="screen paper lapse" data-band="paper" aria-labelledby="lapse"><div class="wrap">
+  <p class="for">How it was made</p>
+  <h2 id="lapse">42 commits over 3 months.</h2>
+  <figure class="tl" data-first="2026-09-13" data-last="2026-12-16">
+    <p class="clock" aria-hidden="true"><b data-day>16 Dec 2026</b> <span data-count>42</span> commits</p>
+    <svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Commits per day from 13 Sep 2026 to 16 Dec 2026: 0 by hand, 42 with Claude Code.">
+      <line x1="0" x2="1000" y1="196.5" y2="196.5"/>
+      <g data-d="2026-09-13" data-n="11"><rect class="c" x="0.00" y="16.0" width="9.93" height="180.0"/></g><g data-d="2026-09-24" data-n="1"><rect class="c" x="115.79" y="141.7" width="9.93" height="54.3"/></g><g data-d="2026-10-03" data-n="3"><rect class="c" x="210.53" y="102.0" width="9.93" height="94.0"/></g><g data-d="2026-10-04" data-n="2"><rect class="c" x="221.05" y="119.2" width="9.93" height="76.8"/></g><g data-d="2026-10-19" data-n="3"><rect class="c" x="378.95" y="102.0" width="9.93" height="94.0"/></g><g data-d="2026-10-25" data-n="2"><rect class="c" x="442.11" y="119.2" width="9.93" height="76.8"/></g><g data-d="2026-10-27" data-n="4"><rect class="c" x="463.16" y="87.5" width="9.93" height="108.5"/></g><g data-d="2026-11-08" data-n="5"><rect class="c" x="589.47" y="74.6" width="9.93" height="121.4"/></g><g data-d="2026-11-10" data-n="1"><rect class="c" x="610.53" y="141.7" width="9.93" height="54.3"/></g><g data-d="2026-11-11" data-n="1"><rect class="c" x="621.05" y="141.7" width="9.93" height="54.3"/></g><g data-d="2026-12-12" data-n="6"><rect class="c" x="947.37" y="63.1" width="9.93" height="132.9"/></g><g data-d="2026-12-13" data-n="1"><rect class="c" x="957.89" y="141.7" width="9.93" height="54.3"/></g><g data-d="2026-12-16" data-n="2"><rect class="c" x="989.47" y="119.2" width="9.93" height="76.8"/></g>
+    </svg>
+    <div class="ends"><span>13 Sep 2026</span><span>16 Dec 2026</span></div>
+    <figcaption><span class="k h"></span>By hand 0 <span class="k c"></span>With Claude Code 42<br>Every commit to the code, one column a day, played as a time-lapse. The blue ones were written with Claude Code, and say so in the commit.</figcaption>
+  </figure>
+</div></section>
+<!-- /lapse -->
 
 <section class="peek"><p class="for">Next · For a restaurant at the dinner rush</p><a href="/work/tiro.html" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">Tiro</span></a></section>
 </main>
@@ -135,4 +151,5 @@
 
 <script src="/a/fons.js?v=20261216m" defer></script>
 <script src="/a/fx.js?v=20261216m" defer></script>
+<script src="/a/lapse.js?v=20261220a" defer></script>
 </body></html>
