@@ -1,7 +1,9 @@
 /* The prologue: the creed of the Populares, in their own six marks (the cap, the bell, the torch, the dove,
-   the broken chain, the laurel; drawn from the card's own files, never redrawn). One mark at a time, large and
-   sharp, with a short note on what it meant in Rome; scrolling hands each one over to the next. The ground and
-   the line change colour beat by beat in the site's palette, and the last beat lands on cream, where
+   the broken chain, the laurel; drawn from the card's own files, never redrawn). Like the works' icons further
+   down the page, each mark is the heart of a bigger picture: its own outline carried outward in copies about its
+   centre, each a step larger and a shade nearer the ground, until it fills the screen (outlines traced from the
+   card's files into art-populares.json). The picture grows out of the mark as its beat arrives, and the next
+   beat's picture opens as a circle from the centre of the mark. The last beat lands on cream, where
    "I build software for" begins. Without JavaScript, or with reduced motion, the six beats stand one under
    another, each with its mark. */
 (() => {
@@ -24,8 +26,21 @@
   }));
   const B = beats.map((b) => ({
     el: b, sym: b.dataset.sym, bg: hex(b.dataset.bg), fg: hex(b.dataset.fg), tx: b.dataset.tx,
-    words: [...b.querySelectorAll('.w, .pp-cap > :not([data-words])')], ex: b.querySelector('.pp-ex'), img: null,
+    words: [...b.querySelectorAll('.w, .pp-cap > :not([data-words])')], img: null,
   }));
+
+  // the outlines of the bigger pictures
+  let ART = null;
+  fetch('/a/art-populares.json?v=20261222pb').then((r) => r.json()).then((j) => {
+    ART = j;
+    for (const k in ART) {
+      const a = ART[k]; a.cols = []; const cs = a.ramp.map(hex), n = NC;
+      for (let i = 0; i < n; i++) { const t = (i / (n - 1)) * (cs.length - 1), q = Math.min(cs.length - 2, Math.floor(t)), f = t - q; a.cols.push(cs[q].map((v, c) => Math.round(v + (cs[q + 1][c] - v) * f))); }
+      a.paths = a.outline.map((pl) => pl);
+    }
+    draw();
+  });
+  const NC = 14, GROW = 1.2;
 
   // each mark, white on clear at 1024 px, ready to be tinted
   const sheet = {};
@@ -54,8 +69,9 @@
   let W = 0, H = 0, dpr = 1, P = 0, on = false, base = 1, cxp = 0, cyp = 0;
   const size = () => {
     dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
-    const tall = W / H < 0.8;
-    base = Math.min(W, H * 1.1) * (tall ? 0.36 : 0.27); cxp = W / 2; cyp = H * (tall ? 0.29 : 0.36);
+    const tall = W / H < 0.9;
+    // the mark's square: right of the words on a wide screen, as the works' icons sit; above them on a phone
+    base = Math.min(W, H * 1.1) * (tall ? 0.27 : 0.18); cxp = W * (tall ? 0.5 : 0.68); cyp = H * (tall ? 0.3 : 0.47);
   };
   const measure = () => {
     const r = pp.getBoundingClientRect(), run = pp.offsetHeight - innerHeight;
@@ -65,32 +81,21 @@
 
   const draw = (now = performance.now()) => {
     if (!W) size();
-    // one mark at a time, large and sharp, on its own ground. At the cut the next ground opens as a circle from
-    // the centre of the mark and carries the next mark in with it: no colours are mixed, so nothing goes grey.
+    // one beat's picture at a time; at the cut the next opens as a circle from the centre of the mark
     const i = Math.min(N - 1, Math.floor(P)), t = P - i, nb = B[Math.min(N - 1, i + 1)];
     const k = i < N - 1 ? band(t, 0.8, 0.98) : 0;
-    const bg = k > 0.5 ? nb.bg : B[i].bg;
+    const bg = hex((ART && ART[(k > 0.5 ? nb : B[i]).sym].ground) || (k > 0.5 ? nb : B[i]).el.dataset.bg);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const mark = (b, sc) => {
-      const img = tinted(b.sym, b.fg); if (!img) return;
-      cx.save(); cx.translate(cxp, cyp); cx.drawImage(img, -sc, -sc, sc * 2, sc * 2); cx.restore();
-    };
-    const breathe = 1 + Math.sin(now / 2400) * 0.006;
-    cx.fillStyle = rgb(B[i].bg); cx.fillRect(0, 0, W, H);
-    mark(B[i], base * breathe * (1 + k * 0.25));
+    picture(B[i], P - i, now);
     if (k > 0) {
       const far = Math.hypot(Math.max(cxp, W - cxp), Math.max(cyp, H - cyp));
-      cx.save(); cx.beginPath(); cx.arc(cxp, cyp, k * far, 0, 6.2832); cx.clip();
-      cx.fillStyle = rgb(nb.bg); cx.fillRect(0, 0, W, H);
-      mark(nb, base * (0.86 + 0.14 * k)); cx.restore();
+      cx.save(); cx.beginPath(); cx.arc(cxp, cyp, k * far, 0, 6.2832); cx.clip(); picture(nb, P - i - 1, now); cx.restore();
     }
-    cx.globalAlpha = 1;
     // the words
     B.forEach((b, n) => {
       const tt = P - n, vis = tt > -0.2 && tt < 1.05;
       b.el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
       const L = b.words.length;
-      if (b.ex) { const ea = band(tt, 0.3, 0.46) * (n === N - 1 ? 1 : 1 - band(tt, 0.76, 0.88)); b.ex.style.opacity = ea.toFixed(3); b.ex.style.transform = `translateY(calc(-50% + ${((1 - ea) * 12).toFixed(1)}px))`; }
       b.words.forEach((w, m) => {
         const a0 = 0.1 + (m / Math.max(1, L)) * 0.28, rise = band(tt, a0, a0 + 0.14), lift = n === N - 1 ? 0 : band(tt, 0.74 + m * 0.004, 0.88);
         const y = (1 - rise) * 0.5 - lift * 0.4, bl = (1 - rise) * 10 + lift * 6;
@@ -105,6 +110,29 @@
     document.body.classList.toggle('in-pro', dk && pp.getBoundingClientRect().bottom > 60 && P < N - 0.05);
     idx.forEach((li, n) => { li.style.setProperty('--on', band(P - n, 0.1, 0.35).toFixed(3)); li.classList.toggle('now', P - n > 0.1 && P - n < 1.05); });
     stage.style.setProperty('--end', band(P, N - 0.25, N).toFixed(3));
+  };
+
+  // the bigger picture: copies of the mark's outline about its centre, the outermost growing in as the beat arrives
+  const picture = (b, tt, now) => {
+    const a = ART && ART[b.sym];
+    if (!a) { cx.fillStyle = rgb(b.bg); cx.fillRect(0, 0, W, H); return; }
+    cx.fillStyle = rgb(hex(a.ground)); cx.fillRect(0, 0, W, H);
+    const sz = base * 2, X0 = cxp - base, Y0 = cyp - base, ax = X0 + a.anchor[0] * sz, ay = Y0 + a.anchor[1] * sz;
+    const grow = (NC - 1) * band(tt, -0.22, 0.3), breathe = 1 + Math.sin(now / 2600) * 0.004;
+    for (let n = Math.ceil(grow); n >= 0; n--) {
+      const sc = Math.pow(GROW, Math.min(n, grow)) * breathe;
+      cx.save(); cx.translate(ax, ay); cx.scale(sc, sc); cx.translate(-ax, -ay);
+      cx.fillStyle = rgb(a.cols[n]); cx.beginPath();
+      a.paths.forEach((pl) => { pl.forEach(([x, y], m) => (m ? cx.lineTo(X0 + x * sz, Y0 + y * sz) : cx.moveTo(X0 + x * sz, Y0 + y * sz))); cx.closePath(); });
+      cx.fill('evenodd'); cx.restore();
+    }
+    // the mark itself, in its line, drawn from the card's own file
+    const img = tinted(b.sym, hex(a.line));
+    if (img) { const kk = sz / a.box[2]; cx.drawImage(img, X0 - a.box[0] * kk, Y0 - a.box[1] * kk, 1024 * kk, 1024 * kk); }
+    // the icon's pane, as round the works' icons
+    const pw = sz * 1.2, r = pw * 0.22, px = cxp - pw / 2, py = cyp - pw / 2, dk = hex(a.ground).reduce((s, v) => s + v, 0) < 420;
+    cx.strokeStyle = dk ? 'rgba(255,255,255,0.28)' : 'rgba(13,94,175,0.3)'; cx.lineWidth = 1;
+    cx.beginPath(); cx.roundRect ? cx.roundRect(px, py, pw, pw, r) : cx.rect(px, py, pw, pw); cx.stroke();
   };
 
   let queued = false;
