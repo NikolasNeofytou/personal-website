@@ -2103,3 +2103,39 @@ body.in-pro .nav ul a { opacity: .8; }
 @media (min-aspect-ratio: 4/5) { .pro-f[data-place="c"] .pro-cap::before { inset: -45% -12%; background: radial-gradient(closest-side, rgba(3,9,22,.88), rgba(3,9,22,.55) 55%, transparent); }
   .pro-f[data-place="c"] .lay img { filter: brightness(.92); } }
 .pro-f.ink .lay + .lay img { filter: none; }
+/* the Populares prologue: the creed in the six marks of the card, flown through on scroll (a/populares.js) */
+.pp { position: relative; background: var(--night); color: var(--cream); }
+.pp-cv { display: none; }
+.pp-b { position: relative; min-height: 100svh; display: grid; place-items: center; align-content: center; gap: var(--s4, 32px); padding: 18vh var(--s3) 12vh; text-align: center; background: var(--b, var(--night)); }
+.pp-b[data-bg="#0d5eaf"] { --b: #0d5eaf; } .pp-b[data-bg="#16181d"] { --b: #16181d; } .pp-b[data-bg="#f7f3ea"] { --b: #f7f3ea; color: #16181d; }
+.pp-mk { width: min(46vw, 260px); height: auto; filter: invert(1) opacity(.85); }
+.pp-b[data-bg="#f7f3ea"] .pp-mk { filter: none; opacity: .85; }
+.pp-cap { max-width: 900px; margin: 0 auto; }
+.pp-cap .k { font: 600 12px/1 var(--ui); letter-spacing: .34em; text-transform: uppercase; margin: 0 0 var(--s3); color: var(--ac, #8fb0d6); }
+.pp-cap .l { font: italic 400 clamp(28px, 3.9vw, 54px)/1.16 var(--display); margin: 0; }
+.pp-cap .l + .l { margin-top: .2em; }
+.pp-cap .la { font: 400 clamp(40px, 6vw, 96px)/1 var(--display); letter-spacing: .12em; text-transform: uppercase; margin: 0 0 var(--s2); padding-left: .12em; }
+.pp-cap .la.big { font-size: clamp(48px, 8vw, 132px); }
+.pp-cap .by { font: 400 13px/1.5 var(--ui); letter-spacing: .02em; max-width: 60ch; margin: var(--s3) auto 0; opacity: .62; }
+.pp-skip, .pp-idx { display: none; }
+.pp.live { height: calc(var(--n) * 150svh + 100svh); background: transparent; }
+.pp.live .pp-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; color: var(--tx, #f7f3ea); }
+.pp.live .pp-cv { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.pp.live .pp-b { position: absolute; inset: 0; min-height: 0; padding: 0; background: none; color: inherit; display: block; visibility: hidden; }
+.pp.live .pp-mk { display: none; }
+.pp.live .pp-cap { position: absolute; left: 50%; bottom: clamp(48px, 11vh, 120px); transform: translateX(-50%); width: min(1000px, 92vw); }
+.pp.live .pp-cap .k { color: var(--ac, #8fb0d6); }
+.pp.live .pp-cap .w, .pp.live .pp-cap > :not([data-words]) { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+.pp.live .pp-cap > :not([data-words]) { display: block; }
+.pp.live .pp-skip { display: block; position: absolute; z-index: 7; top: clamp(76px, 11vh, 104px); right: clamp(20px, 3.4vw, 56px); font: 600 11px/1 var(--ui); letter-spacing: .24em; text-transform: uppercase; color: inherit; opacity: calc(.7 * (1 - var(--end, 0))); text-decoration: none; padding: 10px 14px; border: 1px solid currentColor; }
+.pp.live .pp-skip:hover, .pp.live .pp-skip:focus-visible { opacity: 1; }
+.pp.live .pp-idx { display: block; position: absolute; z-index: 3; left: clamp(20px, 3.4vw, 56px); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; pointer-events: none; opacity: calc(1 - var(--end, 0)); }
+.pp-idx li { --on: 0; display: flex; align-items: baseline; gap: 14px; font: 500 12px/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; padding: 11px 0; opacity: calc(.28 + .5 * var(--on)); }
+.pp-idx li b { width: 2.4em; font: 400 15px/1 var(--display); letter-spacing: .08em; color: var(--ac); }
+.pp-idx li::after { content: ''; height: 1px; width: calc(28px * var(--on)); background: var(--ac); align-self: center; }
+.pp-idx li.now { opacity: 1; }
+.pp .pro-pop { opacity: calc(1 - var(--end, 0)); }
+.pp:not(.live) .pro-pop { display: none; }
+@media (max-width: 900px) { .pp.live .pp-idx { top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
+  .pp-idx li { padding: 0; gap: 0; font-size: 0; letter-spacing: 0; } .pp-idx li::after { display: none; } .pp-idx li b { width: auto; font-size: 13px; } }
+@media (max-width: 700px) { .pp.live .pp-skip { top: auto; bottom: 16px; right: 16px; padding: 8px 11px; font-size: 10px; } .pp.live .pp-cap { bottom: 72px; } }
