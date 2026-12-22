@@ -522,7 +522,7 @@ details.curious dd { margin: 0; }
 
 /* fons' page */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.fo-film { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #32678B; color: var(--cream); }
+.fo-film { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: #142A3C; color: var(--cream); }
 .fo-film .clip { position: absolute; left: 50%; top: 50%; height: 150svh; width: auto; aspect-ratio: 9 / 16; transform: translate(-50%, -50%); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
 .fo-film.done .clip { transform: translate(-50%, calc(-50% - 9svh)); }
 .fo-film .title { position: absolute; left: 0; right: 0; bottom: 11svh; text-align: center; opacity: 0; transform: translateY(16px); transition: opacity .9s ease .5s, transform .9s cubic-bezier(.2,.8,.2,1) .5s; }
