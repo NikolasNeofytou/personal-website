@@ -16,7 +16,7 @@
   list.addEventListener('pointerleave', () => { paused = false; });
   // with the prologue above it, the turn starts only when the hero comes into view
   const hero = list.closest('.hero');
-  if (document.querySelector('.pro') && 'IntersectionObserver' in window) {
+  if (document.querySelector('.pro, .pp') && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); t = setTimeout(next, 500); } }, { threshold: 0.5 });
     io.observe(hero);
   } else t = setTimeout(next, 500);
