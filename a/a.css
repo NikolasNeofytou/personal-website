@@ -2139,3 +2139,12 @@ body.in-pro .nav ul a { opacity: .8; }
 @media (max-width: 900px) { .pp.live .pp-idx { top: 76px; transform: none; display: flex; gap: 0 10px; left: 0; right: 0; justify-content: center; }
   .pp-idx li { padding: 0; gap: 0; font-size: 0; letter-spacing: 0; } .pp-idx li::after { display: none; } .pp-idx li b { width: auto; font-size: 13px; } }
 @media (max-width: 700px) { .pp.live .pp-skip { top: auto; bottom: 16px; right: 16px; padding: 8px 11px; font-size: 10px; } .pp.live .pp-cap { bottom: 72px; } }
+/* the note on what each Populares mark means (a/populares.js fades it in beside the mark) */
+.pp-ex { max-width: 36ch; margin: var(--s3) auto 0; font: 400 15px/1.6 var(--ui); text-align: left; }
+.pp-ex b { display: block; font: 600 11px/1 var(--ui); letter-spacing: .26em; text-transform: uppercase; color: var(--ac, #8fb0d6); margin-bottom: 10px; }
+.pp.live .pp-ex { position: absolute; z-index: 2; right: clamp(24px, 5vw, 80px); top: 46%; width: min(290px, 23vw); margin: 0; padding-left: 18px; border-left: 1px solid var(--ac); opacity: 0; color: inherit; }
+@media (max-width: 900px) {
+  .pp.live .pp-ex { left: 28px; right: 28px; width: auto; top: 48%; padding: 0; border: 0; text-align: center; font-size: 13px; line-height: 1.5; max-width: none; }
+  .pp.live .pp-ex b { margin-bottom: 6px; font-size: 10px; }
+}
+@media (max-width: 700px) { .pp.live .pp-cap .by { display: none; } }

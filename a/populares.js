@@ -3,12 +3,16 @@
    echoes of itself, and scrolling flies you through them: the rings grow past you and the next mark is born
    in the centre, so the six beats are one continuous flight. The ground and the line change colour beat by
    beat in the site's palette, and the last beat lands on cream, where "I build software for" begins.
+   Around each mark a scene of its own opens, drawn in the same line, and a short note says what the mark means:
+   the cap stands in an assembly whose outer rows light first; the bell rings out over the screen; the torch lights
+   a straight road being laid toward it; the dove's door opens and a flock flies out; the chain lies over the
+   flowing Rubicon with broken links drifting downstream; the laurel stands in the whole assembly, every row lit.
    Without JavaScript, or with reduced motion, the six beats stand one under another, each with its mark. */
 (() => {
   const pp = document.querySelector('.pp'); if (!pp) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const stage = pp.querySelector('.pp-stage'), cv = pp.querySelector('.pp-cv'), cx = cv.getContext('2d');
-  const beats = [...pp.querySelectorAll('.pp-b')], N = beats.length, idx = [...pp.querySelectorAll('.pp-idx li')];
+  const beats = [...pp.querySelectorAll('.pp-b')], N = beats.length, idx = [...pp.querySelectorAll('.pp-idx li')], idxEl = pp.querySelector('.pp-idx');
   pp.classList.add('live');
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -25,7 +29,7 @@
   }));
   const B = beats.map((b) => ({
     el: b, sym: b.dataset.sym, bg: hex(b.dataset.bg), fg: hex(b.dataset.fg), tx: b.dataset.tx,
-    words: [...b.querySelectorAll('.w, .pp-cap > :not([data-words])')], img: null,
+    words: [...b.querySelectorAll('.w, .pp-cap > :not([data-words])')], ex: b.querySelector('.pp-ex'), img: null,
   }));
 
   // each mark, white on clear at 1024 px, ready to be tinted
@@ -52,8 +56,23 @@
     return t.c;
   };
 
-  let W = 0, H = 0, dpr = 1, P = 0, on = false;
-  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+  let W = 0, H = 0, dpr = 1, P = 0, on = false, base = 1, cxp = 0, cyp = 0, far = 1, crowd = [];
+  const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const size = () => {
+    dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; H = stage.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const tall = W / H < 0.8;
+    base = Math.min(W, H * 1.1) * (tall ? 0.28 : 0.21); cxp = W / 2; cyp = H * (tall ? 0.29 : 0.37);
+    far = Math.hypot(Math.max(cxp, W - cxp), Math.max(cyp, H - cyp));
+    // the assembly: heads seen from above, in rows round the mark, like the people gathered in the Forum
+    const r = rnd(11), R0 = base * 0.95, step = tall ? 20 : 24, gap = tall ? 17 : 21; crowd = [];
+    for (let rr = R0; rr < far; rr += step) {
+      const n = Math.floor(2 * Math.PI * rr / gap), off = r() * 6.283;
+      for (let m = 0; m < n; m++) {
+        const a = off + (m / n) * 6.283, d = rr + (r() - 0.5) * 7, x = cxp + Math.cos(a) * d, y = cyp + Math.sin(a) * d;
+        if (x > -8 && x < W + 8 && y > -8 && y < H + 8) crowd.push([x, y, (rr - R0) / (far - R0), r()]);
+      }
+    }
+  };
   const measure = () => {
     const r = pp.getBoundingClientRect(), run = pp.offsetHeight - innerHeight;
     P = clamp(-r.top / run) * N;
@@ -72,7 +91,19 @@
     const bg = mix(B[i].bg, nb.bg, k), fg = mix(B[i].fg, nb.fg, k);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx.fillStyle = rgb(bg); cx.fillRect(0, 0, W, H);
-    const s = flight(P), base = Math.min(W, H * 1.1) * (W / H < 0.8 ? 0.3 : 0.21), cxp = W / 2, cyp = H * (W / H < 0.8 ? 0.34 : 0.37);
+    const s = flight(P);
+    // the scene round this beat's mark, opening after the cut and closing before the next
+    const sa = band(t, 0.03, 0.2) * (i < N - 1 ? 1 - band(t, 0.8, 0.97) : 1);
+    if (sa > 0.005) {
+      scene(B[i].sym, t, sa, fg, bg, now);
+      // keep the side index and the note on clean ground: the scene thins out behind them
+      const sr = stage.getBoundingClientRect();
+      [idxEl, B[i].ex].forEach((el) => {
+        if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+        const x = r.left - sr.left, y = r.top - sr.top;
+        for (let k = 0; k < 7; k++) { const e = 34 - k * 5; cx.fillStyle = rgb(bg, 0.2 * sa); cx.fillRect(x - e, y - e, r.width + e * 2, r.height + e * 2); }
+      });
+    }
     // the rings, from the smallest (being born in the centre) to the largest (flying past)
     const j0 = Math.floor(s) - 9, j1 = Math.floor(s) + 7;
     for (let j = j1; j >= j0; j--) {
@@ -97,6 +128,7 @@
       const tt = P - n, vis = tt > -0.2 && tt < 1.05;
       b.el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
       const L = b.words.length;
+      if (b.ex) { const ea = band(tt, 0.3, 0.46) * (n === N - 1 ? 1 : 1 - band(tt, 0.76, 0.88)); b.ex.style.opacity = ea.toFixed(3); b.ex.style.transform = `translateY(calc(-50% + ${((1 - ea) * 12).toFixed(1)}px))`; }
       b.words.forEach((w, m) => {
         const a0 = 0.1 + (m / Math.max(1, L)) * 0.28, rise = band(tt, a0, a0 + 0.14), lift = n === N - 1 ? 0 : band(tt, 0.74 + m * 0.004, 0.88);
         const y = (1 - rise) * 0.5 - lift * 0.4, bl = (1 - rise) * 10 + lift * 6;
@@ -105,12 +137,103 @@
         w.style.filter = bl > 0.2 ? `blur(${bl.toFixed(1)}px)` : 'none';
       });
     });
-    const dark = (bg[0] * 0.3 + bg[1] * 0.59 + bg[2] * 0.11) < 140;
-    stage.style.setProperty('--tx', dark ? '#f7f3ea' : '#16181d');
-    stage.style.setProperty('--ac', dark ? '#8fb0d6' : '#0d5eaf');
-    document.body.classList.toggle('in-pro', dark && pp.getBoundingClientRect().bottom > 60 && P < N - 0.05);
+    const dk = dark(bg);
+    stage.style.setProperty('--tx', dk ? '#f7f3ea' : '#16181d');
+    stage.style.setProperty('--ac', dk ? '#8fb0d6' : '#0d5eaf');
+    document.body.classList.toggle('in-pro', dk && pp.getBoundingClientRect().bottom > 60 && P < N - 0.05);
     idx.forEach((li, n) => { li.style.setProperty('--on', band(P - n, 0.1, 0.35).toFixed(3)); li.classList.toggle('now', P - n > 0.1 && P - n < 1.05); });
     stage.style.setProperty('--end', band(P, N - 0.25, N).toFixed(3));
+  };
+
+  // ---- the six scenes ----
+  const dark = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) < 140;
+  const dots = (lit, sa, fg, ac) => {           // lit(q, k) -> 0..1 for each head; drawn in five shades
+    const bins = [[], [], [], [], []];
+    for (const p of crowd) { const l = lit(p[2], p[3]); bins[Math.min(4, Math.floor(l * 5))].push(p, l); }
+    bins.forEach((b, k) => {
+      if (!b.length) return; const l = (k + 0.5) / 5;
+      cx.fillStyle = rgb(k >= 3 ? fg : ac, sa * (0.16 + 0.74 * l)); cx.beginPath();
+      for (let n = 0; n < b.length; n += 2) { const p = b[n], z = 1.1 + 1.3 * b[n + 1]; cx.moveTo(p[0] + z, p[1]); cx.arc(p[0], p[1], z, 0, 6.283); }
+      cx.fill();
+    });
+  };
+  const scene = (sym, t, sa, fg, bg, now) => {
+    const ac = dark(bg) ? hex('#8fb0d6') : hex('#0d5eaf');
+    cx.save(); cx.lineCap = 'round';
+    if (sym === 'cap') {
+      // start with the people left out: the outermost rows light first, and the light comes in toward the cap
+      dots((q, k) => band(t, 0.1 + (1 - q) * 0.42 + k * 0.04, 0.2 + (1 - q) * 0.42 + k * 0.04), sa, fg, ac);
+    } else if (sym === 'bell') {
+      // the bell rings out over the whole town
+      const sp = Math.max(46, base * 0.34), ph = (now / 38 + P * 260) % sp;
+      cx.lineWidth = 1.2;
+      for (let k = 0; k < 40; k++) {
+        const rr = base * 0.7 + ph + k * sp; if (rr > far) break;
+        cx.strokeStyle = rgb(fg, sa * 0.5 * (1 - rr / far) ** 1.2); cx.beginPath(); cx.arc(cxp, cyp, rr, 0, 6.283); cx.stroke();
+      }
+    } else if (sym === 'torch') {
+      // the torch lights a straight road, laid stone by stone toward it, with a milestone every few stones
+      const g = cx.createRadialGradient(cxp, cyp - base * 0.3, 0, cxp, cyp - base * 0.3, base * 3);
+      g.addColorStop(0, rgb(ac, 0.28 * sa)); g.addColorStop(1, rgb(ac, 0)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+      const vy = cyp + base * 0.56, hw = (y) => W * 0.62 * (y - vy) / (H - vy), lay = band(t, 0.06, 0.62), top = H - (H - vy) * lay;
+      cx.strokeStyle = rgb(fg, 0.55 * sa); cx.lineWidth = 1.3; cx.beginPath();
+      cx.moveTo(cxp - hw(H + 40), H + 40); cx.lineTo(cxp - hw(top), top); cx.moveTo(cxp + hw(H + 40), H + 40); cx.lineTo(cxp + hw(top), top); cx.stroke();
+      cx.lineWidth = 1;
+      for (let k = 0; k < 60; k++) {
+        const y = vy + (H + 40 - vy) / (1 + 0.16 * k); if (y < top) break;
+        const w = hw(y); cx.strokeStyle = rgb(fg, 0.3 * sa); cx.beginPath(); cx.moveTo(cxp - w, y); cx.lineTo(cxp + w, y); cx.stroke();
+        if (k % 2 === 0) { cx.strokeStyle = rgb(ac, 0.6 * sa); cx.beginPath(); cx.moveTo(cxp, y); cx.lineTo(cxp, y - (y - vy) * 0.05); cx.stroke(); }
+        if (k % 5 === 2) {                       // the milestone
+          const mh = (y - vy) * 0.22, mw = mh * 0.28, mx = cxp + w * 1.1;
+          cx.strokeStyle = rgb(fg, 0.75 * sa); cx.lineWidth = 1.2; cx.beginPath();
+          cx.moveTo(mx - mw / 2, y); cx.lineTo(mx - mw / 2, y - mh); cx.arc(mx, y - mh, mw / 2, Math.PI, 0); cx.lineTo(mx + mw / 2, y); cx.stroke(); cx.lineWidth = 1;
+        }
+      }
+    } else if (sym === 'dove') {
+      // the door opens and a flock flies out of it, to everyone
+      const open = band(t, 0.04, 0.34), dw = base * 0.74, y0 = cyp - base * 0.95, y1 = cyp + base * 0.86;
+      cx.strokeStyle = rgb(fg, 0.5 * sa); cx.lineWidth = 1.3; cx.strokeRect(cxp - dw, y0, dw * 2, y1 - y0);
+      [-1, 1].forEach((sd) => {
+        const hx = cxp + sd * dw, lw = dw * (1 - open * 0.82), sk = base * 0.12 * open;
+        cx.beginPath(); cx.moveTo(hx, y0); cx.lineTo(hx - sd * lw, y0 + sk); cx.lineTo(hx - sd * lw, y1 - sk); cx.lineTo(hx, y1); cx.stroke();
+      });
+      const img = tinted('dove', fg); if (img) {
+        const r = rnd(5), fly = band(t, 0.16, 0.9);
+        for (let k = 0; k < 26; k++) {
+          const a = -Math.PI / 2 + (r() - 0.5) * Math.PI * 1.9, sp = 0.35 + 0.65 * r(), sz = base * (0.16 + 0.12 * r());
+          const d = base * 0.5 + fly * far * sp * 1.15 + Math.sin(now / 900 + k) * 4;
+          const x = cxp + Math.cos(a) * d, y = cyp + Math.sin(a) * d * 0.8 - fly * base * 0.4 * r();
+          const al = sa * band(fly * sp, 0.02, 0.12) * (1 - band(d / far, 0.75, 1.05)); if (al < 0.01) continue;
+          const z = sz * (0.7 + 0.6 * fly);
+          cx.save(); cx.globalAlpha = al * 0.85; cx.translate(x, y); if (Math.cos(a) < 0) cx.scale(-1, 1);
+          cx.rotate(Math.sin(now / 500 + k * 1.7) * 0.06); cx.drawImage(img, -z, -z, z * 2, z * 2); cx.restore();
+        }
+      }
+    } else if (sym === 'chain') {
+      // the Rubicon flows across the screen; broken links drift away downstream
+      cx.lineWidth = 1.2;
+      for (let k = 0; k < 14; k++) {
+        const y = cyp - base * 0.5 + k * base * 0.11, amp = base * 0.03 * (1 + (k % 3)), ph = now / 650 + k * 0.9 + P * 3;
+        cx.strokeStyle = rgb(k % 4 === 1 ? ac : fg, sa * (0.18 + 0.22 * Math.sin((k / 13) * Math.PI)));
+        cx.beginPath();
+        for (let x = -10; x <= W + 10; x += 14) { const yy = y + Math.sin(x / (base * 0.42) - ph) * amp; x < 0 ? cx.moveTo(x, yy) : cx.lineTo(x, yy); }
+        cx.stroke();
+      }
+      const img = tinted('chain', fg); if (img) {
+        const r = rnd(9);
+        for (let k = 0; k < 7; k++) {
+          const sz = base * (0.1 + 0.08 * r()), y = cyp - base * 0.4 + r() * base * 1.4, sp = 0.5 + r();
+          const x = ((r() * (W + 300) + now / 28 * sp + P * 420) % (W + 300)) - 150;
+          if (Math.abs(x - cxp) < base * 0.6 && Math.abs(y - cyp) < base * 0.6) continue;
+          cx.save(); cx.globalAlpha = sa * 0.55; cx.translate(x, y); cx.rotate(now / 3000 * sp + k); cx.drawImage(img, -sz, -sz, sz * 2, sz * 2); cx.restore();
+        }
+      }
+    } else if (sym === 'laurel') {
+      // the same assembly as the first beat, now every row lit, the light going out from the laurel to the edges
+      cx.translate(cxp, cyp); cx.rotate(now / 120000); cx.translate(-cxp, -cyp);
+      dots((q, k) => 0.35 + 0.65 * band(t, 0.06 + q * 0.4 + k * 0.03, 0.16 + q * 0.4 + k * 0.03), sa, fg, ac);
+    }
+    cx.restore();
   };
 
   let queued = false;
