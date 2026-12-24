@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="canonical" href="https://nikolasneofytou.com/work/cato.html"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cato · Nikolas Neofytou</title>
+<meta name="description" content="Cato: a lie detector for a measuring machine. Bench software that grades RF cable assemblies, refuses a measurement that looks right and isn’t, and signs the record. Built at SignalGeneriX, summer 2026.">
+<meta property="og:title" content="Cato · Nikolas Neofytou"><meta property="og:description" content="A lie detector for a measuring machine. Built for the QA bench at SignalGeneriX, summer 2026."><meta property="og:type" content="article"><meta property="og:url" content="https://nikolasneofytou.com/work/cato.html"><meta property="og:site_name" content="Nikolas Neofytou"><meta property="og:image" content="https://nikolasneofytou.com/assets/og/home.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=2"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2"><meta name="theme-color" content="#F3F5F8">
+<link rel="stylesheet" href="/a/a.css?v=20261220sk">
+<style>
+/* Cato's page wears Cato's own bench language: IBM Plex, a cool ground, one blue, verdicts in green and red,
+   and every band carried by a glyph as well as a colour. */
+@font-face { font-family: 'IBM Plex Mono'; src: url(/assets/fonts/plexmono-400.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 500; src: url(/assets/fonts/plexmono-500.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 600; src: url(/assets/fonts/plexmono-600.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans'; font-weight: 600; src: url(/assets/fonts/plexsans-600.woff2) format('woff2'); font-display: swap; }
+.ca-page { --g: #f3f5f8; --pn: #ffffff; --ln: #dde2e8; --ln2: #c4ccd6; --k: #14181d; --mu: #5c6773; --dm: #8a95a1;
+  --ac: #1f6fd0; --ps: #0e8a52; --fl: #c8342b; --dk: #0b0e11; --dkp: #141920; --dkl: #232a33; --mono: 'IBM Plex Mono', ui-monospace, monospace; }
+.ca-page .mono { font-family: var(--mono); }
+
+/* the film: two signals settle into phase, then the name */
+.ca-film { position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: var(--g); color: var(--k); }
+.ca-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ca-film .frame { position: absolute; inset: 22px; border: 1px solid var(--ln); pointer-events: none; }
+.ca-film .frame i { position: absolute; width: 13px; height: 13px; border: 0 solid var(--k); }
+.ca-film .frame i:nth-child(1) { left: -1px; top: -1px; border-width: 1.5px 0 0 1.5px; } .ca-film .frame i:nth-child(2) { right: -1px; top: -1px; border-width: 1.5px 1.5px 0 0; }
+.ca-film .frame i:nth-child(3) { left: -1px; bottom: -1px; border-width: 0 0 1.5px 1.5px; } .ca-film .frame i:nth-child(4) { right: -1px; bottom: -1px; border-width: 0 1.5px 1.5px 0; }
+.ca-film .top { position: absolute; top: 44px; left: 46px; right: 46px; display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--dm); }
+.ca-film .top b { font-weight: 600; color: var(--k); margin-right: 10px; }
+.ca-film .top .on::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--ps); margin-right: 8px; vertical-align: 2px; }
+.ca-film .ca-mk { position: absolute; left: 46px; bottom: 56px; }
+.ca-film .ca-mk .wm { font: 600 clamp(84px, 11vw, 140px)/.86 'IBM Plex Sans', var(--ui); letter-spacing: -.06em; margin: 0; }
+.ca-film .ca-mk .rule { height: 2.5px; width: calc(var(--prog, 0) * 300px); max-width: 100%; background: var(--ac); border-radius: 2px; margin: 18px 0 0; }
+.ca-film .ca-mk .sub { margin: 16px 0 0; font: 500 11px var(--mono); letter-spacing: .4em; text-transform: uppercase; color: var(--mu); }
+.ca-film .title { position: absolute; right: 46px; bottom: 56px; text-align: right; max-width: 30ch; opacity: 0; transform: translateY(14px); transition: opacity .9s ease .3s, transform .9s cubic-bezier(.2,.8,.2,1) .3s; }
+.ca-film.done .title { opacity: 1; transform: none; }
+.ca-film .title .for { color: var(--mu); }
+.ca-film .title .promise { font: 400 clamp(28px, 3.4vw, 44px)/1.1 var(--display); margin: 0; }
+.ca-film .phi { font: 600 15px var(--mono); color: var(--k); margin: 0 0 var(--s2); }
+.ca-film .phi span { color: var(--dm); font-weight: 400; margin-left: 6px; }
+.ca-film .replay { position: absolute; right: 46px; top: 74px; border: 1px solid var(--ln2); background: transparent; color: var(--mu); border-radius: 9px; padding: 9px 13px; font: 500 10.5px var(--mono); letter-spacing: .12em; cursor: pointer; opacity: 0; transition: opacity .5s ease 1s; }
+.ca-film.done .replay { opacity: 1; }
+
+/* scenes */
+.ca-page .scene.lt { background: var(--g); color: var(--k); } .ca-page .scene.lt .for { color: var(--mu); }
+.ca-page .scene.dk { background: var(--dk); }
+.ca-page .scene .sticky { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s8); padding: 0 8vw; box-sizing: border-box; }
+.ca-page .scene .caps { height: 6em; margin-top: var(--s3); max-width: 30ch; }
+.ca-page .scene .caps li { position: absolute; inset: 0; font-size: 20px; line-height: 1.45; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.ca-page .scene .caps li.on { opacity: 1; transform: none; }
+.ca-page .scene.lt .caps li { color: var(--k); }
+.ca-sixty .track { height: 520svh; } .ca-refuse .track { height: 380svh; } .ca-glyph .track { height: 380svh; } .ca-record .track { height: 380svh; }
+
+/* sixty cables */
+.ca-sixty .stage { width: min(620px, 46vw); background: var(--pn); border: 1px solid var(--ln); border-radius: 11px; padding: 16px 18px 12px; box-shadow: 0 30px 70px -34px rgba(20,24,29,.5); }
+.ca-page .eb { display: flex; justify-content: space-between; margin: 0 0 10px; font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dm); }
+.ca-page .eb span:last-child { letter-spacing: 0; text-transform: none; font-size: 11px; color: var(--mu); }
+.ca-sixty svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ca-sixty .grid line { stroke: var(--ln); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ca-sixty .grid text { font: 10px var(--mono); fill: var(--dm); }
+.ca-sixty .tr path { fill: none; stroke: rgba(20,24,29,.16); stroke-width: 1; vector-effect: non-scaling-stroke; transition: stroke .6s, opacity .6s; }
+.ca-sixty .tr path.bad { opacity: 0; } .ca-sixty .tr path.twin { transition: opacity .6s; }
+.ca-sixty[data-step="2"] .tr path.bad, .ca-sixty[data-step="3"] .tr path.bad, .ca-sixty[data-step="4"] .tr path.bad { opacity: 1; }
+.ca-sixty[data-step="2"] .tr path.twin, .ca-sixty[data-step="3"] .tr path.twin, .ca-sixty[data-step="4"] .tr path.twin { opacity: 0; }
+.ca-sixty[data-step="2"] .tr path.bad, .ca-sixty[data-step="3"] .tr path.bad, .ca-sixty[data-step="4"] .tr path.bad { stroke: var(--fl); stroke-width: 1.5; }
+.ca-sixty .one path { fill: none; stroke: var(--ac); stroke-width: 2.2; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .6s; }
+.ca-sixty[data-step="3"] .one .real { opacity: 1; }
+.ca-sixty[data-step="4"] .one .flat { opacity: 1; }
+.ca-sixty[data-step="4"] .tr { opacity: .35; }
+.ca-sixty .chip { position: absolute; }
+.ca-sixty .stage { position: relative; }
+.ca-sixty .verdict { position: absolute; right: 26px; top: 46px; padding: 6px 12px; border: 2px solid var(--ps); border-radius: 8px; font: 600 15px var(--mono); letter-spacing: .18em; color: var(--ps); background: var(--pn); opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s, color .4s, border-color .4s; }
+.ca-sixty[data-step="3"] .verdict, .ca-sixty[data-step="4"] .verdict { opacity: 1; transform: none; }
+.ca-sixty[data-step="4"] .verdict { color: var(--fl); border-color: var(--fl); }
+.ca-sixty .verdict s { text-decoration: none; }
+.ca-sixty .verdict .no { display: none; } .ca-sixty[data-step="4"] .verdict .yes { display: none; } .ca-sixty[data-step="4"] .verdict .no { display: inline; }
+.ca-sixty .note { margin: 8px 0 0; font: 11px var(--mono); color: var(--dm); min-height: 1.5em; }
+.ca-sixty .note .no { display: none; color: var(--fl); } .ca-sixty[data-step="4"] .note .no { display: inline; } .ca-sixty[data-step="4"] .note .yes { display: none; }
+
+/* the refusals */
+.ca-refuse .stage { width: min(560px, 44vw); }
+.ca-refuse .term { background: var(--dkp); border: 1px solid var(--dkl); border-radius: 12px; padding: 22px 24px 24px; box-shadow: 0 40px 90px -30px rgba(0,0,0,.7); }
+.ca-refuse .term .eb { color: #6b7684; } .ca-refuse .term .eb span:last-child { color: #8a95a1; }
+.ca-refuse .rows { position: relative; height: 230px; }
+.ca-refuse .r { position: absolute; inset: 0; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.ca-refuse[data-step="0"] .r0, .ca-refuse[data-step="1"] .r1, .ca-refuse[data-step="2"] .r2 { opacity: 1; transform: none; }
+.ca-refuse .in { margin: 0 0 18px; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; font: 12px var(--mono); color: #8a95a1; }
+.ca-refuse .in b { color: var(--g); font-weight: 500; }
+.ca-refuse .code { display: inline-block; margin: 0; padding: 7px 14px; border: 2px solid #e2564d; border-radius: 5px; font: 600 clamp(20px, 2.4vw, 28px) var(--mono); letter-spacing: .12em; color: #ff7a70; transform: rotate(-3deg); }
+.ca-refuse .msg { margin: 18px 0 0; font: 500 15px/1.5 var(--mono); color: var(--g); }
+.ca-refuse .nofile { margin: 10px 0 0; font: 11px var(--mono); color: #6b7684; letter-spacing: .1em; text-transform: uppercase; }
+.ca-refuse .caps li { color: var(--g); }
+
+/* the rule */
+.ca-rule { background: var(--dk); color: var(--g); text-align: center; }
+.ca-rule .for { color: #6b7684; }
+.ca-rule h2 { font: 400 clamp(40px, 6.4vw, 88px)/1.05 var(--display); margin: 0 auto; max-width: 16ch; }
+.ca-rule h2 em { color: #ff7a70; font-style: italic; }
+.ca-rule .line { margin: var(--s4) auto 0; color: #8a95a1; max-width: 40ch; }
+
+/* graded by glyph */
+.ca-glyph .stage { width: min(520px, 40vw); background: var(--pn); border: 1px solid var(--ln); border-radius: 11px; padding: 16px 18px 18px; box-shadow: 0 30px 70px -34px rgba(20,24,29,.5); transition: filter .9s; }
+.ca-glyph[data-step="2"] .stage { filter: grayscale(1) contrast(1.15); }
+.ca-glyph .mx { display: grid; grid-template-columns: 26px repeat(8, 1fr); gap: 5px; }
+.ca-glyph .mx span { font: 9.5px var(--mono); color: var(--dm); display: grid; place-items: center; }
+.ca-glyph .mx b { aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; background: var(--t); color: var(--c); transition: transform .4s; }
+.ca-glyph .mx b svg { width: 46%; height: 46%; }
+.ca-glyph[data-step="0"] .mx b:not(.self) { transform: scale(.92); }
+.ca-glyph .key { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
+.ca-glyph .key li { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 6px; background: var(--t); color: var(--c); font: 500 11px var(--mono); }
+.ca-glyph .key svg { width: 12px; height: 12px; }
+.ca-page .gi { display: inline-block; width: .8em; height: .8em; vertical-align: -.05em; margin: 0 .1em; }
+.ca-glyph .copier { margin: 10px 0 0; font: 11px var(--mono); color: var(--dm); opacity: 0; transition: opacity .6s; }
+.ca-glyph[data-step="2"] .copier { opacity: 1; }
+
+/* the record */
+.ca-record { --rp: #fbfaf7; }
+.ca-record .stage { width: min(480px, 38vw); }
+.ca-record .paper { position: relative; background: var(--pn); border: 1px solid var(--ln2); border-radius: 5px; padding: 26px 28px 24px; box-shadow: 0 22px 48px -28px rgba(20,24,29,.5); }
+.ca-record .paper h3 { margin: 0; padding-bottom: 10px; border-bottom: 1.5px solid var(--k); font: 600 17px 'IBM Plex Sans', var(--ui); letter-spacing: -.02em; display: flex; justify-content: space-between; align-items: baseline; }
+.ca-record .paper h3 span { font: 11px var(--mono); color: var(--dm); letter-spacing: 0; }
+.ca-record .spec { margin: 12px 0 16px; font: 11px/1.6 var(--mono); color: var(--mu); }
+.ca-record .tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 18px; }
+.ca-record .tally div { border-top: 1px solid var(--ln); padding-top: 8px; }
+.ca-record .tally dt { font: 500 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dm); }
+.ca-record .tally dd { margin: 4px 0 0; font: 600 24px var(--mono); letter-spacing: -.04em; }
+.ca-record .tally .ps dd { color: var(--ps); }
+.ca-record .sig { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; min-height: 64px; }
+.ca-record .stamp { padding: 8px 16px; border: 2px dashed var(--ln2); border-radius: 4px; font: 600 14px var(--mono); letter-spacing: .2em; color: var(--dm); transform: rotate(-4deg); transition: color .5s, border-color .5s; }
+.ca-record[data-step="1"] .stamp, .ca-record[data-step="2"] .stamp { border-style: solid; border-color: var(--ps); color: var(--ps); }
+.ca-record .stamp .u { } .ca-record .stamp .s { display: none; }
+.ca-record[data-step="1"] .stamp .u, .ca-record[data-step="2"] .stamp .u { display: none; }
+.ca-record[data-step="1"] .stamp .s, .ca-record[data-step="2"] .stamp .s { display: inline; }
+.ca-record .fp { text-align: right; opacity: .15; transition: opacity .6s; }
+.ca-record[data-step="2"] .fp { opacity: 1; }
+.ca-record .fp p { margin: 0; font: 500 9.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dm); }
+.ca-record .fp b { display: block; margin-top: 4px; font: 600 clamp(15px, 1.6vw, 19px) var(--mono); letter-spacing: .06em; }
+.ca-record .who-signs { margin: 16px 0 0; font: 11px var(--mono); color: var(--dm); }
+
+/* the name */
+.ca-name { background: var(--dk); color: var(--g); text-align: center; }
+.ca-name .for { color: #6b7684; }
+.ca-name .nm { font: 400 clamp(72px, 12vw, 160px)/.9 var(--display); margin: 0; }
+.ca-name .la { font: 400 italic clamp(20px, 2vw, 26px) var(--display); color: #8a95a1; margin: var(--s2) 0 var(--s6); }
+.ca-name h2 { font: 400 clamp(30px, 3.6vw, 46px)/1.15 var(--display); margin: 0 auto; max-width: 24ch; }
+.ca-name .line { margin: var(--s3) auto 0; color: #8a95a1; max-width: 46ch; }
+
+.ca-page .figures b { font-family: var(--mono); font-weight: 600; letter-spacing: -.05em; font-size: clamp(56px, 8vw, 104px); }
+
+/* how it's built: the decision records */
+.ca-adr .track { height: 640svh; }
+.ca-adr .sub { margin: var(--s2) 0 0; color: var(--mu); max-width: 34ch; font-size: 17px; }
+.ca-adr .caps { height: 3em; } .ca-adr .caps li { font: 500 14px/1.4 var(--mono) !important; color: var(--ac) !important; }
+.ca-adr .stage { position: relative; width: min(560px, 44vw); height: min(560px, 74svh); }
+.ca-adr .adr { position: absolute; inset: 0; margin: auto 0; height: max-content; background: var(--pn); border: 1px solid var(--ln2); border-radius: 6px; padding: 24px 26px 22px; box-shadow: 0 22px 48px -28px rgba(20,24,29,.5);
+  opacity: 0; transform: translateY(24px) rotate(.6deg); transition: opacity .5s, transform .6s cubic-bezier(.2,.8,.2,1); }
+.ca-adr[data-step="0"] .a0 { opacity: 1; transform: none; }
+.ca-adr[data-step="1"] .a1 { opacity: 1; transform: none; }
+.ca-adr[data-step="2"] .a2 { opacity: 1; transform: none; }
+.ca-adr[data-step="3"] .a3 { opacity: 1; transform: none; }
+.ca-adr[data-step="4"] .a4 { opacity: 1; transform: none; }
+.ca-adr[data-step="5"] .a5 { opacity: 1; transform: none; }
+.ca-adr .adr h3 { margin: 0; padding-bottom: 12px; border-bottom: 1.5px solid var(--k); font: 600 22px/1.2 'IBM Plex Sans', var(--ui); letter-spacing: -.02em; }
+.ca-adr .big { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 16px; }
+.ca-adr .big b { font: 600 clamp(30px, 3.4vw, 42px)/1 var(--mono); letter-spacing: -.04em; color: var(--fl); white-space: nowrap; }
+.ca-adr .big span { font: 12px/1.4 var(--mono); color: var(--mu); }
+.ca-adr dl { margin: 0; display: grid; gap: 10px; }
+.ca-adr dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; border-top: 1px solid var(--ln); padding-top: 10px; }
+.ca-adr dt { font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dm); padding-top: 3px; }
+.ca-adr dd { margin: 0; font-size: 15px; line-height: 1.45; }
+@media (max-width: 860px) {
+  .ca-adr .sub { display: none; } .ca-adr .caps { height: 2.6em; }
+  .ca-adr .stage { width: 100%; height: 62svh; }
+  .ca-adr .adr { padding: 16px 16px 14px; } .ca-adr .adr h3 { font-size: 18px; padding-bottom: 8px; }
+  .ca-adr .big { margin: 10px 0 10px; } .ca-adr dl { gap: 6px; } .ca-adr dl div { grid-template-columns: 1fr; gap: 2px; padding-top: 6px; } .ca-adr dd { font-size: 13.5px; }
+}
+
+@media (max-width: 860px) {
+  .ca-film .ca-mk { left: 34px; bottom: auto; top: 96px; }
+  .ca-film .title { left: 34px; right: 34px; bottom: 48px; text-align: left; }
+  .ca-film .replay { top: auto; bottom: 18px; right: 34px; }
+  .ca-film .top { left: 34px; right: 34px; top: 38px; } .ca-film .top .on { display: none; }
+  .ca-page .scene .sticky { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; gap: var(--s3); padding: 64px var(--s3) 0; }
+  .ca-page .scene h2 { font-size: 36px; }
+  .ca-page .scene .caps { height: 5.8em; margin-top: var(--s2); } .ca-page .scene .caps li { font-size: 16px; }
+  .ca-sixty .stage, .ca-refuse .stage, .ca-glyph .stage, .ca-record .stage { width: 100%; }
+  .ca-glyph .stage { max-width: 380px; } .ca-glyph .key { grid-template-columns: repeat(2, auto); }
+  .ca-refuse .rows { height: 210px; }
+  .ca-record .spec, .ca-record .who-signs { display: none; } .ca-record .paper { padding: 18px 18px 16px; } .ca-record .tally { margin: 12px 0 14px; }
+  .ca-glyph .copier { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ca-page .scene .caps li, .ca-film .title { transition: none; } }
+</style></head>
+<body class="ca-page">
+<nav class="nav" aria-label="Main"><a class="me" href="/"><img class="mk" src="/assets/favicon.svg" alt="" width="26" height="26">Nikolas Neofytou</a>
+  <ul><li><a href="/#work" aria-current="page">Work</a></li><li><a href="/work/apelles.html">Studio</a></li><li><a href="/#about">About</a></li><li><a href="/contact/">Contact</a></li></ul></nav>
+
+<main>
+<section class="ca-film" aria-labelledby="t">
+  <canvas aria-hidden="true"></canvas>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="top" aria-hidden="true"><span><b>cato</b>SignalGeneriX · summer 2026</span><span class="on">bench ready</span></div>
+  <div class="ca-mk"><h1 class="wm" id="t">cato</h1><div class="rule" aria-hidden="true"></div><p class="sub">Cable analysis &amp; timing</p></div>
+  <div class="title">
+    <p class="phi mono" aria-hidden="true">Δφ <b data-phi>180.0°</b><span data-phl>anti-phase</span></p>
+    <p class="for">For an engineer at the QA bench</p>
+    <p class="promise">A lie detector for a measuring machine.</p>
+  </div>
+  <button class="replay" type="button">REPLAY</button>
+</section>
+
+<section class="scene lt ca-sixty" aria-labelledby="sx">
+  <div class="track" data-steps="5"><div class="sticky">
+    <div class="txt">
+      <p class="for">The bench</p>
+      <h2 id="sx">Sixty cables.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">Sixty cable assemblies, each swept from 10 MHz to 6 GHz on the analyser.</li>
+        <li data-k="1">They look identical.</li>
+        <li data-k="2">Some of them aren’t.</li>
+        <li data-k="3">The tester said this one passed.</li>
+        <li data-k="4"><b>Nothing was plugged in.</b></li>
+      </ol>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <p class="eb"><span>Insertion loss · 60 sweeps</span><span>dB against GHz</span></p>
+      <svg viewBox="0 0 600 320" preserveAspectRatio="none"><g class="grid"></g><g class="tr"></g><g class="one"><path class="real"/><path class="flat"/></g></svg>
+      <p class="verdict"><span class="yes">PASS</span><span class="no">NO CABLE</span></p>
+      <p class="note"><span class="yes">One analyser, one fixture, one file per cable.</span><span class="no">+0 mm over the fixture: the path was empty.</span></p>
+    </div>
+  </div></div>
+</section>
+
+<section class="scene dk ca-refuse" aria-labelledby="rf">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">Domitor, the half that holds the instrument</p>
+      <h2 id="rf">So it refuses.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">It measures the empty fixture first, so it knows when nothing new is in the path.</li>
+        <li data-k="1">It reads the cable’s length from its phase, and checks it against the label.</li>
+        <li data-k="2">And it won’t write over its own work.</li>
+      </ol>
+    </div>
+    <div class="stage" aria-hidden="true"><div class="term">
+      <p class="eb"><span>Capture</span><span>analyser over LAN</span></p>
+      <div class="rows">
+        <div class="r r0"><p class="in"><span>in the path</span><b>nothing</b><span>label</span><b>945 mm · A1</b></p><p class="code">NO-CABLE</p><p class="msg">Nothing new in the path: +0 mm over the fixture.</p><p class="nofile">No file written</p></div>
+        <div class="r r1"><p class="in"><span>in the path</span><b>945 mm cable</b><span>label</span><b>500 mm · A1</b></p><p class="code">WRONG-LENGTH</p><p class="msg">Measured 945 mm, you typed 500 mm.</p><p class="nofile">No file written</p></div>
+        <div class="r r2"><p class="in"><span>in the path</span><b>945 mm cable</b><span>label</span><b>945 mm · A1</b></p><p class="code">DUPLICATE-FILE</p><p class="msg">1435-A1.csv already exists. This capture would destroy it.</p><p class="nofile">No file written</p></div>
+      </div>
+    </div></div>
+  </div></div>
+</section>
+
+<section class="screen ca-rule" aria-labelledby="rl"><div class="wrap">
+  <p class="for">The rule the bench is built on</p>
+  <h2 id="rl">Make the wrong file <em>impossible</em>, not unlikely.</h2>
+  <p class="line">The analyser’s firmware sometimes lies about what it accepted. So nothing reaches the grader unless it survived every check first.</p>
+</div></section>
+
+<section class="scene lt ca-glyph" aria-labelledby="gl">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">Cato, the half that judges</p>
+      <h2 id="gl">Graded by sign, not colour.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">Every cable against every other: eight cables, twenty-eight pairs, matched by phase.</li>
+        <li data-k="1">Each pair gets a sign as well as a colour: together, within the band, drifting, opposite.</li>
+        <li data-k="2">So the record still reads after a photocopier, or on a projector.</li>
+      </ol>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <p class="eb"><span>Phase matrix · 8 cables</span><span>Δφ across the band</span></p>
+      <div class="mx"></div>
+      <ul class="key"></ul>
+      <p class="copier">The same page, photocopied.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="scene lt ca-record" aria-labelledby="rc">
+  <div class="track" data-steps="3"><div class="sticky">
+    <div class="txt">
+      <p class="for">The record</p>
+      <h2 id="rc">The program proposes. A person signs.</h2>
+      <ol class="caps">
+        <li data-k="0" class="on">Sixty cables graded against the datasheet, and thirty pairs proposed.</li>
+        <li data-k="1">No pass, fail or pair is decided silently. An engineer signs every verdict.</li>
+        <li data-k="2">The record carries a fingerprint. Change one number and it no longer matches.</li>
+      </ol>
+    </div>
+    <div class="stage" aria-hidden="true"><div class="paper">
+      <h3>Cable QA record <span>batch of 60</span></h3>
+      <p class="spec">LMR-100 assemblies · nominal 1340 mm · allowance 2.30 dB<br>graded against each cable’s own labelled length</p>
+      <dl class="tally"><div><dt>Graded</dt><dd>60</dd></div><div class="ps"><dt>Pass</dt><dd>60</dd></div><div><dt>Fail</dt><dd>0</dd></div><div><dt>Pairs</dt><dd>30</dd></div></dl>
+      <div class="sig"><p class="stamp"><span class="u">UNSIGNED</span><span class="s">SIGNED</span></p><div class="fp"><p>Fingerprint</p><b>7EFB D78B E631 F55E</b></div></div>
+      <p class="who-signs">worst margin 0.598 dB · best 1.306 dB</p>
+    </div></div>
+  </div></div>
+</section>
+
+<section class="screen ca-name" aria-labelledby="nm"><div class="wrap">
+  <p class="for">The name</p>
+  <p class="nm" aria-hidden="true">Cato</p>
+  <p class="la">Marcus Porcius Cato, the Censor</p>
+  <h2 id="nm">He audited the rolls of Rome, struck off the unworthy, and could not be bent.</h2>
+  <p class="line">The tool refuses; that is the point. Its other half is Domitor, after the Roman horse-breaker: the honest relationship with an instrument that won’t always tell you the truth.</p>
+</div></section>
+
+<section class="screen" aria-label="In numbers"><div class="wrap">
+  <div class="figures">
+    <div><b>60/60</b><span>cables on the real batch graded exactly as the signed report</span></div>
+    <div><b>1,770</b><span>pairs checked against an independent calculation, all matching</span></div>
+    <div><b>0</b><span>files that look right and aren’t</span></div>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-labelledby="w"><div class="wrap">
+  <div class="head"><h2 id="w">Who it’s for.</h2></div>
+  <div class="who">
+    <div><h3>The operator</h3><p>Sixty cables on a long afternoon. The bench catches the slip before it becomes a file.</p></div>
+    <div><h3>The engineer who signs</h3><p>Every verdict is theirs. The record shows what was declared, what was measured, and what was refused.</p></div>
+    <div><h3>The customer</h3><p>A pair matched in phase, and a record nobody could quietly edit after it was signed.</p></div>
+  </div>
+</div></section>
+
+<section class="screen paper" data-band="paper" aria-label="For the curious" style="min-height:auto"><div class="wrap">
+  <details class="curious"><summary>For the curious</summary><div class="body">
+    <dl><dt>Made by</dt><dd>Nikolas Neofytou, July to September 2026, during an internship at SignalGeneriX, Limassol</dd>
+      <dt>Bench</dt><dd>A Siglent vector network analyser driven over LAN by its own SCPI driver, with a guarded capture server and an operator screen</dd>
+      <dt>Grader</dt><dd>One HTML file that opens from disk: offline, nothing installed, no data leaves the bench</dd>
+      <dt>Care</dt><dd>17 versions in seven weeks, 22 written decisions, and every quirk of the instrument measured and kept as a runnable probe</dd>
+      <dt>Status</dt><dd>Used on real batches at the bench. Private: it belongs to the bench it was built for, and I walk through it on request</dd></dl>
+    <p><a href="mailto:nikolas@nikolasneofytou.com?subject=Walkthrough%3A%20Cato">Ask for a walkthrough ›</a></p>
+  </div></details>
+</div></section>
+
+<section class="scene lt ca-adr" aria-labelledby="hb">
+  <div class="track" data-steps="6"><div class="sticky">
+    <div class="txt">
+      <p class="for">How it’s built</p>
+      <h2 id="hb">Twenty-two decisions, written down first.</h2>
+      <p class="sub">Each one records the call, what I turned down, and the measurement that settled it. Six of them:</p>
+      <ol class="caps">
+        <li data-k="0" class="on">1 of 6 · The file that passed with nothing plugged in.</li><li data-k="1">2 of 6 · Trust the readback, not the manual.</li><li data-k="2">3 of 6 · Never subtract the fixture.</li><li data-k="3">4 of 6 · Matched to each other, not to the middle.</li><li data-k="4">5 of 6 · No claim finer than the bench can make.</li><li data-k="5">6 of 6 · The feature that didn’t ship.</li>
+      </ol>
+    </div>
+    <div class="stage">
+      <article class="adr a0"><p class="eb"><span>Decision 004 · 16 Jul 2026</span><span>not reversible</span></p><h3>The file that passed with nothing plugged in.</h3>
+          <p class="big"><b>0.096 dB</b><span>the margin it passed by, measuring an empty fixture</span></p>
+          <dl><div><dt>The call</dt><dd>Refuse any capture that matches a known failure, loudly and by name. A refused capture is the system working.</dd></div><div><dt>Turned down</dt><dd>Warnings the operator can click past.</dd></div><div><dt>Evidence</dt><dd>The phase slope gave it away: 2.478 ns of delay is 490 mm of fixture, not a 945 mm cable.</dd></div></dl></article><article class="adr a1"><p class="eb"><span>Decision 003 · 16 Jul 2026</span><span>forced by the hardware</span></p><h3>Trust the readback, not the manual.</h3>
+          <p class="big"><b>3</b><span>errors found in the programming guide in one day</span></p>
+          <dl><div><dt>The call</dt><dd>A setting counts only once the instrument reads it back. Magnitude and phase come from one trace, read twice.</dd></div><div><dt>Turned down</dt><dd>The instrument’s error queue, which reports failures on commands that succeeded.</dd></div><div><dt>Evidence</dt><dd>One documented averaging command shuts the remote port down until the analyser is power-cycled.</dd></div></dl></article><article class="adr a2"><p class="eb"><span>Decision 002 · 16 Jul 2026</span><span>not reversible</span></p><h3>Never subtract the fixture.</h3>
+          <p class="big"><b>3.385 GHz</b><span>a resonance that moves when a cable goes in</span></p>
+          <dl><div><dt>The call</dt><dd>Use the fixture’s delay to check presence and length. Never use its trace.</dd></div><div><dt>Turned down</dt><dd>Capture minus fixture, the obvious fix.</dd></div><div><dt>Evidence</dt><dd>Mismatch doesn’t add. Put a cable in and the dip moves, so subtracting it creates artefacts instead of removing them.</dd></div></dl></article><article class="adr a3"><p class="eb"><span>Decision 006 · 24 Jul 2026</span><span>reversible</span></p><h3>Matched to each other, not to the middle.</h3>
+          <p class="big"><b>5.8°</b><span>apart, though each was within 3° of the reference</span></p>
+          <dl><div><dt>The call</dt><dd>Measure a group from a reference at its edge, so every cable matches every other and you can tell who leads and who lags.</dd></div><div><dt>Turned down</dt><dd>Distance from a central cable, which let −2.9° and +2.9° both pass.</dd></div><div><dt>Evidence</dt><dd>Found on the first real batch, before a single group was signed.</dd></div></dl></article><article class="adr a4"><p class="eb"><span>Decision 011 · 4 Aug 2026</span><span>not reversible</span></p><h3>No claim finer than the bench can make.</h3>
+          <p class="big"><b>±2.2°</b><span>what repeat sweeps showed the bench can tell apart</span></p>
+          <dl><div><dt>The call</dt><dd>No threshold may sit beneath the measured floor. The tool refuses a spec that asks for more.</dd></div><div><dt>Turned down</dt><dd>The “coincident” sign at 1.0°, already shipping: a claim four times finer than the measurement.</dd></div><div><dt>Evidence</dt><dd>Repeat sweeps showed the error is systematic, so averaging more sweeps buys no precision.</dd></div></dl></article><article class="adr a5"><p class="eb"><span>Decision 007 · 4 Aug 2026</span><span>closed by evidence</span></p><h3>The feature that didn’t ship.</h3>
+          <p class="big"><b>G2</b><span>the bench test that ended it</span></p>
+          <dl><div><dt>The call</dt><dd>Gate software calibration on a bench test before any of it was built.</dd></div><div><dt>Turned down</dt><dd>Building it first and finding out later.</dd></div><div><dt>Evidence</dt><dd>The analyser couldn’t support it, so it stopped at the gate, and the original method stood.</dd></div></dl></article>
+    </div>
+  </div></div>
+</section>
+
+<section class="peek"><p class="for">Next · For a relay module in the field</p><a href="/work/augur.html" style="text-decoration:none"><span class="name" style="font-size:clamp(48px,7vw,88px)">Augur</span></a></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="sig"><b>Nikolas Neofytou</b><span>Nicosia, Cyprus</span></div>
+  <nav aria-label="Works"><h3>Work</h3><a href="/work/cinna.html">Cinna</a><a href="/work/ludi.html">Ludi</a><a href="/work/aiantas.html">Aiantas</a><a href="/work/aristophanes.html">Aristophanes</a><a href="/work/vana.html">VANA</a><a href="/work/plutarch.html">Plutarch</a><a href="/work/fons.html">fons</a><a href="/work/tiro.html">Tiro</a><a href="/work/gorgias.html">Gorgias</a><a href="/work/apelles.html">Apelles</a><a href="/work/cato.html">Cato</a></nav>
+  <nav aria-label="Elsewhere"><h3>Elsewhere</h3><a href="/2026/">2026, the year in work</a><a href="/writing/memory-palace.html">Writing</a><a href="https://github.com/NikolasNeofytou">GitHub</a><a href="https://www.linkedin.com/in/nikolas-n-17078a201/">LinkedIn</a></nav>
+  <nav aria-label="Contact"><h3>Contact</h3><a href="/contact/">Get in touch</a><a href="mailto:nikolas@nikolasneofytou.com">nikolas@nikolasneofytou.com</a><a href="/assets/cv.pdf">Résumé</a></nav>
+</div><p class="fine wrap">© 2026 Nikolas Neofytou. Cato was built at SignalGeneriX; the numbers here come from its own test batch, and its code stays private.</p></footer>
+
+<script src="/a/cato.js?v=20261220a" defer></script>
+</body></html>
