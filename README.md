@@ -10,6 +10,7 @@ It is hand-written HTML, CSS and JavaScript with no framework and no build step 
 
 - **Home (`index.html`).** "I build software for" and a cycling line of who each work is for, each in its app's colour with its icon. Then one full screen per work (icon art drawn in `a/iconart.js`), an About section ("From the bench to the app."), and a closing "you, next." with four ways to get in touch.
 - **Ten stories (`work/<app>.html`).** Cinna, Ludi, Aiantas, Aristophanes, VANA, Plutarch, fons, Tiro, Gorgias and Apelles. Each opens with a film that builds the app's mark, then tells who it is for and what it does in a few pinned, scroll-driven scenes (`a/<app>.js`, shared helpers in `a/film.js`, `a/fx.js`, `a/cores.js`), and ends with a bento of the small features and a few true figures.
+- **Design (`design/`).** Posters, edits and moving paintings, one per screen, each on a ground taken from its own colours (`a/design.css`, `a/design.js`, pictures in `assets/design/`). Home has one screen for it after the works.
 - **Contact (`contact/`).** Four doors (a project, hiring, one of the apps, making something together) that open a short note. The note is sent from the page through Web3Forms (`a/contact.js`), with the visitor's email app as the fallback.
 - **Writing (`writing/`).** The memory-palace essay. More writing is on Substack.
 - **Link previews (`assets/og/`).** One 1200×630 card per page: the app's icon, who it is for and its one line, on the app's colour. Rendered from HTML with headless Chromium; the home card shows all ten icons.
@@ -26,6 +27,7 @@ Motion is skipped under `prefers-reduced-motion`, and every scene has static mar
 ```
 index.html            home
 work/*.html           the ten stories (hand-written) and two older case studies
+design/index.html     posters and edits
 contact/index.html    contact page
 404.html              served by GitHub Pages at any missing path
 a/a.css               all styles for the current design
