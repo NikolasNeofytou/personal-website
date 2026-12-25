@@ -25,6 +25,8 @@
 .dz-pics img, .dz-pics video { height: min(80svh, 860px); width: auto; aspect-ratio: 9 / 16; object-fit: cover; max-width: none; display: block; }
 .dz-pics.two img, .dz-pics.two video { height: min(72svh, 45vw * 16 / 18, 760px); }
 
+/* two tall pictures need more room than the page's usual width, or the words beside them are crushed on a big screen */
+.dz-one:has(.two) > .wrap { max-width: 1500px; }
 .dz-one:has(.two) h2 { font-size: clamp(40px, 4.4vw, 64px); }
 
 /* the match edits: pick a game, and it plays on the stage from TikTok */
