@@ -27,6 +27,17 @@
 
 .dz-one:has(.two) h2 { font-size: clamp(40px, 4.4vw, 64px); }
 
+/* the match edits: pick a game, and it plays on the stage from TikTok */
+.dz-games { list-style: none; margin: var(--s4) 0 0; padding: 0; max-width: 34em; }
+.dz-games a { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; padding: 12px 0; min-height: 24px; color: inherit; text-decoration: none; border-top: 1px solid rgba(247,243,234,.2); }
+.dz-games b { font-weight: 600; } .dz-games span { font-size: 15px; opacity: .72; text-align: right; }
+.dz-games a:hover b, .dz-games a[aria-current=true] b { color: var(--a); }
+.dz-stage { position: relative; display: block; }  .dz-stage[hidden] { display: none; } .dz-stage img { display: block; }
+.dz-stage i { position: absolute; inset: 0; margin: auto; width: 84px; height: 84px; border-radius: 50%; background: #08140d; transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+.dz-stage i::after { content: ''; position: absolute; left: 33px; top: 26px; border: solid transparent; border-width: 16px 0 16px 25px; border-left-color: #F7F3EA; }
+.dz-stage:hover i { transform: scale(1.08); }
+.dz-match iframe { display: block; height: min(80svh, 860px); aspect-ratio: 9 / 16; border: 0; background: #000; }
+
 /* the farewell: the poster fills the height and its desert runs on past both edges */
 .dz-desert { min-height: 100svh; }
 .dz-desert picture, .dz-desert picture img { display: block; }
@@ -77,6 +88,7 @@
   .dz-one > .wrap, .dz-one.left > .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-height: 0; padding: var(--s8) var(--s3); }
   .dz-one.left .words { order: 0; }
   .dz-pics img, .dz-pics video { width: 100%; height: auto; }
+  .dz-match iframe { width: 100%; height: auto; } .dz-stage { width: 100%; }
   .dz-pics.two { gap: 10px; } .dz-pics.two > * { flex: 1 1 0; min-width: 0; } .dz-pics.two img, .dz-pics.two video { width: 100%; height: auto; }
   .dz-desert .pic { position: static; display: block; } .dz-desert .pic > span { display: none; } .dz-desert .pic img { height: auto; }
   .dz-desert .words { position: static; width: auto; padding: var(--s6) var(--s3) var(--s8); }
