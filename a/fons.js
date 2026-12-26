@@ -18,6 +18,11 @@
   film.querySelector('.replay').addEventListener('click', play);
   new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 }).observe(film);
 
+  // the map's film plays while it is seen; under reduced motion it waits for a tap
+  const map = document.querySelector('.fo-map video');
+  if (still) map.controls = true;
+  else new IntersectionObserver((es) => (es[0].isIntersecting ? map.play().catch(() => { map.controls = true; }) : map.pause()), { threshold: 0.25 }).observe(map);
+
   // the engine, as in fons (ADR 004): pressure = sales an hour needed ÷ the normal rate
   const MIN = 10, MAX = 50, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), round5 = (x) => Math.round(x / 5) * 5;
   const pressurePct = (n, h, base) => clamp(round5(MIN + 10 * (n / Math.max(0.25, h) / Math.max(0.1, base) - 1)), MIN, MAX);
