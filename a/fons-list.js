@@ -9,14 +9,14 @@
   document.querySelectorAll('.fl video').forEach((v) => { if (still) v.controls = !v.hasAttribute('aria-hidden'); else seen.observe(v); });
 
   const CHECK = {
-    email: (x) => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(x) || 'Το email δεν φαίνεται σωστό.',
+    email: (x, need) => (!x && !need) || /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(x) || 'Το email δεν φαίνεται σωστό.',
     phone: (x) => { const n = x.replace(/\D/g, '').length; return (n >= 8 && n <= 15) || 'Το τηλέφωνο δεν φαίνεται σωστό.'; },
     shop: (x) => !!x || 'Γράψε το όνομα του μαγαζιού.',
     town: (x) => !!x || 'Γράψε την πόλη.',
   };
   const DONE = {
-    customer: (d) => ['Είσαι στη λίστα.', `Θα γράψουμε στο ${d.email} μόλις ανοίξει το fons στην πόλη σου.`],
-    shop: (d) => ['Το λάβαμε.', `Θα πάρουμε στο ${d.phone}.`],
+    customer: (d) => ['Είσαι στη λίστα.', `Σου στέλνουμε ένα email στο ${d.email}. Αν δεν το δεις, κοίτα και στα ανεπιθύμητα. Το επόμενο έρχεται όταν ανοίξει το fons στην πόλη σου.`],
+    shop: (d) => ['Το λάβαμε.', `Θα πάρουμε στο ${d.phone}.${d.email ? ` Στέλνουμε και ένα email στο ${d.email}, με το τι θα γίνει.` : ''}`],
   };
 
   for (const form of document.querySelectorAll('.join')) {
@@ -27,7 +27,7 @@
       e.preventDefault(); err.hidden = true;
       const d = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, x.trim()]));
       for (const k of Object.keys(d)) {
-        const ok = CHECK[k]?.(d[k]) ?? true;
+        const ok = CHECK[k]?.(d[k], form.elements[k].required) ?? true;
         if (ok !== true) { fail(ok, form.elements[k]); return; }
       }
       go.disabled = true; go.textContent = 'Στέλνεται…';
