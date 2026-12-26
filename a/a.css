@@ -533,6 +533,13 @@ details.curious dd { margin: 0; }
 .fo-film .ai { position: absolute; right: var(--s3); bottom: var(--s3); font: 600 11px var(--ui); color: rgba(247,243,234,.8); opacity: 0; transition: opacity .6s ease 1s; }
 .fo-film.done .replay, .fo-film.done .ai { opacity: 1; }
 
+.fo-map { background: #0F2130; color: var(--cream); }
+.fo-map h2 { font: 400 clamp(40px, 5.4vw, 68px)/1.04 var(--display); letter-spacing: -0.01em; margin: 0; }
+.fo-map .for { color: #9FC2DA; } .fo-map .line { color: rgba(247,243,234,.76); } .fo-map .act a { color: #9FC2DA; }
+.fo-map .figure { margin: 0; gap: var(--s2); } .fo-map .phone { aspect-ratio: auto; box-shadow: 0 0 0 1px #35506A, 0 40px 90px -30px #000; }
+.fo-map video { width: 100%; aspect-ratio: 600 / 1298; object-fit: cover; border-radius: 34px; }
+.fo-map figcaption { max-width: 300px; font-size: 13px; line-height: 1.4; text-align: center; color: rgba(247,243,234,.62); }
+
 .fo-price, .fo-till { --ink: #22303B; }
 .fo-price { background: #F6F3EE; color: #1B2A2F; }
 .fo-price .for { color: #7C8689; }
